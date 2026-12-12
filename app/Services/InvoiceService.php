@@ -31,7 +31,7 @@ class InvoiceService
 
             $invoice = Invoice::create([
                 'party_id' => $party->id,
-                'number' => $this->nextNumber($tenant->invoice_prefix, $issued),
+                'number' => $this->nextNumber(filled($tenant->invoice_prefix) ? $tenant->invoice_prefix : 'INV', $issued),
                 'issue_date' => $issued->toDateString(),
                 'due_date' => $data['due_date'] ?? null,
                 'subtotal_paise' => $calc['subtotal_paise'],

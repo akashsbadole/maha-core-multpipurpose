@@ -73,7 +73,7 @@
 <script>
 (function () {
     const ITEMS = @json($items);
-    const initial = Object.values(@json(old('lines', [['description' => '', 'qty' => '1', 'rate' => '', 'gst_rate' => '0']])));
+    const initial = Object.values({{ \Illuminate\Support\Js::from(old('lines', [['description' => '', 'qty' => '1', 'rate' => '', 'gst_rate' => '0']])) }});
     const GST = @json(\App\Support\InvoiceCalculator::ALLOWED_GST);
     const byName = {}; ITEMS.forEach(function (i) { byName[i.name.toLowerCase()] = i; });
 

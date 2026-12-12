@@ -8,6 +8,10 @@ class Tenant extends Model
 {
     public const TYPES = ['retail', 'society', 'pharmacy', 'clinic', 'other'];
 
+    protected $attributes = [
+        'invoice_prefix' => 'INV',
+    ];
+
     protected $fillable = [
         'name', 'slug', 'business_type', 'phone', 'gstin', 'address',
         'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at',

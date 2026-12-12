@@ -19,7 +19,10 @@ class PdfDocuments
 
     public function invoice(Invoice $invoice, Tenant $tenant, string $locale): string
     {
-        return App::withLocale($locale, function () use ($invoice, $tenant) {
+        $original = App::getLocale();
+        App::setLocale($locale);
+
+        try {
             $invoice->loadMissing(['items', 'party']);
 
             $html = view('pdf.invoice', [
@@ -30,12 +33,17 @@ class PdfDocuments
             ])->render();
 
             return $this->renderer->render($html);
-        });
+        } finally {
+            App::setLocale($original);
+        }
     }
 
     public function statement(Party $party, Tenant $tenant, string $locale): string
     {
-        return App::withLocale($locale, function () use ($party, $tenant) {
+        $original = App::getLocale();
+        App::setLocale($locale);
+
+        try {
             $html = view('pdf.statement', [
                 'tenant' => $tenant,
                 'party' => $party,
@@ -45,7 +53,9 @@ class PdfDocuments
             ])->render();
 
             return $this->renderer->render($html);
-        });
+        } finally {
+            App::setLocale($original);
+        }
     }
 
     public static function invoiceFileName(Invoice $invoice): string

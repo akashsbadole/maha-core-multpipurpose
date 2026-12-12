@@ -60,7 +60,7 @@
 <script>
 (function () {
     const PRODUCTS = @json($products);
-    const initial = Object.values(@json(old('lines', [['product_id' => '', 'qty' => '1', 'refill_days' => '']])));
+    const initial = Object.values({{ \Illuminate\Support\Js::from(old('lines', [['product_id' => '', 'qty' => '1', 'refill_days' => '']])) }});
     const byId = {}; const byName = {};
     PRODUCTS.forEach(function (p) { byId[p.id] = p; byName[p.name.toLowerCase()] = p; });
 
