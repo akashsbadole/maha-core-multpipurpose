@@ -185,6 +185,20 @@ input[type="checkbox"]{accent-color:var(--brand)}
 .guest-main .btn{width:100%;padding:.72rem 1rem;font-size:1rem;border-radius:11px}
 .guest-main .actions{margin-top:1.15rem}
 
+/* Guest header/footer */
+.guest-page .guest-shell{margin-top:1rem}
+.guest-site-header{margin-bottom:.5rem}
+.guest-site-header-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem 1.5rem;padding:.85rem 0;border-bottom:1px solid var(--line)}
+.guest-site-brand{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--font-display);font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none}
+.guest-site-brand:hover{text-decoration:none;color:var(--brand-dark)}
+.guest-site-brand .brand-mark{width:34px;height:34px;font-size:1rem}
+.guest-site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1rem;font-size:.92rem;font-weight:600}
+.guest-site-nav a{color:var(--muted);text-decoration:none;padding:.25rem .1rem}
+.guest-site-nav a:hover{color:var(--brand-dark);text-decoration:underline}
+.guest-site-nav a[aria-current="page"]{color:var(--text);font-weight:700}
+.guest-site-footer{margin-top:2rem;padding:1.25rem 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.guest-site-footer-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem}
+
 /* ---------- Accessibility (WCAG 2.2 AA) ---------- */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,.table-scroll:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 [tabindex="-1"]:focus{outline:2px solid var(--brand);outline-offset:2px}
@@ -228,6 +242,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     .guest-panel-mr{margin-bottom:.9rem}
     .guest-ledger{display:none}
     .guest-main .card{padding:1.3rem 1.15rem}
+    .guest-site-header-inner{gap:.5rem .75rem}
+    .guest-site-nav{font-size:.88rem;gap:.25rem .75rem}
+    .guest-site-footer-inner{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{

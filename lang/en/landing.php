@@ -177,7 +177,7 @@ return [
     'cta_already' => 'Already registered? Login',
 
     'footer_tag' => 'GST billing, udhari ledger and WhatsApp reminders for small businesses.',
-    'footer_made_prefix' => 'Made for Maharashtra small businesses •',
+    'footer_made_prefix' => 'Made for Maharashtra and India small businesses •',
     'footer_made_mr' => 'मराठी',
     'footer_made_suffix' => '+ English',
     'copyright' => '© :year :name. All rights reserved.',
