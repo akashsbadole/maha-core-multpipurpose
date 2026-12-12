@@ -4,9 +4,9 @@
 <h1>{{ __('messages.reminders_title') }}</h1>
 
 <div class="card table-scroll">
-    <table>
+    <table><caption class="visually-hidden">{{ __('messages.reminders_title') }}</caption>
         <thead>
-        <tr><th>{{ __('messages.customer') }}</th><th>{{ __('messages.oldest_due') }}</th><th class="right">{{ __('messages.due') }}</th><th class="no-print"></th></tr>
+        <tr><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('messages.oldest_due') }}</th><th scope="col" class="right">{{ __('messages.due') }}</th><th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
         @forelse ($overdue as $row)
@@ -18,7 +18,7 @@
                     @if ($row->party->phone)
                         <form method="post" action="{{ route('reminders.store', $row->party) }}" target="_blank">
                             @csrf
-                            <button class="btn wa">{{ __('messages.send_reminder') }}</button>
+                            <button class="btn wa" aria-label="Send reminder to {{ $row->party->name }} (opens in new window)">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button>
                         </form>
                     @endif
                 </td>
@@ -32,8 +32,8 @@
 
 <div class="card table-scroll">
     <h2>{{ __('messages.reminder_log') }}</h2>
-    <table>
-        <thead><tr><th>{{ __('messages.date') }}</th><th>{{ __('messages.customer') }}</th><th>{{ __('messages.status') }}</th></tr></thead>
+    <table><caption class="visually-hidden">{{ __('messages.reminder_log') }}</caption>
+        <thead><tr><th scope="col">{{ __('messages.date') }}</th><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('messages.status') }}</th></tr></thead>
         <tbody>
         @forelse ($log as $r)
             <tr>
@@ -47,4 +47,5 @@
         </tbody>
     </table>
 </div>
+{{ $logLinks->links() }}
 @endsection

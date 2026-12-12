@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Party;
+use App\Models\Reminder;
 use App\Services\LedgerService;
+use App\Services\WalkInCustomer;
+use App\Support\Gstin;
 use App\Support\Money;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
@@ -62,13 +65,29 @@ class PartyController extends Controller
 
     public function update(Request $request, Party $party): RedirectResponse
     {
-        $party->update($this->validated($request));
+        $party->update($this->validated($request, $party));
 
         return redirect()->route('parties.show', $party)->with('status', __('messages.saved'));
     }
 
+    public function destroy(Party $party): RedirectResponse
+    {
+        $isWalkIn = $party->name === WalkInCustomer::NAME;
+
+        if ($isWalkIn
+            || $party->invoices()->exists()
+            || $party->payments()->exists()
+            || Reminder::where('party_id', $party->id)->exists()) {
+            return redirect()->route('parties.show', $party)->with('error', __('messages.party_delete_blocked'));
+        }
+
+        $party->delete();
+
+        return redirect()->route('parties.index')->with('status', __('messages.party_deleted'));
+    }
+
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Party $party = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -83,12 +102,26 @@ class PartyController extends Controller
             throw ValidationException::withMessages(['phone' => __('messages.phone_invalid')]);
         }
 
+        $gstin = Gstin::normalize($data['gstin'] ?? null);
+        if ($gstin !== null && ! Gstin::isValid($gstin)) {
+            throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+
+        $openingBalancePaise = Money::toPaise($data['opening_balance'] ?? 0);
+
+        if ($party !== null
+            && array_key_exists('opening_balance', $data)
+            && ($party->invoices()->exists() || $party->payments()->exists())
+            && $openingBalancePaise !== (int) $party->opening_balance_paise) {
+            throw ValidationException::withMessages(['opening_balance' => __('messages.opening_balance_locked')]);
+        }
+
         return [
             'name' => $data['name'],
             'phone' => $data['phone'] ?? null,
             'address' => $data['address'] ?? null,
-            'gstin' => isset($data['gstin']) ? strtoupper($data['gstin']) : null,
-            'opening_balance_paise' => Money::toPaise($data['opening_balance'] ?? 0),
+            'gstin' => $gstin,
+            'opening_balance_paise' => $openingBalancePaise,
             'notes' => $data['notes'] ?? null,
         ];
     }

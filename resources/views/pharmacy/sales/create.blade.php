@@ -4,7 +4,7 @@
 <h1>{{ __('pharmacy.new_sale') }}</h1>
 
 @if ($products->isEmpty())
-    <div class="flash err">{{ __('pharmacy.no_sellable_stock') }} <a href="{{ route('pharmacy.stock.create') }}">{{ __('pharmacy.add_stock') }}</a></div>
+    <div class="flash err" role="alert">{{ __('pharmacy.no_sellable_stock') }} <a href="{{ route('pharmacy.stock.create') }}">{{ __('pharmacy.add_stock') }}</a></div>
 @endif
 
 <form class="card" method="post" action="{{ route('pharmacy.sale.store') }}" id="saleForm">
@@ -34,11 +34,11 @@
     </datalist>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines">
+        <table id="lines"><caption class="visually-hidden">Sale lines</caption>
             <thead>
             <tr>
-                <th style="min-width:220px">{{ __('pharmacy.medicine') }}</th><th>{{ __('messages.qty') }}</th>
-                <th>{{ __('pharmacy.refill_days') }}</th><th class="right">{{ __('pharmacy.estimate') }}</th><th></th>
+                <th scope="col" style="min-width:220px">{{ __('pharmacy.medicine') }}</th><th scope="col">{{ __('messages.qty') }}</th>
+                <th scope="col">{{ __('pharmacy.refill_days') }}</th><th scope="col" class="right">{{ __('pharmacy.estimate') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -47,8 +47,8 @@
     <div class="actions"><button type="button" id="addLine" class="btn secondary">+ {{ __('messages.add_line') }}</button></div>
     <p class="muted">{{ __('pharmacy.refill_hint') }}</p>
 
-    <table class="totals">
-        <tr><td><strong>{{ __('pharmacy.estimated_total') }}</strong></td><td class="right"><strong id="t-total">0.00</strong></td></tr>
+    <table class="totals" aria-live="polite" role="status">
+        <tr><th scope="row"><strong>{{ __('pharmacy.estimated_total') }}</strong></th><td class="right"><strong id="t-total">0.00</strong></td></tr>
     </table>
     <p class="muted">{{ __('pharmacy.estimate_note') }}</p>
 
@@ -74,13 +74,13 @@
         const p = byId[v.product_id];
         const tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input class="med" list="meds" autocomplete="off" value="' + esc(p ? p.name : '') + '" placeholder="{{ __('pharmacy.type_medicine') }}">' +
+            '<td><input aria-label="Medicine ' + (i + 1) + '" class="med" list="meds" autocomplete="off" value="' + esc(p ? p.name : '') + '" placeholder="{{ __('pharmacy.type_medicine') }}">' +
             '<input type="hidden" class="pid" name="lines[' + i + '][product_id]" value="' + esc(p ? p.id : '') + '">' +
             '<div class="muted info"></div></td>' +
-            '<td><input class="num qty" name="lines[' + i + '][qty]" type="number" min="1" step="1" value="' + esc(v.qty || 1) + '" required></td>' +
-            '<td><input class="num" name="lines[' + i + '][refill_days]" type="number" min="1" max="365" step="1" value="' + esc(v.refill_days) + '"></td>' +
+            '<td><input aria-label="Quantity ' + (i + 1) + '" class="num qty" name="lines[' + i + '][qty]" type="number" min="1" step="1" value="' + esc(v.qty || 1) + '" required></td>' +
+            '<td><input aria-label="Refill days ' + (i + 1) + '" class="num" name="lines[' + i + '][refill_days]" type="number" min="1" max="365" step="1" value="' + esc(v.refill_days) + '"></td>' +
             '<td class="amt right">0.00</td>' +
-            '<td><button type="button" class="btn link rm">✕</button></td>';
+            '<td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }
@@ -104,7 +104,13 @@
     tbody.addEventListener('input', recalc);
     tbody.addEventListener('click', function (e) {
         if (!e.target.classList.contains('rm')) return;
-        if (tbody.querySelectorAll('tr').length > 1) { e.target.closest('tr').remove(); recalc(); }
+        if (tbody.querySelectorAll('tr').length > 1) {
+            const row = e.target.closest('tr');
+            const prev = row.previousElementSibling;
+            row.remove(); recalc();
+            const target = document.getElementById('addLine') || (prev ? prev.querySelector('.rm') : null);
+            if (target) target.focus();
+        }
     });
     document.getElementById('saleForm').addEventListener('submit', function (e) {
         recalc();

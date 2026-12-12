@@ -4,6 +4,8 @@ namespace App\Pharmacy\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Pharmacy\Models\Product;
+use App\Pharmacy\Models\Refill;
+use App\Pharmacy\Models\SaleLine;
 use App\Support\InvoiceCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +49,21 @@ class ProductController extends Controller
         $product->update($this->validated($request, $product));
 
         return redirect()->route('pharmacy.products.index')->with('status', __('messages.saved'));
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        $inUse = $product->batches()->exists()
+            || SaleLine::where('product_id', $product->id)->exists()
+            || Refill::where('product_id', $product->id)->exists();
+
+        if ($inUse) {
+            return redirect()->route('pharmacy.products.index')->with('error', __('pharmacy.product_delete_blocked'));
+        }
+
+        $product->delete();
+
+        return redirect()->route('pharmacy.products.index')->with('status', __('pharmacy.product_deleted'));
     }
 
     /** @return array<string,mixed> */

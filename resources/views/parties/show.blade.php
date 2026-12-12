@@ -20,24 +20,29 @@
         @if ($party->phone && $balance > 0)
             <form method="post" action="{{ route('reminders.store', $party) }}" target="_blank" style="display:inline">
                 @csrf
-                <button class="btn wa">{{ __('messages.send_reminder') }}</button>
+                <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button>
             </form>
         @endif
-        <a class="btn secondary" href="{{ route('parties.statement.pdf', $party) }}" target="_blank">{{ __('messages.statement_pdf') }}</a>
+        <a class="btn secondary" href="{{ route('parties.statement.pdf', $party) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.statement_pdf') }} <span class="visually-hidden">(opens in new window)</span></a>
         @if ($party->phone)
-            <form method="post" action="{{ route('parties.statement.share', $party) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_statement') }}</button></form>
+            <form method="post" action="{{ route('parties.statement.share', $party) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_statement') }} <span class="visually-hidden">(opens in new window)</span></button></form>
         @endif
         <a class="btn secondary" href="{{ route('parties.edit', $party) }}">{{ __('messages.edit_customer') }}</a>
+        <a class="btn secondary" href="{{ route('payments.index', $party) }}">{{ __('messages.payments_title') }}</a>
+        <form method="post" action="{{ route('parties.destroy', $party) }}" style="display:inline" onsubmit="return confirm(@js(__('messages.party_delete_confirm')))">
+            @csrf @method('DELETE')
+            <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)">{{ __('messages.delete') }}</button>
+        </form>
     </div>
 </div>
 
 <div class="card table-scroll">
     <h2>{{ __('messages.ledger') }}</h2>
-    <table>
+    <table><caption class="visually-hidden">{{ __('messages.ledger') }}</caption>
         <thead>
         <tr>
-            <th>{{ __('messages.date') }}</th><th>{{ __('messages.particulars') }}</th>
-            <th class="right">{{ __('messages.debit') }}</th><th class="right">{{ __('messages.credit') }}</th><th class="right">{{ __('messages.balance') }}</th>
+            <th scope="col">{{ __('messages.date') }}</th><th scope="col">{{ __('messages.particulars') }}</th>
+            <th scope="col" class="right">{{ __('messages.debit') }}</th><th scope="col" class="right">{{ __('messages.credit') }}</th><th scope="col" class="right">{{ __('messages.balance') }}</th>
         </tr>
         </thead>
         <tbody>

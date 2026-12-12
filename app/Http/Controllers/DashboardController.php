@@ -22,7 +22,7 @@ class DashboardController extends Controller
         $debtors = Party::withBalance()->orderByDesc('balance_paise')->limit(5)->get()
             ->filter(fn ($p) => (int) $p->balance_paise > 0);
 
-        $recent = Invoice::with('party')->latest('id')->limit(5)->get();
+        $recent = Invoice::with('party')->where('status', '<>', Invoice::STATUS_VOID)->latest('id')->limit(5)->get();
 
         return view('dashboard', [
             'receivable' => $opening + $billed - $received,

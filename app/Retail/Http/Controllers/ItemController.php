@@ -49,6 +49,15 @@ class ItemController extends Controller
         return redirect()->route('retail.items.index')->with('status', __('messages.saved'));
     }
 
+    public function destroy(Item $item): RedirectResponse
+    {
+        // Bills snapshot item name/rate/GST onto invoice lines, so no
+        // incoming FK references retail_items and a hard delete is safe.
+        $item->delete();
+
+        return redirect()->route('retail.items.index')->with('status', __('messages.saved'));
+    }
+
     /** @return array<string,mixed> */
     private function validated(Request $request, ?Item $current = null): array
     {

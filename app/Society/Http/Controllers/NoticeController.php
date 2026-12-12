@@ -24,6 +24,26 @@ class NoticeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $notice = Notice::create($this->validated($request));
+
+        return redirect()->route('society.notices.show', $notice)->with('status', __('messages.saved'));
+    }
+
+    public function edit(Notice $notice): View
+    {
+        return view('society.notices.edit', ['notice' => $notice]);
+    }
+
+    public function update(Request $request, Notice $notice): RedirectResponse
+    {
+        $notice->update($this->validated($request));
+
+        return redirect()->route('society.notices.show', $notice)->with('status', __('messages.saved'));
+    }
+
+    /** @return array<string,mixed> */
+    private function validated(Request $request): array
+    {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'body' => ['required', 'string', 'max:5000'],
@@ -31,14 +51,12 @@ class NoticeController extends Controller
             'pinned' => ['nullable', 'boolean'],
         ]);
 
-        $notice = Notice::create([
+        return [
             'title' => $data['title'],
             'body' => $data['body'],
             'posted_on' => $data['posted_on'],
             'pinned' => $request->boolean('pinned'),
-        ]);
-
-        return redirect()->route('society.notices.show', $notice)->with('status', __('messages.saved'));
+        ];
     }
 
     public function show(Notice $notice): View

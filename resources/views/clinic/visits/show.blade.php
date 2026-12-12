@@ -4,6 +4,7 @@
 <div class="actions no-print">
     <button class="btn" onclick="window.print()">{{ __('messages.print') }}</button>
     <a class="btn secondary" href="{{ route('clinic.patients.show', $visit->patient) }}">{{ $visit->patient->party->name }}</a>
+    <a class="btn secondary" href="{{ route('clinic.visits.edit', $visit) }}">{{ __('clinic.edit_visit') }}</a>
     @if ($visit->invoice_id)<a class="btn secondary" href="{{ route('invoices.show', $visit->invoice_id) }}">{{ __('clinic.fee_receipt') }}</a>@endif
     <a class="btn secondary" href="{{ route('clinic.today') }}">{{ __('clinic.today_title') }}</a>
 </div>

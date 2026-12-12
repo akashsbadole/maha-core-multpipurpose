@@ -91,4 +91,14 @@ return [
     'notice_body' => 'सूचनेचा मजकूर',
     'pin_notice' => 'वर चिकटवा (pin)',
     'share_whatsapp' => 'WhatsApp ग्रुपवर पाठवा',
+
+    'edit' => 'बदला',
+    'edit_charge' => 'शुल्क बदला',
+    'edit_complaint' => 'तक्रार बदला',
+    'edit_notice' => 'सूचना बदला',
+    'flat_delete_blocked' => 'या सदनिकेला देखभाल बिले किंवा तक्रारी असल्याने ती काढता येत नाही.',
+    'maintenance_bills' => 'देखभाल बिले',
+    'created_on' => 'नोंदवले',
+    'updated_on' => 'अद्ययावत केले',
+    'resolved_on' => 'निराकरण केले',
 ];

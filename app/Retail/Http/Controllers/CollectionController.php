@@ -35,7 +35,24 @@ class CollectionController extends Controller
 
         $aging = Aging::summarize($open, today()->toDateString(), $parties->pluck('opening_balance_paise', 'id')->all());
 
-        $promises = Promise::whereIn('party_id', $ids)->orderByDesc('id')->get()->unique('party_id')->keyBy('party_id');
+        $allPromises = Promise::whereIn('party_id', $ids)->orderByDesc('id')->get();
+
+        // Latest promise per party, with the latest *pending* promise taking
+        // precedence: a pending promise is the outstanding one to follow up,
+        // while a fulfilled/cancelled latest promise is shown only as a note
+        // when no pending promise exists for that party. Null status (rows
+        // predating the status column) counts as pending.
+        $latestByParty = $allPromises->unique('party_id')->keyBy('party_id');
+        $latestPendingByParty = $allPromises
+            ->filter(fn (Promise $promise) => $promise->isPending())
+            ->unique('party_id')->keyBy('party_id');
+
+        // put() (not merge()) so the integer party_id keys are preserved and
+        // a pending promise overwrites the latest-overall one for its party.
+        $promises = $latestByParty;
+        foreach ($latestPendingByParty as $partyId => $pendingPromise) {
+            $promises->put($partyId, $pendingPromise);
+        }
 
         return view('retail.collections.index', [
             'parties' => $parties,
@@ -53,7 +70,41 @@ class CollectionController extends Controller
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
-        Promise::create(['party_id' => $party->id, 'promised_on' => $data['promised_on'], 'note' => $data['note'] ?? null]);
+        Promise::create([
+            'party_id' => $party->id,
+            'promised_on' => $data['promised_on'],
+            'note' => $data['note'] ?? null,
+            'status' => Promise::STATUS_PENDING,
+            'fulfilled_at' => null,
+        ]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function fulfil(Promise $promise): RedirectResponse
+    {
+        $promise->update([
+            'status' => Promise::STATUS_FULFILLED,
+            'fulfilled_at' => now(),
+        ]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function cancel(Promise $promise): RedirectResponse
+    {
+        $promise->update([
+            'status' => Promise::STATUS_CANCELLED,
+            'fulfilled_at' => null,
+        ]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function destroy(Promise $promise): RedirectResponse
+    {
+        // Hard delete: accepted audit trade-off for a mistaken promise entry.
+        $promise->delete();
 
         return back()->with('status', __('messages.saved'));
     }

@@ -4,7 +4,7 @@
 <h1>{{ __('pharmacy.add_stock') }}</h1>
 
 @if ($products->isEmpty())
-    <div class="flash err">{{ __('pharmacy.add_product_first') }} <a href="{{ route('pharmacy.products.create') }}">{{ __('pharmacy.add_product') }}</a></div>
+    <div class="flash err" role="alert">{{ __('pharmacy.add_product_first') }} <a href="{{ route('pharmacy.products.create') }}">{{ __('pharmacy.add_product') }}</a></div>
 @endif
 
 <form class="card" method="post" action="{{ route('pharmacy.stock.store') }}">

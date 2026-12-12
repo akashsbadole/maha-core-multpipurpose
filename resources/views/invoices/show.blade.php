@@ -3,11 +3,14 @@
 @section('content')
 <div class="actions no-print">
     <button class="btn" onclick="window.print()">{{ __('messages.print') }}</button>
-    <a class="btn secondary" href="{{ route('invoices.pdf', $invoice) }}" target="_blank">{{ __('messages.download_pdf') }}</a>
+    <a class="btn secondary" href="{{ route('invoices.pdf', $invoice) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }} <span class="visually-hidden">(opens in new window)</span></a>
     @if ($invoice->party->phone)
-        <form method="post" action="{{ route('invoices.share', $invoice) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_bill') }}</button></form>
+        <form method="post" action="{{ route('invoices.share', $invoice) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_bill') }} <span class="visually-hidden">(opens in new window)</span></button></form>
     @endif
     <a class="btn secondary" href="{{ route('parties.show', $invoice->party) }}">{{ $invoice->party->name }}</a>
+    @if ($invoice->status !== 'void')
+        <a class="btn secondary" href="{{ route('invoices.edit', $invoice) }}">{{ __('messages.edit_invoice') }}</a>
+    @endif
     @if ($invoice->status !== 'void' && $invoice->paid_paise === 0)
         <form method="post" action="{{ route('invoices.void', $invoice) }}" onsubmit="return confirm(@js(__('messages.void_confirm')))">
             @csrf
@@ -41,11 +44,11 @@
     </p>
 
     <div class="table-scroll">
-        <table>
+        <table><caption class="visually-hidden">Invoice line items</caption>
             <thead>
             <tr>
-                <th>#</th><th>{{ __('messages.item_description') }}</th><th class="right">{{ __('messages.qty') }}</th>
-                <th class="right">{{ __('messages.rate') }}</th><th class="right">{{ __('messages.gst_percent') }}</th><th class="right">{{ __('messages.taxable_value') }}</th><th class="right">{{ __('messages.line_total') }}</th>
+                <th scope="col">#</th><th scope="col">{{ __('messages.item_description') }}</th><th scope="col" class="right">{{ __('messages.qty') }}</th>
+                <th scope="col" class="right">{{ __('messages.rate') }}</th><th scope="col" class="right">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.taxable_value') }}</th><th scope="col" class="right">{{ __('messages.line_total') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -65,14 +68,14 @@
     </div>
 
     <table class="totals">
-        <tr><td>{{ __('messages.subtotal') }}</td><td class="right">@inr($invoice->subtotal_paise)</td></tr>
+        <tr><th scope="row">{{ __('messages.subtotal') }}</th><td class="right">@inr($invoice->subtotal_paise)</td></tr>
         @if ($invoice->tax_paise > 0)
-            <tr><td>{{ __('messages.cgst') }}</td><td class="right">@inr($cgst)</td></tr>
-            <tr><td>{{ __('messages.sgst') }}</td><td class="right">@inr($sgst)</td></tr>
+            <tr><th scope="row">{{ __('messages.cgst') }}</th><td class="right">@inr($cgst)</td></tr>
+            <tr><th scope="row">{{ __('messages.sgst') }}</th><td class="right">@inr($sgst)</td></tr>
         @endif
-        <tr><td><strong>{{ __('messages.total') }}</strong></td><td class="right"><strong>@inr($invoice->total_paise)</strong></td></tr>
-        <tr><td>{{ __('messages.paid') }}</td><td class="right">@inr($invoice->paid_paise)</td></tr>
-        <tr><td>{{ __('messages.due') }}</td><td class="right">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td></tr>
+        <tr><th scope="row"><strong>{{ __('messages.total') }}</strong></th><td class="right"><strong>@inr($invoice->total_paise)</strong></td></tr>
+        <tr><th scope="row">{{ __('messages.paid') }}</th><td class="right">@inr($invoice->paid_paise)</td></tr>
+        <tr><th scope="row">{{ __('messages.due') }}</th><td class="right">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td></tr>
     </table>
 
     @if ($invoice->tax_inclusive)<p class="muted">{{ __('messages.prices_incl_note') }}</p>@endif

@@ -7,6 +7,7 @@ use App\Support\Phone;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -38,6 +39,30 @@ class StaffController extends Controller
             'phone' => $data['phone'],
             'role' => 'staff',
             'password' => $data['password'],
+        ]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function update(Request $request, int $user, TenantContext $tenants): RedirectResponse
+    {
+        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+
+        $phone = Phone::normalize($request->input('phone'));
+        if ($phone === null) {
+            throw ValidationException::withMessages(['phone' => __('messages.phone_invalid')]);
+        }
+        $request->merge(['phone' => $phone]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'string', Rule::unique('users', 'phone')
+                ->ignore($staff->id)],
+        ]);
+
+        $staff->update([
+            'name' => $data['name'],
+            'phone' => $data['phone'],
         ]);
 
         return back()->with('status', __('messages.saved'));

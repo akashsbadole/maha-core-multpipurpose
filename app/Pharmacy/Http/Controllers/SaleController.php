@@ -3,8 +3,10 @@
 namespace App\Pharmacy\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
 use App\Models\Party;
 use App\Pharmacy\Models\Product;
+use App\Pharmacy\Models\SaleLine;
 use App\Pharmacy\Services\InsufficientStock;
 use App\Pharmacy\Services\SaleService;
 use App\Tenancy\TenantContext;
@@ -16,6 +18,19 @@ use Illuminate\View\View;
 
 class SaleController extends Controller
 {
+    public function index(): View
+    {
+        // Both models are tenant-scoped, so this subquery only returns
+        // pharmacy sale lines (and invoices) for the current tenant.
+        $invoices = Invoice::with('party')
+            ->whereIn('id', SaleLine::query()->select('sale_lines.invoice_id')->distinct())
+            ->orderByDesc('issue_date')->orderByDesc('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return view('pharmacy.sales.index', ['invoices' => $invoices]);
+    }
+
     public function create(SaleService $sales): View
     {
         $products = Product::withStock()

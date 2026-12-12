@@ -4,15 +4,15 @@
 <div class="inv-head">
     <h1>{{ __('clinic.today_title') }} — {{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</h1>
     <form method="get" class="no-print" style="display:flex;gap:.4rem;align-items:center">
-        <input type="date" name="date" value="{{ $date }}" style="width:auto">
+        <input type="date" name="date" aria-label="Date" value="{{ $date }}" style="width:auto">
         <button class="btn secondary">{{ __('clinic.go') }}</button>
         <a class="btn secondary" href="{{ route('clinic.today') }}">{{ __('clinic.today') }}</a>
     </form>
 </div>
 
 <div class="card table-scroll">
-    <table>
-        <thead><tr><th>{{ __('clinic.token') }}</th><th>{{ __('clinic.patient') }}</th><th>{{ __('clinic.reason') }}</th><th>{{ __('messages.status') }}</th><th class="no-print"></th></tr></thead>
+    <table><caption class="visually-hidden">{{ __('clinic.today_title') }}</caption>
+        <thead><tr><th scope="col">{{ __('clinic.token') }}</th><th scope="col">{{ __('clinic.patient') }}</th><th scope="col">{{ __('clinic.reason') }}</th><th scope="col">{{ __('messages.status') }}</th><th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
         @forelse ($appointments as $a)
             <tr>
@@ -27,10 +27,13 @@
                 <td class="right no-print" style="white-space:nowrap">
                     @if (in_array($a->status, ['booked', 'arrived'], true))
                         @if ($a->status === 'booked')
-                            <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="arrived"><button class="btn secondary">{{ __('clinic.mark_arrived') }}</button></form>
+                            <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="arrived"><button class="btn secondary" aria-label="Mark arrived for {{ $a->patient->party->name }}">{{ __('clinic.mark_arrived') }}</button></form>
                         @endif
-                        <a class="btn" href="{{ route('clinic.consult.create', $a) }}">{{ __('clinic.consult') }}</a>
-                        <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="{{ $a->status === 'booked' ? 'no_show' : 'cancelled' }}"><button class="btn link">{{ $a->status === 'booked' ? __('clinic.status_no_show') : __('clinic.status_cancelled') }}</button></form>
+                        <a class="btn" href="{{ route('clinic.consult.create', $a) }}" aria-label="Consult {{ $a->patient->party->name }}">{{ __('clinic.consult') }}</a>
+                        @if ($a->visits->isEmpty())
+                            <a class="btn secondary" href="{{ route('clinic.appointments.edit', $a) }}" aria-label="Reschedule appointment for {{ $a->patient->party->name }}">{{ __('clinic.reschedule') }}</a>
+                        @endif
+                        <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="{{ $a->status === 'booked' ? 'no_show' : 'cancelled' }}"><button class="btn link" aria-label="{{ $a->status === 'booked' ? 'Mark no-show for' : 'Cancel appointment for' }} {{ $a->patient->party->name }}">{{ $a->status === 'booked' ? __('clinic.status_no_show') : __('clinic.status_cancelled') }}</button></form>
                     @endif
                 </td>
             </tr>

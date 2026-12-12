@@ -8,7 +8,10 @@
     <div class="card">
         <div class="inv-head">
             <a href="{{ route('society.notices.show', $n) }}"><strong>{{ $n->pinned ? '📌 ' : '' }}{{ $n->title }}</strong></a>
-            <span class="muted">{{ $n->posted_on->format('d/m/Y') }}</span>
+            <span>
+                <span class="muted">{{ $n->posted_on->format('d/m/Y') }}</span>
+                <a href="{{ route('society.notices.edit', $n) }}">{{ __('society.edit') }}</a>
+            </span>
         </div>
         <p class="muted" style="margin-bottom:0">{{ \Illuminate\Support\Str::limit($n->body, 160) }}</p>
     </div>

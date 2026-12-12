@@ -23,9 +23,9 @@ class ReminderController extends Controller
             ->orderByDesc('due_paise')
             ->get();
 
-        $log = Reminder::with('party')->latest('id')->limit(50)->get();
+        $log = Reminder::with('party')->latest('id')->paginate(20)->withQueryString();
 
-        return view('reminders.index', ['overdue' => $overdue, 'log' => $log]);
+        return view('reminders.index', ['overdue' => $overdue, 'log' => $log, 'logLinks' => $log]);
     }
 
     public function store(Party $party, LedgerService $ledger, ReminderService $reminders, TenantContext $tenants): RedirectResponse

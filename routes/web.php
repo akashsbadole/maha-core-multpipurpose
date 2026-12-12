@@ -24,16 +24,22 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    Route::resource('parties', PartyController::class)->except(['destroy']);
+    Route::resource('parties', PartyController::class);
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
 
+    Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create');
     Route::post('/parties/{party}/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
+    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
 
     Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
     Route::post('/parties/{party}/remind', [ReminderController::class, 'store'])->name('reminders.store');
@@ -53,6 +59,7 @@ require __DIR__ . '/clinic.php';
 
 // Owner-only: business settings and staff logins. Any signed-in user can change their own password.
 Route::middleware(['auth', 'tenant'])->group(function () {
+    Route::get('/account/password', [\App\Http\Controllers\SettingsController::class, 'passwordForm'])->name('account.password.edit');
     Route::post('/account/password', [\App\Http\Controllers\SettingsController::class, 'password'])
         ->middleware('throttle:6,1')->name('account.password');
 
@@ -64,6 +71,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
         Route::get('/staff', [\App\Http\Controllers\StaffController::class, 'index'])->name('staff.index');
         Route::post('/staff', [\App\Http\Controllers\StaffController::class, 'store'])->name('staff.store');
+        Route::put('/staff/{user}', [\App\Http\Controllers\StaffController::class, 'update'])->name('staff.update');
         Route::post('/staff/{user}/password', [\App\Http\Controllers\StaffController::class, 'resetPassword'])->name('staff.password');
         Route::delete('/staff/{user}', [\App\Http\Controllers\StaffController::class, 'destroy'])->name('staff.destroy');
     });

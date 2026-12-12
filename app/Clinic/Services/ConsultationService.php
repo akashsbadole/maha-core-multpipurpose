@@ -36,6 +36,18 @@ class ConsultationService
         }
 
         return DB::transaction(function () use ($appointment, $notes, $feePaise, $payMode, $feeLabel) {
+            // Re-read the appointment under lock and re-check its status here: the instance handed
+            // in may be stale (another receptionist may have consulted/cancelled it meanwhile).
+            $locked = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
+
+            if (! AppointmentStatus::canConsult($locked->status)) {
+                throw new ClinicRule('appointment_closed');
+            }
+            if (Visit::where('appointment_id', $locked->id)->exists()) {
+                throw new ClinicRule('already_consulted');
+            }
+
+            $appointment = $locked;
             $appointment->loadMissing('patient.party');
             $party = $appointment->patient->party;
             $today = today()->toDateString();

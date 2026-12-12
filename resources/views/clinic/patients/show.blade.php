@@ -14,7 +14,14 @@
                 <a href="{{ route('payments.create', $patient->party) }}">{{ __('messages.receive_payment') }}</a>@endif
         </div>
     </div>
-    <div class="actions no-print"><a class="btn secondary" href="{{ route('clinic.patients.edit', $patient) }}">{{ __('messages.edit_customer') }}</a></div>
+    <div class="actions no-print">
+        <a class="btn secondary" href="{{ route('clinic.patients.edit', $patient) }}">{{ __('messages.edit_customer') }}</a>
+        <form method="post" action="{{ route('clinic.patients.destroy', $patient) }}" style="display:inline" onsubmit="return confirm(@js(__('clinic.patient_delete_confirm')))">
+            @csrf @method('DELETE')
+            <button class="btn link">{{ __('clinic.delete_patient') }}</button>
+        </form>
+    </div>
+    <p class="muted no-print">{{ __('clinic.patient_delete_hint') }}</p>
 </div>
 
 <form class="card no-print" method="post" action="{{ route('clinic.appointments.store') }}">
@@ -28,6 +35,22 @@
     </div>
     <div class="actions"><button class="btn">{{ __('clinic.book') }}</button></div>
 </form>
+
+@if (isset($appointments) && $appointments->isNotEmpty())
+<div class="card">
+    <h2>{{ __('clinic.appointments') }}</h2>
+    @foreach ($appointments as $a)
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--line)">
+            <strong>{{ $a->appointment_date->format('d/m/Y') }}</strong>
+            {{ __('clinic.token') }} {{ $a->token }}{{ $a->time ? ' · ' . $a->time : '' }}
+            — {{ __('clinic.status_' . $a->status) }}{{ $a->reason ? ' · ' . $a->reason : '' }}
+            @if (in_array($a->status, ['booked', 'arrived'], true) && $a->visits->isEmpty())
+                <a class="btn secondary no-print" href="{{ route('clinic.appointments.edit', $a) }}">{{ __('clinic.reschedule') }}</a>
+            @endif
+        </div>
+    @endforeach
+</div>
+@endif
 
 <div class="card">
     <h2>{{ __('clinic.previous_visits') }}</h2>

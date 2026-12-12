@@ -5,8 +5,8 @@
 <p class="muted">{{ __('pharmacy.refills_help') }}</p>
 
 <div class="card table-scroll">
-    <table>
-        <thead><tr><th>{{ __('pharmacy.due_on') }}</th><th>{{ __('messages.customer') }}</th><th>{{ __('pharmacy.medicine') }}</th><th>{{ __('messages.status') }}</th><th class="no-print"></th></tr></thead>
+    <table><caption class="visually-hidden">{{ __('pharmacy.refills_title') }}</caption>
+        <thead><tr><th scope="col">{{ __('pharmacy.due_on') }}</th><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('pharmacy.medicine') }}</th><th scope="col">{{ __('messages.status') }}</th><th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
         @forelse ($refills as $r)
             <tr>
@@ -16,9 +16,9 @@
                 <td>{{ __('pharmacy.refill_' . $r->status) }}</td>
                 <td class="right no-print" style="white-space:nowrap">
                     @if ($r->party->phone)
-                        <form method="post" action="{{ route('pharmacy.refills.remind', $r) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.send_reminder') }}</button></form>
+                        <form method="post" action="{{ route('pharmacy.refills.remind', $r) }}" target="_blank" style="display:inline">@csrf<button class="btn wa" aria-label="Send reminder to {{ $r->party->name }} for {{ $r->product->name }} (opens in new window)">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button></form>
                     @endif
-                    <form method="post" action="{{ route('pharmacy.refills.done', $r) }}" style="display:inline">@csrf<button class="btn secondary">{{ __('pharmacy.mark_done') }}</button></form>
+                    <form method="post" action="{{ route('pharmacy.refills.done', $r) }}" style="display:inline">@csrf<button class="btn secondary" aria-label="Mark done for {{ $r->party->name }}: {{ $r->product->name }}">{{ __('pharmacy.mark_done') }}</button></form>
                 </td>
             </tr>
         @empty

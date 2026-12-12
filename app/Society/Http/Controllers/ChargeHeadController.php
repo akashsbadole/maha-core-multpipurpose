@@ -20,6 +20,26 @@ class ChargeHeadController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        ChargeHead::create($this->validated($request) + ['active' => true]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function edit(ChargeHead $head): View
+    {
+        return view('society.charges.edit', ['head' => $head]);
+    }
+
+    public function update(Request $request, ChargeHead $head): RedirectResponse
+    {
+        $head->update($this->validated($request));
+
+        return redirect()->route('society.charges.index')->with('status', __('messages.saved'));
+    }
+
+    /** @return array<string,mixed> */
+    private function validated(Request $request): array
+    {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'calc_type' => ['required', Rule::in(ChargeHead::TYPES)],
@@ -27,15 +47,12 @@ class ChargeHeadController extends Controller
             'gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
         ]);
 
-        ChargeHead::create([
+        return [
             'name' => $data['name'],
             'calc_type' => $data['calc_type'],
             'amount_paise' => Money::toPaise($data['amount']),
             'gst_rate' => $data['gst_rate'],
-            'active' => true,
-        ]);
-
-        return back()->with('status', __('messages.saved'));
+        ];
     }
 
     public function toggle(ChargeHead $head): RedirectResponse

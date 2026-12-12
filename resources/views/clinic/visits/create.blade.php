@@ -8,7 +8,7 @@
             <div class="muted">{{ __('clinic.token') }} {{ $appointment->token }} · {{ $patient->age !== null ? $patient->age . ' ' . __('clinic.yrs') : '' }}{{ $patient->sex ? ' · ' . __('clinic.sex_' . $patient->sex) : '' }}{{ $patient->party->phone ? ' · +' . $patient->party->phone : '' }}</div>
             @if ($appointment->reason)<div>{{ __('clinic.reason') }}: {{ $appointment->reason }}</div>@endif
         </div>
-        @if ($patient->allergies)<div class="flash err" style="margin:0"><strong>⚠ {{ __('clinic.allergies') }}:</strong> {{ $patient->allergies }}</div>@endif
+        @if ($patient->allergies)<div class="flash err" role="alert" style="margin:0"><strong>⚠ {{ __('clinic.allergies') }}:</strong> {{ $patient->allergies }}</div>@endif
     </div>
 </div>
 

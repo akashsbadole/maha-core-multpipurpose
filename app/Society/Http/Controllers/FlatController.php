@@ -7,6 +7,8 @@ use App\Models\Party;
 use App\Society\Models\Flat;
 use App\Society\Services\FlatImportService;
 use App\Society\Support\FlatCsv;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,9 +35,28 @@ class FlatController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Flat::create($this->validated($request));
+        try {
+            Flat::create($this->validated($request));
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'wing' => __('society.flat_exists'),
+                'number' => __('society.flat_exists'),
+            ]);
+        }
 
         return redirect()->route('society.flats.index')->with('status', __('messages.saved'));
+    }
+
+    public function show(Flat $flat): View
+    {
+        $flat->load('party');
+
+        return view('society.flats.show', [
+            'flat' => $flat,
+            'complaints' => $flat->complaints()->latest('id')->get(),
+            'bills' => $flat->maintenanceBills()->with('invoice')->orderByDesc('period')->orderByDesc('id')->get(),
+            'months' => __('society.months'),
+        ]);
     }
 
     public function edit(Flat $flat): View
@@ -45,7 +66,29 @@ class FlatController extends Controller
 
     public function update(Request $request, Flat $flat): RedirectResponse
     {
-        $flat->update($this->validated($request, $flat));
+        try {
+            $flat->update($this->validated($request, $flat));
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'wing' => __('society.flat_exists'),
+                'number' => __('society.flat_exists'),
+            ]);
+        }
+
+        return redirect()->route('society.flats.index')->with('status', __('messages.saved'));
+    }
+
+    public function destroy(Flat $flat): RedirectResponse
+    {
+        if ($flat->maintenanceBills()->exists() || $flat->complaints()->exists()) {
+            return back()->with('error', __('society.flat_delete_blocked'));
+        }
+
+        try {
+            $flat->delete();
+        } catch (QueryException) {
+            return back()->with('error', __('society.flat_delete_blocked'));
+        }
 
         return redirect()->route('society.flats.index')->with('status', __('messages.saved'));
     }

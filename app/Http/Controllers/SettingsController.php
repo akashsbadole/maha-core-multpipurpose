@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Invoice;
 use App\Models\Tenant;
 use App\Support\Gstin;
 use App\Support\Phone;
@@ -17,7 +18,15 @@ class SettingsController extends Controller
 {
     public function edit(TenantContext $tenants): View
     {
-        return view('settings.edit', ['biz' => Tenant::findOrFail($tenants->id())]);
+        return view('settings.edit', [
+            'biz' => Tenant::findOrFail($tenants->id()),
+            'hasInvoices' => Invoice::exists(),
+        ]);
+    }
+
+    public function passwordForm(): View
+    {
+        return view('account.password', ['user' => Auth::user()]);
     }
 
     public function update(Request $request, TenantContext $tenants): RedirectResponse

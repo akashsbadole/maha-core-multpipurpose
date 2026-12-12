@@ -91,4 +91,14 @@ return [
     'notice_body' => 'Notice text',
     'pin_notice' => 'Pin to top',
     'share_whatsapp' => 'Share to WhatsApp group',
+
+    'edit' => 'Edit',
+    'edit_charge' => 'Edit charge',
+    'edit_complaint' => 'Edit complaint',
+    'edit_notice' => 'Edit notice',
+    'flat_delete_blocked' => 'This flat cannot be deleted because it has maintenance bills or complaints.',
+    'maintenance_bills' => 'Maintenance bills',
+    'created_on' => 'Created',
+    'updated_on' => 'Last updated',
+    'resolved_on' => 'Resolved',
 ];

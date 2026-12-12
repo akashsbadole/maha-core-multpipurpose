@@ -45,6 +45,50 @@ class ComplaintController extends Controller
         return redirect()->route('society.complaints.index')->with('status', __('messages.saved'));
     }
 
+    public function show(Complaint $complaint): View
+    {
+        return view('society.complaints.show', ['complaint' => $complaint->load('flat')]);
+    }
+
+    public function edit(Complaint $complaint): View
+    {
+        return view('society.complaints.edit', [
+            'complaint' => $complaint,
+            'flats' => Flat::ordered()->get(),
+        ]);
+    }
+
+    public function update(Request $request, Complaint $complaint, TenantContext $tenants): RedirectResponse
+    {
+        $data = $request->validate([
+            'flat_id' => ['nullable', 'integer', Rule::exists('flats', 'id')->where('tenant_id', $tenants->id())],
+            'category' => ['required', Rule::in(Complaint::CATEGORIES)],
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'status' => ['required', Rule::in(Complaint::STATUSES)],
+            'resolution_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $complaint->update([
+            'flat_id' => $data['flat_id'] ?? null,
+            'category' => $data['category'],
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'status' => $data['status'],
+            'resolution_note' => $data['resolution_note'] ?? null,
+            'resolved_at' => $data['status'] === 'resolved' ? now() : null,
+        ]);
+
+        return redirect()->route('society.complaints.show', $complaint)->with('status', __('messages.saved'));
+    }
+
+    public function destroy(Complaint $complaint): RedirectResponse
+    {
+        $complaint->delete();
+
+        return redirect()->route('society.complaints.index')->with('status', __('messages.saved'));
+    }
+
     public function updateStatus(Request $request, Complaint $complaint): RedirectResponse
     {
         $data = $request->validate([

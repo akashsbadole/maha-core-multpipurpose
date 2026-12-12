@@ -10,11 +10,18 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="guest">
-    <p style="text-align:right"><a href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a></p>
-    <h1 style="color:var(--brand)">{{ config('app.name') }}</h1>
+    <p style="text-align:right"><a href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}" lang="{{ app()->getLocale() === 'mr' ? 'en' : 'mr' }}" aria-label="{{ app()->getLocale() === 'mr' ? 'Switch language to English' : 'Switch language to Marathi' }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a></p>
+    <p style="color:var(--brand);font-weight:700;font-size:1.35rem;margin:.2rem 0 1rem">{{ config('app.name') }}</p>
     @include('layouts._flash')
-    <div class="card">@yield('content')</div>
+    <main id="main-content" tabindex="-1"><div class="card">@yield('content')</div></main>
 </div>
+<script>
+(function () {
+    var summary = document.getElementById('error-summary');
+    if (summary) { summary.focus(); }
+})();
+</script>
 </body>
 </html>

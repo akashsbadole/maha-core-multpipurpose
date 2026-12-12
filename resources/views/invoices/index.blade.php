@@ -3,20 +3,26 @@
 @section('content')
 <h1>{{ __('messages.invoices_title') }}</h1>
 
+<form method="get" action="{{ route('invoices.index') }}" class="actions no-print" style="align-items:center">
+    @if (!empty($status))<input type="hidden" name="status" value="{{ $status }}">@endif
+    <input id="q" name="q" value="{{ $q ?? '' }}" placeholder="{{ __('messages.search') }}" aria-label="{{ __('messages.search_invoices') }}" style="max-width:320px">
+    <button class="btn secondary">{{ __('messages.search') }}</button>
+</form>
+
 <div class="actions no-print">
     <a class="btn" href="{{ route('invoices.create') }}">+ {{ __('messages.new_invoice') }}</a>
-    <a class="btn secondary" href="{{ route('invoices.index') }}">{{ __('messages.all') }}</a>
+    <a class="btn secondary" href="{{ route('invoices.index', array_filter(['q' => $q ?? null])) }}" @if (empty($status)) aria-current="page" @endif>{{ __('messages.all') }}</a>
     @foreach (['unpaid', 'partial', 'paid', 'void'] as $s)
-        <a class="btn secondary" href="{{ route('invoices.index', ['status' => $s]) }}">{{ __('messages.status_' . $s) }}</a>
+        <a class="btn secondary" href="{{ route('invoices.index', array_filter(['status' => $s, 'q' => $q ?? null])) }}" @if (($status ?? null) === $s) aria-current="page" @endif>{{ __('messages.status_' . $s) }}</a>
     @endforeach
 </div>
 
 <div class="card table-scroll">
-    <table>
+    <table><caption class="visually-hidden">{{ __('messages.invoices_title') }}</caption>
         <thead>
         <tr>
-            <th>{{ __('messages.invoice_no') }}</th><th>{{ __('messages.customer') }}</th><th>{{ __('messages.issue_date') }}</th>
-            <th>{{ __('messages.due_date') }}</th><th class="right">{{ __('messages.total') }}</th><th class="right">{{ __('messages.due') }}</th><th>{{ __('messages.status') }}</th>
+            <th scope="col">{{ __('messages.invoice_no') }}</th><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('messages.issue_date') }}</th>
+            <th scope="col">{{ __('messages.due_date') }}</th><th scope="col" class="right">{{ __('messages.total') }}</th><th scope="col" class="right">{{ __('messages.due') }}</th><th scope="col">{{ __('messages.status') }}</th>
         </tr>
         </thead>
         <tbody>

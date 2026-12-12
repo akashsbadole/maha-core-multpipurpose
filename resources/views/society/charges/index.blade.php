@@ -5,9 +5,9 @@
 <p class="muted">{{ __('society.charges_help') }}</p>
 
 <div class="card table-scroll">
-    <table>
+    <table><caption class="visually-hidden">{{ __('society.charges_title') }}</caption>
         <thead>
-        <tr><th>{{ __('messages.name') }}</th><th>{{ __('society.calc_type') }}</th><th class="right">{{ __('messages.amount') }}</th><th class="right">{{ __('messages.gst_percent') }}</th><th>{{ __('messages.status') }}</th><th></th></tr>
+        <tr><th scope="col">{{ __('messages.name') }}</th><th scope="col">{{ __('society.calc_type') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col" class="right">{{ __('messages.gst_percent') }}</th><th scope="col">{{ __('messages.status') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
         @forelse ($heads as $h)
@@ -18,8 +18,9 @@
                 <td class="right">{{ rtrim(rtrim((string) $h->gst_rate, '0'), '.') }}%</td>
                 <td><span class="badge {{ $h->active ? 'paid' : 'void' }}">{{ $h->active ? __('society.active') : __('society.inactive') }}</span></td>
                 <td class="right no-print" style="white-space:nowrap">
-                    <form method="post" action="{{ route('society.charges.toggle', $h) }}" style="display:inline">@csrf<button class="btn link" style="color:var(--brand-dark)">{{ $h->active ? __('society.deactivate') : __('society.activate') }}</button></form>
-                    <form method="post" action="{{ route('society.charges.destroy', $h) }}" style="display:inline" onsubmit="return confirm(@js(__('society.delete_confirm')))">@csrf @method('DELETE')<button class="btn link">{{ __('messages.remove') }}</button></form>
+                    <a href="{{ route('society.charges.edit', $h) }}" aria-label="Edit charge head: {{ $h->name }}">{{ __('society.edit') }}</a>
+                    <form method="post" action="{{ route('society.charges.toggle', $h) }}" style="display:inline">@csrf<button class="btn link" style="color:var(--brand-dark)" aria-label="{{ $h->active ? 'Deactivate' : 'Activate' }} charge head: {{ $h->name }}">{{ $h->active ? __('society.deactivate') : __('society.activate') }}</button></form>
+                    <form method="post" action="{{ route('society.charges.destroy', $h) }}" style="display:inline" onsubmit="return confirm(@js(__('society.delete_confirm')))">@csrf @method('DELETE')<button class="btn link" aria-label="Delete charge head: {{ $h->name }}">{{ __('messages.remove') }}</button></form>
                 </td>
             </tr>
         @empty

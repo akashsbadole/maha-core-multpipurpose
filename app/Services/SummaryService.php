@@ -57,7 +57,7 @@ class SummaryService
     {
         switch ($type) {
             case 'retail':
-                return [['key' => 'promises_due', 'value' => \App\Retail\Models\Promise::whereDate('promised_on', $date)->count()]];
+                return [['key' => 'promises_due', 'value' => \App\Retail\Models\Promise::whereDate('promised_on', $date)->pending()->count()]];
 
             case 'society':
                 return [['key' => 'open_complaints', 'value' => \App\Society\Models\Complaint::where('status', '<>', 'resolved')->count()]];

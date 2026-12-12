@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
 <body class="lp">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <header class="lp-header">
     <div class="lp-container lp-header-inner">
@@ -29,9 +30,9 @@
 
         <div class="lp-header-actions">
             <span class="lp-lang" aria-label="Language">
-                <a href="{{ route('lang.switch', 'mr') }}" class="{{ app()->getLocale() === 'mr' ? 'lp-lang-active' : '' }}">मराठी</a>
+                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ app()->getLocale() === 'mr' ? 'lp-lang-active' : '' }}" @if (app()->getLocale() === 'mr') aria-current="true" @endif>मराठी</a>
                 <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'lp-lang-active' : '' }}">English</a>
+                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ app()->getLocale() === 'en' ? 'lp-lang-active' : '' }}" @if (app()->getLocale() === 'en') aria-current="true" @endif>English</a>
             </span>
             @auth
                 <a class="btn lp-btn lp-btn-primary" href="{{ route('dashboard') }}">Dashboard</a>
@@ -43,17 +44,17 @@
     </div>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
     {{-- Hero --}}
     <section class="lp-hero">
         <div class="lp-container lp-hero-grid">
             <div>
                 <span class="lp-eyebrow">
                     <span class="lp-eyebrow-dot" aria-hidden="true"></span>
-                    Marathi-first &bull; मराठीतून वापरा
+                    Marathi-first &bull; <span lang="mr">मराठीतून वापरा</span>
                 </span>
                 <h1>GST billing, <span class="lp-highlight">udhari ledger</span> &amp; WhatsApp reminders — built for Maharashtra businesses</h1>
-                <p class="lp-hero-mr">जीएसटी बिल, उधारी खाते आणि WhatsApp आठवण — मराठीत सोपं, रोजच्या व्यवहारासाठी तयार.</p>
+                <p class="lp-hero-mr" lang="mr">जीएसटी बिल, उधारी खाते आणि WhatsApp आठवण — मराठीत सोपं, रोजच्या व्यवहारासाठी तयार.</p>
                 <p class="lp-hero-sub">Create a proper GST invoice, record the payment, and watch the party ledger update itself — payments settle the oldest bill first. Then send the bill on WhatsApp with one tap, or let daily reminders chase the udhari for you.</p>
 
                 <div class="lp-hero-ctas">
@@ -191,35 +192,35 @@
             <div class="lp-module-grid">
                 <article class="lp-card">
                     <span class="lp-module-tag">Retail</span>
-                    <span class="lp-module-label">दुकान / व्यापार</span>
+                    <span class="lp-module-label" lang="mr">दुकान / व्यापार</span>
                     <h3>Shop</h3>
                     <p>Fast counter billing with an udhari khata for regulars — bills, payments and WhatsApp reminders in one flow.</p>
                 </article>
 
                 <article class="lp-card">
                     <span class="lp-module-tag">Housing Society</span>
-                    <span class="lp-module-label">गृहनिर्माण सोसायटी</span>
+                    <span class="lp-module-label" lang="mr">गृहनिर्माण सोसायटी</span>
                     <h3>Society</h3>
                     <p>Flats and members, monthly maintenance bills, plus complaints and notices for the committee to track.</p>
                 </article>
 
                 <article class="lp-card">
                     <span class="lp-module-tag">Pharmacy</span>
-                    <span class="lp-module-label">मेडिकल स्टोअर</span>
+                    <span class="lp-module-label" lang="mr">मेडिकल स्टोअर</span>
                     <h3>Medical store</h3>
                     <p>Batch-wise stock sold FEFO, expiry alerts before medicines go bad, and refill reminders for regular patients.</p>
                 </article>
 
                 <article class="lp-card">
                     <span class="lp-module-tag">Clinic</span>
-                    <span class="lp-module-label">दवाखाना</span>
+                    <span class="lp-module-label" lang="mr">दवाखाना</span>
                     <h3>Clinic</h3>
                     <p>Patient queue tokens for the day&rsquo;s OPD, visit records and prescriptions, with follow-up reminders on WhatsApp.</p>
                 </article>
 
                 <article class="lp-card lp-module-last">
                     <span class="lp-module-tag">General / Core</span>
-                    <span class="lp-module-label">इतर</span>
+                    <span class="lp-module-label" lang="mr">इतर</span>
                     <h3>Core only</h3>
                     <p>Just the essentials for any business — GST invoicing, parties, payments, PDF bills, staff logins and settings.</p>
                 </article>
@@ -263,7 +264,7 @@
         <div class="lp-container">
             <div class="lp-cta-band">
                 <h2>Try free for 30 days</h2>
-                <p>आजच सुरू करा — no card needed, mobile-number login, and a full Marathi + English interface for your whole team.</p>
+                <p><span lang="mr">आजच सुरू करा</span> — no card needed, mobile-number login, and a full Marathi + English interface for your whole team.</p>
                 <div class="lp-cta-actions">
                     @auth
                         <a class="btn lp-btn lp-btn-lg lp-btn-white" href="{{ route('dashboard') }}">Go to dashboard</a>
@@ -299,14 +300,14 @@
                 @auth
                     <a href="{{ route('dashboard') }}">Dashboard</a>
                 @endauth
-                <a href="{{ route('lang.switch', 'mr') }}">मराठी</a>
-                <a href="{{ route('lang.switch', 'en') }}">English</a>
+                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" @if (app()->getLocale() === 'mr') aria-current="true" @endif><span lang="mr">मराठी</span></a>
+                <a href="{{ route('lang.switch', 'en') }}" lang="en" @if (app()->getLocale() === 'en') aria-current="true" @endif>English</a>
             </nav>
         </div>
 
         <div class="lp-footer-bottom">
             <span>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</span>
-            <span>Made for Maharashtra small businesses &bull; मराठी + English</span>
+            <span>Made for Maharashtra small businesses &bull; <span lang="mr">मराठी</span> + English</span>
         </div>
     </div>
 </footer>

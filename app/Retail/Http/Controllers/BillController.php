@@ -3,6 +3,7 @@
 namespace App\Retail\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
 use App\Models\Party;
 use App\Retail\Models\Item;
 use App\Retail\Services\BillingRule;
@@ -21,6 +22,37 @@ use Illuminate\View\View;
 
 class BillController extends Controller
 {
+    /** @var array<int,string> */
+    private const STATUSES = [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL, Invoice::STATUS_PAID, Invoice::STATUS_VOID];
+
+    public function index(Request $request): View
+    {
+        $q = trim((string) $request->query('q', ''));
+        $status = $request->query('status');
+        $status = in_array($status, self::STATUSES, true) ? $status : null;
+
+        $bills = Invoice::with('party')
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($q !== '', fn ($query) => $query->where(function ($query) use ($q) {
+                // Escape LIKE wildcards with '!' (not '\', which SQLite does
+                // not treat as the default escape): valid on SQLite + MySQL.
+                $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q) . '%';
+                $query->whereRaw("invoices.number LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('party', fn ($party) => $party->whereRaw("name LIKE ? ESCAPE '!'", [$like]));
+            }))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('retail.bills.index', [
+            'bills' => $bills,
+            'invoices' => $bills,
+            'q' => $q,
+            'status' => $status,
+            'statuses' => self::STATUSES,
+        ]);
+    }
+
     public function create(): View
     {
         return view('retail.bill.create', [

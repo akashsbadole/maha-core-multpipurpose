@@ -10,7 +10,7 @@
     padding: 0 1.25rem;
 }
 .lp a:focus-visible, .lp button:focus-visible {
-    outline: 2px solid var(--brand); outline-offset: 3px;
+    outline: 3px solid var(--brand-dark); outline-offset: 3px;
     border-radius: 6px;
 }
 
@@ -70,7 +70,7 @@
 }
 .lp-nav-links a {
     color: var(--muted); font-weight: 600;
-    font-size: .92rem;
+    font-size: .92rem; padding: .35rem .25rem;
 }
 .lp-nav-links a:hover { color: var(--brand-dark); text-decoration: none; }
 .lp-header-actions {
@@ -82,7 +82,7 @@
     font-size: .88rem; font-weight: 600; color: var(--muted); white-space: nowrap;
 }
 .lp-lang a {
-    color: var(--muted); padding: .15rem .1rem;
+    color: var(--muted); padding: .35rem .25rem;
 }
 .lp-lang a:hover { color: var(--brand-dark); text-decoration: none; }
 .lp-lang a.lp-lang-active {
@@ -327,8 +327,13 @@
     margin: 0 0 .6rem;
 }
 .lp-cta-band p {
-    color: rgba(255,255,255,.88);
+    color: #fff;
     margin: 0 auto 1.5rem; max-width: 34rem;
+}
+.lp-cta-band a:focus-visible, .lp-cta-band button:focus-visible {
+    outline: 3px solid #fff; outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--brand-dark);
+    border-radius: 6px;
 }
 .lp-cta-actions {
     display: flex; flex-wrap: wrap; gap: .7rem;
@@ -360,7 +365,7 @@
     display: flex; flex-wrap: wrap; gap: .4rem 1.3rem;
     font-size: .92rem; font-weight: 600;
 }
-.lp-footer-nav a { color: var(--muted); }
+.lp-footer-nav a { color: var(--muted); padding: .35rem .25rem; }
 .lp-footer-nav a:hover {
     color: var(--brand-dark); text-decoration: none;
 }

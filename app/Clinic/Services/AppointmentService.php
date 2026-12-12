@@ -4,8 +4,10 @@ namespace App\Clinic\Services;
 
 use App\Clinic\Models\Appointment;
 use App\Clinic\Models\Patient;
+use App\Clinic\Models\Visit;
 use App\Clinic\Support\AppointmentStatus;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AppointmentService
@@ -32,6 +34,55 @@ class AppointmentService
                 });
             } catch (UniqueConstraintViolationException $e) {
                 // Two receptionists booked at the same instant: the unique index stopped a duplicate token. Retry.
+                if (++$attempts >= 3) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * Move an appointment to another date/time. Only booked/arrived appointments with no visit
+     * yet can be rescheduled; a date change hands out the next token for the new date (same
+     * algorithm and unique-retry as book()), while the same date keeps its token.
+     *
+     * @throws ClinicRule
+     */
+    public function reschedule(Appointment $appointment, string $date, ?string $time, ?string $reason): Appointment
+    {
+        $newDate = Carbon::parse($date)->toDateString();
+        $attempts = 0;
+
+        while (true) {
+            try {
+                return DB::transaction(function () use ($appointment, $newDate, $time, $reason) {
+                    $locked = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
+
+                    if (! AppointmentStatus::canConsult($locked->status)) {
+                        throw new ClinicRule('cannot_reschedule');
+                    }
+                    if (Visit::where('appointment_id', $locked->id)->exists()) {
+                        throw new ClinicRule('cannot_reschedule');
+                    }
+
+                    $token = $locked->token;
+                    if ($locked->appointment_date->toDateString() !== $newDate) {
+                        $last = (int) Appointment::whereDate('appointment_date', $newDate)
+                            ->whereKeyNot($locked->id)
+                            ->orderByDesc('token')->lockForUpdate()->value('token');
+                        $token = $last + 1;
+                    }
+
+                    $locked->update([
+                        'appointment_date' => $newDate,
+                        'time' => $time,
+                        'token' => $token,
+                        'reason' => $reason,
+                    ]);
+
+                    return $locked;
+                });
+            } catch (UniqueConstraintViolationException $e) {
                 if (++$attempts >= 3) {
                     throw $e;
                 }

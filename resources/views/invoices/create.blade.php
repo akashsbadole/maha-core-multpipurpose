@@ -26,11 +26,11 @@
     </div>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines">
+        <table id="lines"><caption class="visually-hidden">Invoice lines</caption>
             <thead>
             <tr>
-                <th style="min-width:200px">{{ __('messages.item_description') }}</th><th>{{ __('messages.qty') }}</th><th>{{ __('messages.rate') }}</th>
-                <th>{{ __('messages.gst_percent') }}</th><th class="right">{{ __('messages.amount') }}</th><th></th>
+                <th scope="col" style="min-width:200px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
+                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -38,10 +38,10 @@
     </div>
     <div class="actions"><button type="button" id="addLine" class="btn secondary">+ {{ __('messages.add_line') }}</button></div>
 
-    <table class="totals">
-        <tr><td>{{ __('messages.subtotal') }}</td><td class="right" id="t-sub">0.00</td></tr>
-        <tr><td>{{ __('messages.tax') }}</td><td class="right" id="t-tax">0.00</td></tr>
-        <tr><td><strong>{{ __('messages.total') }}</strong></td><td class="right"><strong id="t-total">0.00</strong></td></tr>
+    <table class="totals" aria-live="polite" role="status">
+        <tr><th scope="row">{{ __('messages.subtotal') }}</th><td class="right" id="t-sub">0.00</td></tr>
+        <tr><th scope="row">{{ __('messages.tax') }}</th><td class="right" id="t-tax">0.00</td></tr>
+        <tr><th scope="row"><strong>{{ __('messages.total') }}</strong></th><td class="right"><strong id="t-total">0.00</strong></td></tr>
     </table>
 
     <label for="notes">{{ __('messages.notes') }}</label>
@@ -67,14 +67,14 @@
         const i = idx++;
         const tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
-            '<td><input class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
-            '<td><input class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
-            '<td><select name="lines[' + i + '][gst_rate]">' +
+            '<td><input aria-label="Description ' + (i + 1) + '" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
+            '<td><input aria-label="Quantity ' + (i + 1) + '" class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
+            '<td><input aria-label="Rate ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
+            '<td><select aria-label="GST rate ' + (i + 1) + '" name="lines[' + i + '][gst_rate]">' +
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
             '</select></td>' +
             '<td class="amt right">0.00</td>' +
-            '<td><button type="button" class="btn link rm">✕</button></td>';
+            '<td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }
@@ -104,8 +104,12 @@
     tbody.addEventListener('click', function (e) {
         if (!e.target.classList.contains('rm')) return;
         if (tbody.querySelectorAll('tr').length > 1) {
-            e.target.closest('tr').remove();
+            const row = e.target.closest('tr');
+            const prev = row.previousElementSibling;
+            row.remove();
             recalc();
+            const target = document.getElementById('addLine') || (prev ? prev.querySelector('.rm') : null);
+            if (target) target.focus();
         }
     });
 

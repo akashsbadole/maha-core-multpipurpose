@@ -30,11 +30,11 @@
     </datalist>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines">
+        <table id="lines"><caption class="visually-hidden">Bill lines</caption>
             <thead>
             <tr>
-                <th style="min-width:200px">{{ __('messages.item_description') }}</th><th>{{ __('messages.qty') }}</th><th>{{ __('messages.rate') }}</th>
-                <th>{{ __('messages.gst_percent') }}</th><th class="right">{{ __('messages.amount') }}</th><th></th>
+                <th scope="col" style="min-width:200px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
+                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -44,8 +44,8 @@
 
     <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="incl" name="prices_include_gst" value="1" style="width:auto" @checked(old('prices_include_gst', true))> {{ __('retail.prices_include_gst') }}</label>
 
-    <table class="totals">
-        <tr><td><strong>{{ __('messages.total') }}</strong></td><td class="right"><strong id="t-total">0.00</strong></td></tr>
+    <table class="totals" aria-live="polite" role="status">
+        <tr><th scope="row"><strong>{{ __('messages.total') }}</strong></th><td class="right"><strong id="t-total">0.00</strong></td></tr>
     </table>
 
     <div class="row">
@@ -66,7 +66,7 @@
             <input id="due_date" name="due_date" type="date" min="{{ now()->toDateString() }}" value="{{ old('due_date', now()->addDays(15)->toDateString()) }}">
         </div>
     </div>
-    <p class="muted" id="balanceNote"></p>
+    <p class="muted" id="balanceNote" aria-live="polite" role="status"></p>
     <div class="actions"><button class="btn">{{ __('retail.make_bill') }}</button></div>
 </form>
 
@@ -89,12 +89,12 @@
         const i = idx++;
         const tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input class="desc" list="items" autocomplete="off" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
-            '<td><input class="num qty" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
-            '<td><input class="num rate" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
-            '<td><select class="gst" name="lines[' + i + '][gst_rate]">' +
+            '<td><input aria-label="Description ' + (i + 1) + '" class="desc" list="items" autocomplete="off" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
+            '<td><input aria-label="Quantity ' + (i + 1) + '" class="num qty" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
+            '<td><input aria-label="Rate ' + (i + 1) + '" class="num rate" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
+            '<td><select aria-label="GST rate ' + (i + 1) + '" class="gst" name="lines[' + i + '][gst_rate]">' +
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
-            '</select></td><td class="amt right">0.00</td><td><button type="button" class="btn link rm">✕</button></td>';
+            '</select></td><td class="amt right">0.00</td><td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }
@@ -135,7 +135,13 @@
     tbody.addEventListener('change', recalc);
     tbody.addEventListener('click', function (e) {
         if (!e.target.classList.contains('rm')) return;
-        if (tbody.querySelectorAll('tr').length > 1) { e.target.closest('tr').remove(); recalc(); }
+        if (tbody.querySelectorAll('tr').length > 1) {
+            const row = e.target.closest('tr');
+            const prev = row.previousElementSibling;
+            row.remove(); recalc();
+            const target = document.getElementById('addLine') || (prev ? prev.querySelector('.rm') : null);
+            if (target) target.focus();
+        }
     });
 
     initial.forEach(addRow);

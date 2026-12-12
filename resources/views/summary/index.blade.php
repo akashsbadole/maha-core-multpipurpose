@@ -4,7 +4,7 @@
 <div class="inv-head">
     <h1>{{ __('summary.title') }} — {{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</h1>
     <form method="get" class="no-print" style="display:flex;gap:.4rem;align-items:center">
-        <input type="date" name="date" value="{{ $date }}" max="{{ now()->toDateString() }}" style="width:auto">
+        <input type="date" name="date" aria-label="Date" value="{{ $date }}" max="{{ now()->toDateString() }}" style="width:auto">
         <button class="btn secondary">{{ __('clinic.go') }}</button>
         <a class="btn secondary" href="{{ route('summary.index') }}">{{ __('clinic.today') }}</a>
     </form>
@@ -41,7 +41,7 @@
 @endif
 
 @if ($shareLink)
-    <div class="actions no-print"><a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener">{{ __('summary.send_to_me') }}</a></div>
+    <div class="actions no-print"><a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener noreferrer">{{ __('summary.send_to_me') }} <span class="visually-hidden">(opens in new window)</span></a></div>
     <p class="muted no-print">{{ __('summary.send_hint') }}</p>
 @endif
 @endsection

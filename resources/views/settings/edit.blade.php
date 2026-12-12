@@ -7,23 +7,31 @@
     @csrf @method('PUT')
     <h2>{{ __('settings.business') }}</h2>
     <label for="name">{{ __('messages.business_name') }}</label>
-    <input id="name" name="name" required maxlength="120" value="{{ old('name', $biz->name) }}">
+    <input id="name" name="name" autocomplete="organization" required maxlength="120" value="{{ old('name', $biz->name) }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+    @error('name')<p id="name-error" class="bad" role="alert">{{ $message }}</p>@enderror
     <div class="row">
         <div>
             <label for="phone">{{ __('messages.phone') }}</label>
-            <input id="phone" name="phone" type="tel" inputmode="numeric" value="{{ old('phone', $biz->phone ? substr($biz->phone, 2) : '') }}">
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" value="{{ old('phone', $biz->phone ? substr($biz->phone, 2) : '') }}" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+            @error('phone')<p id="phone-error" class="bad" role="alert">{{ $message }}</p>@enderror
         </div>
         <div>
             <label for="gstin">{{ __('messages.gstin') }}</label>
-            <input id="gstin" name="gstin" maxlength="20" value="{{ old('gstin', $biz->gstin) }}" style="text-transform:uppercase">
+            <input id="gstin" name="gstin" maxlength="20" value="{{ old('gstin', $biz->gstin) }}" style="text-transform:uppercase" @error('gstin') aria-invalid="true" aria-describedby="gstin-error" @enderror>
+            @error('gstin')<p id="gstin-error" class="bad" role="alert">{{ $message }}</p>@enderror
         </div>
         <div>
             <label for="invoice_prefix">{{ __('settings.invoice_prefix') }}</label>
-            <input id="invoice_prefix" name="invoice_prefix" required maxlength="10" value="{{ old('invoice_prefix', $biz->invoice_prefix) }}">
+            <input id="invoice_prefix" name="invoice_prefix" required maxlength="10" value="{{ old('invoice_prefix', $biz->invoice_prefix) }}" @error('invoice_prefix') aria-invalid="true" aria-describedby="invoice_prefix-error" @enderror>
+            @error('invoice_prefix')<p id="invoice_prefix-error" class="bad" role="alert">{{ $message }}</p>@enderror
+            @if ($hasInvoices ?? false)
+                <p class="muted">{{ __('messages.invoice_prefix_hint') }}</p>
+            @endif
         </div>
     </div>
     <label for="address">{{ __('messages.address') }}</label>
-    <textarea id="address" name="address" rows="2" maxlength="500">{{ old('address', $biz->address) }}</textarea>
+    <textarea id="address" name="address" rows="2" maxlength="500" @error('address') aria-invalid="true" aria-describedby="address-error" @enderror>{{ old('address', $biz->address) }}</textarea>
+    @error('address')<p id="address-error" class="bad" role="alert">{{ $message }}</p>@enderror
     <p class="muted">{{ __('settings.gst_note') }}</p>
 
     <h2 style="margin-top:1.2rem">{{ __('settings.whatsapp') }}</h2>
@@ -49,9 +57,9 @@
     @csrf
     <h2>{{ __('settings.change_password') }}</h2>
     <div class="row">
-        <div><label for="current_password">{{ __('settings.current_password') }}</label><input id="current_password" name="current_password" type="password" required></div>
-        <div><label for="password">{{ __('settings.new_password') }}</label><input id="password" name="password" type="password" required minlength="8"></div>
-        <div><label for="password_confirmation">{{ __('messages.password_confirm') }}</label><input id="password_confirmation" name="password_confirmation" type="password" required minlength="8"></div>
+        <div><label for="current_password">{{ __('settings.current_password') }}</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" required @error('current_password') aria-invalid="true" aria-describedby="current_password-error" @enderror>@error('current_password')<p id="current_password-error" class="bad" role="alert">{{ $message }}</p>@enderror</div>
+        <div><label for="password">{{ __('settings.new_password') }}</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>@error('password')<p id="password-error" class="bad" role="alert">{{ $message }}</p>@enderror</div>
+        <div><label for="password_confirmation">{{ __('messages.password_confirm') }}</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="8" @error('password_confirmation') aria-invalid="true" aria-describedby="password_confirmation-error" @enderror>@error('password_confirmation')<p id="password_confirmation-error" class="bad" role="alert">{{ $message }}</p>@enderror</div>
     </div>
     <div class="actions"><button class="btn secondary">{{ __('settings.change_password') }}</button></div>
 </form>

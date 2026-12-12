@@ -21,7 +21,7 @@
 @endif
 
 @if ($activeHeads === 0)
-    <div class="flash err">{{ __('society.no_charge_heads') }} <a href="{{ route('society.charges.index') }}">{{ __('society.charges_title') }}</a></div>
+    <div class="flash err" role="alert">{{ __('society.no_charge_heads') }} <a href="{{ route('society.charges.index') }}">{{ __('society.charges_title') }}</a></div>
 @endif
 
 <form class="card" method="post" action="{{ route('society.billing.store') }}">
@@ -49,8 +49,8 @@
 
 <div class="card table-scroll">
     <h2>{{ __('society.past_runs') }}</h2>
-    <table>
-        <thead><tr><th>{{ __('society.period') }}</th><th>{{ __('messages.date') }}</th><th class="right">{{ __('society.result_created') }}</th><th class="right">{{ __('society.skipped') }}</th><th class="right">{{ __('messages.total') }}</th></tr></thead>
+    <table><caption class="visually-hidden">{{ __('society.past_runs') }}</caption>
+        <thead><tr><th scope="col">{{ __('society.period') }}</th><th scope="col">{{ __('messages.date') }}</th><th scope="col" class="right">{{ __('society.result_created') }}</th><th scope="col" class="right">{{ __('society.skipped') }}</th><th scope="col" class="right">{{ __('messages.total') }}</th></tr></thead>
         <tbody>
         @forelse ($runs as $run)
             <tr>

@@ -4,6 +4,8 @@ namespace App\Clinic\Http\Controllers;
 
 use App\Clinic\Models\Appointment;
 use App\Clinic\Models\Patient;
+use App\Clinic\Models\Visit;
+use App\Clinic\Support\AppointmentStatus;
 use App\Clinic\Services\AppointmentService;
 use App\Clinic\Services\ClinicRule;
 use App\Clinic\Services\PatientService;
@@ -24,7 +26,7 @@ class AppointmentController extends Controller
         $date = $request->query('date');
         $date = is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false ? $date : today()->toDateString();
 
-        $appointments = Appointment::with('patient.party')
+        $appointments = Appointment::with('patient.party', 'visits')
             ->whereDate('appointment_date', $date)
             ->orderBy('token')
             ->get();
@@ -68,6 +70,43 @@ class AppointmentController extends Controller
 
         return redirect()->route('clinic.today', ['date' => $appointment->appointment_date->toDateString()])
             ->with('status', __('clinic.booked', ['token' => $appointment->token]));
+    }
+
+    public function edit(Appointment $appointment): View|RedirectResponse
+    {
+        if (! AppointmentStatus::canConsult($appointment->status) || Visit::where('appointment_id', $appointment->id)->exists()) {
+            return redirect()->route('clinic.today', ['date' => $appointment->appointment_date->toDateString()])
+                ->with('error', __('clinic.rule_cannot_reschedule'));
+        }
+
+        $appointment->load('patient.party');
+
+        return view('clinic.appointments.edit', ['appointment' => $appointment]);
+    }
+
+    public function update(Request $request, Appointment $appointment, AppointmentService $appointments): RedirectResponse
+    {
+        if (empty($request->input('appointment_date')) && filled($request->input('date'))) {
+            $request->merge(['appointment_date' => $request->input('date')]);
+        }
+        if (empty($request->input('reason')) && filled($request->input('notes'))) {
+            $request->merge(['reason' => $request->input('notes')]);
+        }
+
+        $data = $request->validate([
+            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+            'time' => ['nullable', 'date_format:H:i'],
+            'reason' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        try {
+            $appointment = $appointments->reschedule($appointment, $data['appointment_date'], $data['time'] ?? null, $data['reason'] ?? null);
+        } catch (ClinicRule $e) {
+            return back()->withInput()->with('error', __('clinic.rule_' . $e->key));
+        }
+
+        return redirect()->route('clinic.today', ['date' => $appointment->appointment_date->toDateString()])
+            ->with('status', __('clinic.appointment_rescheduled', ['token' => $appointment->token]));
     }
 
     public function status(Request $request, Appointment $appointment, AppointmentService $appointments): RedirectResponse

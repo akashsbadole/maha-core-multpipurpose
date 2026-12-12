@@ -4,7 +4,7 @@
 <h1>{{ __('society.import_flats') }}</h1>
 
 @if (session('import_errors'))
-    <div class="flash err">
+    <div class="flash err" role="alert">
         <strong>{{ __('society.import_fix') }}</strong>
         <ul style="margin:.3rem 0 0;padding-left:1.1rem">
             @foreach (session('import_errors') as $e)
