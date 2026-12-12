@@ -6,7 +6,7 @@ use App\Retail\Http\Controllers\ItemController;
 use App\Retail\Http\EnsureRetail;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'tenant', EnsureRetail::class])->prefix('retail')->name('retail.')->group(function () {
+Route::middleware(['auth', 'tenant', EnsureRetail::class, 'permission:retail.manage'])->prefix('retail')->name('retail.')->group(function () {
     Route::get('/bills', [BillController::class, 'index'])->name('bills.index');
     Route::get('/bill', [BillController::class, 'create'])->name('bill.create');
     Route::post('/bill', [BillController::class, 'store'])->name('bill.store');

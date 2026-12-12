@@ -10,11 +10,12 @@ class Tenant extends Model
 
     protected $attributes = [
         'invoice_prefix' => 'INV',
+        'is_active' => true,
     ];
 
     protected $fillable = [
         'name', 'slug', 'business_type', 'phone', 'gstin', 'address',
-        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at',
+        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at', 'is_active',
     ];
 
     protected $hidden = ['whatsapp_token'];
@@ -24,6 +25,7 @@ class Tenant extends Model
         return [
             'whatsapp_token' => 'encrypted',
             'trial_ends_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
     }
 

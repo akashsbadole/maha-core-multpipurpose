@@ -12,8 +12,8 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="guest">
-    <p style="text-align:right"><a href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}" lang="{{ app()->getLocale() === 'mr' ? 'en' : 'mr' }}" aria-label="{{ app()->getLocale() === 'mr' ? 'Switch language to English' : 'Switch language to Marathi' }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a></p>
-    <p style="color:var(--brand);font-weight:700;font-size:1.35rem;margin:.2rem 0 1rem">{{ config('app.name') }}</p>
+    <p class="guest-top"><a href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}" lang="{{ app()->getLocale() === 'mr' ? 'en' : 'mr' }}" aria-label="{{ app()->getLocale() === 'mr' ? 'Switch language to English' : 'Switch language to Marathi' }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a></p>
+    <a href="/" class="guest-brand"><span class="brand-mark" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) config('app.name')), 0, 1)) }}</span>{{ config('app.name') }}</a>
     @include('layouts._flash')
     <main id="main-content" tabindex="-1"><div class="card">@yield('content')</div></main>
 </div>

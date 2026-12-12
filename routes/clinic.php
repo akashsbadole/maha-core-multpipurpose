@@ -7,7 +7,7 @@ use App\Clinic\Http\Controllers\VisitController;
 use App\Clinic\Http\EnsureClinic;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'tenant', EnsureClinic::class])->prefix('clinic')->name('clinic.')->group(function () {
+Route::middleware(['auth', 'tenant', EnsureClinic::class, 'permission:clinic.manage'])->prefix('clinic')->name('clinic.')->group(function () {
     Route::get('/today', [AppointmentController::class, 'today'])->name('today');
     Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
     Route::get('/appointments/{appointment}/edit', [AppointmentController::class, 'edit'])->name('appointments.edit');

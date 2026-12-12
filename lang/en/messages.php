@@ -25,6 +25,7 @@ return [
     'have_account' => 'Already have an account?',
     'no_account' => 'New here? Create an account',
     'auth_failed' => 'Mobile number or password is incorrect.',
+    'auth_inactive' => 'This account has been deactivated. Please contact support.',
     'phone_invalid' => 'Please enter a valid 10-digit Indian mobile number.',
     'trial_note' => 'Try free for 30 days.',
 

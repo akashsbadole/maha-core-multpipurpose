@@ -8,7 +8,7 @@ use App\Pharmacy\Http\Controllers\StockController;
 use App\Pharmacy\Http\EnsurePharmacy;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'tenant', EnsurePharmacy::class])->prefix('pharmacy')->name('pharmacy.')->group(function () {
+Route::middleware(['auth', 'tenant', EnsurePharmacy::class, 'permission:pharmacy.manage'])->prefix('pharmacy')->name('pharmacy.')->group(function () {
     Route::get('/sale', [SaleController::class, 'create'])->name('sale.create');
     Route::post('/sale', [SaleController::class, 'store'])->name('sale.store');
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');

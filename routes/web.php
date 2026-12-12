@@ -9,7 +9,17 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () { return auth()->check() ? redirect()->route('dashboard') : view('landing'); })->name('home');
+Route::get('/', function () {
+    if (auth()->check() && auth()->user()->isSuperAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return auth()->check() ? redirect()->route('dashboard') : view('landing');
+})->name('home');
+
+Route::get('/landing', function () {
+    return view('landing');
+})->name('landing.public');
 
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('lang.switch');
 
@@ -24,25 +34,28 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    Route::resource('parties', PartyController::class);
+    Route::resource('parties', PartyController::class)->except(['store', 'update', 'destroy']);
+    Route::post('/parties', [PartyController::class, 'store'])->name('parties.store')->middleware('permission:parties.create');
+    Route::match(['put', 'patch'], '/parties/{party}', [PartyController::class, 'update'])->name('parties.update')->middleware('permission:parties.edit');
+    Route::delete('/parties/{party}', [PartyController::class, 'destroy'])->name('parties.destroy')->middleware('permission:parties.delete');
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
-    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store')->middleware('permission:invoices.create');
     Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
-    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
+    Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('permission:invoices.edit');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
-    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
+    Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void')->middleware('permission:invoices.void');
 
     Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create');
-    Route::post('/parties/{party}/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::post('/parties/{party}/payments', [PaymentController::class, 'store'])->name('payments.store')->middleware('permission:payments.create');
     Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
-    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
-    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
+    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update')->middleware('permission:payments.edit');
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy')->middleware('permission:payments.delete');
 
     Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
-    Route::post('/parties/{party}/remind', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('/parties/{party}/remind', [ReminderController::class, 'store'])->name('reminders.store')->middleware('permission:reminders.manage');
 });
 
 // Housing society module (only reachable by tenants of type "society")
@@ -57,18 +70,25 @@ require __DIR__ . '/retail.php';
 // Clinic module (only reachable by tenants of type "clinic")
 require __DIR__ . '/clinic.php';
 
-// Owner-only: business settings and staff logins. Any signed-in user can change their own password.
+// Platform super-admin area
+require __DIR__ . '/admin.php';
+
+// Permission-gated: business settings, summary and staff logins. Any signed-in user can change their own password.
 Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/account/password', [\App\Http\Controllers\SettingsController::class, 'passwordForm'])->name('account.password.edit');
     Route::post('/account/password', [\App\Http\Controllers\SettingsController::class, 'password'])
         ->middleware('throttle:6,1')->name('account.password');
 
-    Route::middleware(\App\Http\Middleware\EnsureOwner::class)->group(function () {
+    Route::middleware('permission:settings.manage')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
+    });
 
+    Route::middleware('permission:reports.summary')->group(function () {
         Route::get('/summary', [\App\Http\Controllers\SummaryController::class, 'index'])->name('summary.index');
+    });
 
+    Route::middleware('permission:staff.manage')->group(function () {
         Route::get('/staff', [\App\Http\Controllers\StaffController::class, 'index'])->name('staff.index');
         Route::post('/staff', [\App\Http\Controllers\StaffController::class, 'store'])->name('staff.store');
         Route::put('/staff/{user}', [\App\Http\Controllers\StaffController::class, 'update'])->name('staff.update');
@@ -78,7 +98,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 });
 
 // PDFs: staff download / share from inside the app...
-Route::middleware(['auth', 'tenant'])->group(function () {
+Route::middleware(['auth', 'tenant', 'permission:pdf.share'])->group(function () {
     Route::get('/invoices/{invoice}/pdf', [\App\Http\Controllers\PdfController::class, 'invoice'])->name('invoices.pdf');
     Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\PdfController::class, 'shareInvoice'])->name('invoices.share');
     Route::get('/parties/{party}/statement/pdf', [\App\Http\Controllers\PdfController::class, 'statement'])->name('parties.statement.pdf');

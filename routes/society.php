@@ -8,7 +8,7 @@ use App\Society\Http\Controllers\NoticeController;
 use App\Society\Http\EnsureSociety;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'tenant', EnsureSociety::class])->prefix('society')->name('society.')->group(function () {
+Route::middleware(['auth', 'tenant', EnsureSociety::class, 'permission:society.manage'])->prefix('society')->name('society.')->group(function () {
     Route::get('/flats', [FlatController::class, 'index'])->name('flats.index');
     Route::get('/flats/create', [FlatController::class, 'create'])->name('flats.create');
     Route::post('/flats', [FlatController::class, 'store'])->name('flats.store');

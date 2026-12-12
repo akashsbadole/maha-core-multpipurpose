@@ -31,7 +31,19 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['phone' => __('messages.auth_failed')]);
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+
+            throw ValidationException::withMessages(['phone' => __('messages.auth_inactive')]);
+        }
+
+        Auth::user()->update(['last_login_at' => now()]);
+
         $request->session()->regenerate();
+
+        if (Auth::user()->isSuperAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
 
         return redirect()->intended(route('dashboard'));
     }

@@ -2,6 +2,8 @@
 
 Multi-tenant core for small-business apps: customers, GST invoices, payments, ledger (udhari),
 WhatsApp reminders, Marathi/English UI. Vertical modules (housing society, pharmacy, ...) plug in on top.
+The public landing page (`/`, `/landing`) presents these features — editable bills/payments, PDF statements,
+roles/permissions and settings — plus per-module capability lists.
 
 Written for Laravel 11/12 (PHP 8.2+). No third-party packages beyond Laravel itself.
 
@@ -22,8 +24,10 @@ Overlay replaces: `bootstrap/app.php`, `routes/web.php`, `routes/console.php`, `
 `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/Controller.php`.
 
 **Existing installs — follow-up migrations:** run `php artisan migrate` to apply
-`2026_12_16_000001_add_unique_appointment_to_visits_table` (unique visit per appointment) and
-`2026_12_16_000002_add_status_to_retail_promises_table` (promise pending/fulfilled/cancelled lifecycle).
+`2026_12_16_000001_add_unique_appointment_to_visits_table` (unique visit per appointment),
+`2026_12_16_000002_add_status_to_retail_promises_table` (promise pending/fulfilled/cancelled lifecycle) and
+`2026_12_17_000001_add_platform_admin_fields` (platform-admin panel: `users.is_active`/`permissions`/`last_login_at`,
+`tenants.is_active`) — the platform-admin migration runs via the same `php artisan migrate`.
 Production caveat: the visits unique index requires no pre-existing duplicate visits per appointment — resolve any duplicates first, or the migration will fail.
 
 Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999999999` / `password123`.
@@ -35,6 +39,8 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   staff member's name/phone (phone must be globally unique across all users). Every user (owner or staff) has their
   own **Change password** page at `/account/password`. Staff can do everyday work (billing, patients, flats ...)
   but get a 403 on settings and staff pages.
+- **Roles & per-user permissions**: alongside owner/staff there is now a read-only viewer role, and users can carry
+  an explicit per-user permission set — see [Platform super admin](#platform-super-admin-admin) below.
 - **Daily summary** (owner only, `/summary`): bills made, money collected (cash / UPI / bank / cheque), how much of
   that day's billing is still unpaid, total receivable, overdue, top 3 debtors, plus a few lines specific to the business
   type (clinic: patients seen/waiting/no-shows; pharmacy: expired, near-expiry and low-stock counts; retail: promises due;
@@ -42,6 +48,31 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   summary text ready to send.
 - A GSTIN with a state code other than 27 (Maharashtra) is accepted, but invoices still split tax as CGST + SGST;
   inter-state IGST is not built.
+
+## Platform super admin (`/admin`)
+- **Access**: for platform operators only (`auth` + `super_admin` middleware, no tenant context), so tenant users
+  get a 403. Paths: `/admin` dashboard (platform totals, users by role, tenants by business type, trials ending
+  soon, recent tenants/users), `/admin/users` (search by name/phone/email/tenant, filter by role/status/business
+  type, paginated) and `/admin/tenants` (search, filter by type/plan/status).
+- **Users**: create/edit/show/delete users across all tenants. Phone login is normalized and globally unique; email
+  is optional. Activate/deactivate (deactivation kills sessions and blocks login; deactivating a tenant blocks all
+  its users) and reset a user's password from the panel.
+- **Roles & permissions**: `super_admin` (platform, `tenant_id` null, all permissions), `owner` (all business and
+  module permissions, exactly one per tenant — promoting someone transfers ownership and the old owner becomes staff),
+  `staff` (operational permissions, no settings/staff/reports) and `viewer` (read-only core). The catalogue has
+  17 business + 4 module + 3 platform keys (`App\Support\Permissions`); a super admin can set an explicit per-user
+  permission set in the user form, and a stored set overrides the role defaults. Enforcement: settings/staff/summary
+  and all write/PDF/module routes are permission-gated (`permission:*` middleware), and inactive users/tenants are
+  blocked by the login check plus `SetTenant`.
+- **Safety guards**: you cannot deactivate/delete/demote yourself, the last active super admin, or a sole tenant
+  owner; deleting any current owner is blocked (transfer ownership first). Super admins have no tenant, and tenants
+  are never hard-deleted from the panel (deactivate instead).
+- **Creating the first super admin**: no default credentials are seeded (`DatabaseSeeder` stays a no-op):
+  `php artisan admin:create-super-admin 9876543210 --name="Platform Admin"` (prompts for a hidden password,
+  min 8 characters; or pass `--password=`). Idempotent by phone — re-running updates the name and reactivates the
+  account. A super admin can then create further platform admins from `/admin/users` (role Super admin).
+- **Tenants**: create a business + its owner in one form (30-day trial on the trial plan), edit type/plan/trial
+  end/invoice prefix/GSTIN, and activate/deactivate a whole business.
 
 ## Customers, invoices and payments (core)
 - **Parties**: a party can be deleted only when it has no invoices, payments or reminders (the shared walk-in
@@ -84,9 +115,10 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   Add a cron entry: `* * * * * php /path/to/artisan schedule:run`
 
 ## Known limitations (MVP)
-- No "forgot password" for the owner (it needs SMS/WhatsApp OTP): every user can change their own password at `/account/password`, and the owner resets staff passwords. Two roles only: owner and staff.
+- No "forgot password" for the owner (it needs SMS/WhatsApp OTP): every user can change their own password at `/account/password`, and the owner resets staff passwords.
 - Cannot void an invoice that has payments (paid/partial invoices can only have due date/notes edited); no credit notes.
 - No subscription billing; `plan` / `trial_ends_at` are stored but not enforced.
+- Super admin panel has no audit log of admin actions.
 
 ## Module 1: Housing society (`app/Society`, `routes/society.php`)
 Available to tenants registered with business type *Housing society* (others get a 404).

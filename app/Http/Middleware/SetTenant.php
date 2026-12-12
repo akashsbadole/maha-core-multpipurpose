@@ -19,6 +19,7 @@ class SetTenant
         $tenant = $user?->tenant;
 
         abort_if($tenant === null, 403);
+        abort_if(! $user->is_active || ! $tenant->is_active, 403);
 
         $this->context->set($tenant);
         view()->share('tenant', $tenant);

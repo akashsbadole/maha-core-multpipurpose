@@ -11,7 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['tenant' => \App\Http\Middleware\SetTenant::class]);
+        $middleware->alias([
+            'tenant' => \App\Http\Middleware\SetTenant::class,
+            'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'permission' => \App\Http\Middleware\EnsurePermission::class,
+        ]);
         $middleware->appendToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\SetTenant::class);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
     })
