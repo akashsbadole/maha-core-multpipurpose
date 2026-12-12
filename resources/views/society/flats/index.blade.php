@@ -1,0 +1,50 @@
+@extends('layouts.app')
+@section('title', __('society.flats_title'))
+@section('content')
+<h1>{{ __('society.flats_title') }}</h1>
+
+<div class="actions no-print">
+    <a class="btn" href="{{ route('society.flats.create') }}">+ {{ __('society.add_flat') }}</a>
+    <a class="btn secondary" href="{{ route('society.flats.import') }}">{{ __('society.import_flats') }}</a>
+</div>
+
+<div class="card table-scroll">
+    <table>
+        <thead>
+        <tr>
+            <th>{{ __('society.flat') }}</th><th>{{ __('society.member') }}</th><th>{{ __('messages.phone') }}</th>
+            <th class="right">{{ __('society.area_sqft') }}</th><th class="right">{{ __('messages.balance') }}</th><th class="no-print"></th>
+        </tr>
+        </thead>
+        <tbody>
+        @forelse ($flats as $flat)
+            <tr>
+                <td><strong>{{ $flat->label }}</strong></td>
+                <td>
+                    @if ($flat->party)
+                        <a href="{{ route('parties.show', $flat->party) }}">{{ $flat->party->name }}</a>
+                    @else
+                        <span class="muted">—</span>
+                    @endif
+                </td>
+                <td>{{ $flat->party?->phone ? '+' . $flat->party->phone : '—' }}</td>
+                <td class="right">{{ $flat->area_sqft !== null ? rtrim(rtrim(number_format($flat->area_sqft, 2, '.', ''), '0'), '.') : '—' }}</td>
+                <td class="right">
+                    @if ($flat->party && isset($balances[$flat->party_id]))
+                        @php($b = (int) $balances[$flat->party_id]->balance_paise)
+                        <span class="{{ $b > 0 ? 'bad' : '' }}">@inr($b)</span>
+                    @else
+                        —
+                    @endif
+                </td>
+                <td class="no-print right"><a href="{{ route('society.flats.edit', $flat) }}">{{ __('messages.edit_customer') }}</a></td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="muted">{{ __('messages.nothing_yet') }}</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
+<p class="muted">{{ __('society.balance_note') }}</p>
+{{ $flats->links() }}
+@endsection

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Tenant extends Model
+{
+    public const TYPES = ['retail', 'society', 'pharmacy', 'clinic', 'other'];
+
+    protected $fillable = [
+        'name', 'slug', 'business_type', 'phone', 'gstin', 'address',
+        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at',
+    ];
+
+    protected $hidden = ['whatsapp_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'whatsapp_token' => 'encrypted',
+            'trial_ends_at' => 'datetime',
+        ];
+    }
+
+    public function hasWhatsAppApi(): bool
+    {
+        return filled($this->whatsapp_phone_number_id) && filled($this->whatsapp_token);
+    }
+}

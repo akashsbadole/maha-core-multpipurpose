@@ -1,0 +1,69 @@
+@extends('layouts.app')
+@section('title', __('clinic.today_title'))
+@section('content')
+<div class="inv-head">
+    <h1>{{ __('clinic.today_title') }} — {{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</h1>
+    <form method="get" class="no-print" style="display:flex;gap:.4rem;align-items:center">
+        <input type="date" name="date" value="{{ $date }}" style="width:auto">
+        <button class="btn secondary">{{ __('clinic.go') }}</button>
+        <a class="btn secondary" href="{{ route('clinic.today') }}">{{ __('clinic.today') }}</a>
+    </form>
+</div>
+
+<div class="card table-scroll">
+    <table>
+        <thead><tr><th>{{ __('clinic.token') }}</th><th>{{ __('clinic.patient') }}</th><th>{{ __('clinic.reason') }}</th><th>{{ __('messages.status') }}</th><th class="no-print"></th></tr></thead>
+        <tbody>
+        @forelse ($appointments as $a)
+            <tr>
+                <td><strong style="font-size:1.2rem">{{ $a->token }}</strong>{{ $a->time ? ' · ' . $a->time : '' }}</td>
+                <td>
+                    <a href="{{ route('clinic.patients.show', $a->patient) }}">{{ $a->patient->party->name }}</a>
+                    <div class="muted">{{ $a->patient->age !== null ? $a->patient->age . ' ' . __('clinic.yrs') : '' }}{{ $a->patient->sex ? ' · ' . __('clinic.sex_' . $a->patient->sex) : '' }}</div>
+                    @if ($a->patient->allergies)<div class="bad">⚠ {{ $a->patient->allergies }}</div>@endif
+                </td>
+                <td>{{ $a->reason ?? '—' }}</td>
+                <td><span class="badge {{ $a->status === 'done' ? 'paid' : ($a->status === 'arrived' ? 'partial' : ($a->status === 'booked' ? '' : 'void')) }}">{{ __('clinic.status_' . $a->status) }}</span></td>
+                <td class="right no-print" style="white-space:nowrap">
+                    @if (in_array($a->status, ['booked', 'arrived'], true))
+                        @if ($a->status === 'booked')
+                            <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="arrived"><button class="btn secondary">{{ __('clinic.mark_arrived') }}</button></form>
+                        @endif
+                        <a class="btn" href="{{ route('clinic.consult.create', $a) }}">{{ __('clinic.consult') }}</a>
+                        <form method="post" action="{{ route('clinic.appointments.status', $a) }}" style="display:inline">@csrf<input type="hidden" name="status" value="{{ $a->status === 'booked' ? 'no_show' : 'cancelled' }}"><button class="btn link">{{ $a->status === 'booked' ? __('clinic.status_no_show') : __('clinic.status_cancelled') }}</button></form>
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="5" class="muted">{{ __('clinic.no_appointments') }}</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
+
+<form class="card no-print" method="post" action="{{ route('clinic.appointments.store') }}">
+    @csrf
+    <h2>{{ __('clinic.new_patient_book') }}</h2>
+    <div class="row">
+        <div><label for="new_name">{{ __('messages.name') }}</label><input id="new_name" name="new_name" required maxlength="120" value="{{ old('new_name') }}"></div>
+        <div><label for="new_phone">{{ __('messages.phone') }}</label><input id="new_phone" name="new_phone" type="tel" inputmode="numeric" value="{{ old('new_phone') }}"></div>
+        <div><label for="new_age">{{ __('clinic.age') }}</label><input id="new_age" name="new_age" type="number" min="0" max="120" value="{{ old('new_age') }}"></div>
+        <div>
+            <label for="new_sex">{{ __('clinic.sex') }}</label>
+            <select id="new_sex" name="new_sex">
+                <option value="">—</option>
+                @foreach (\App\Clinic\Models\Patient::SEX as $s)<option value="{{ $s }}" @selected(old('new_sex') === $s)>{{ __('clinic.sex_' . $s) }}</option>@endforeach
+            </select>
+        </div>
+    </div>
+    <label for="new_allergies">{{ __('clinic.allergies') }}</label>
+    <input id="new_allergies" name="new_allergies" maxlength="500" value="{{ old('new_allergies') }}">
+    <div class="row">
+        <div><label for="appointment_date">{{ __('messages.date') }}</label><input id="appointment_date" name="appointment_date" type="date" min="{{ now()->toDateString() }}" required value="{{ old('appointment_date', max($date, now()->toDateString())) }}"></div>
+        <div><label for="time">{{ __('clinic.time_optional') }}</label><input id="time" name="time" type="time" value="{{ old('time') }}"></div>
+        <div><label for="reason">{{ __('clinic.reason') }}</label><input id="reason" name="reason" maxlength="200" value="{{ old('reason') }}"></div>
+    </div>
+    <p class="muted">{{ __('clinic.existing_patient_hint') }} <a href="{{ route('clinic.patients.index') }}">{{ __('clinic.patients_title') }}</a></p>
+    <div class="actions"><button class="btn">{{ __('clinic.book') }}</button></div>
+</form>
+@endsection

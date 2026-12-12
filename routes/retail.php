@@ -1,0 +1,21 @@
+<?php
+
+use App\Retail\Http\Controllers\BillController;
+use App\Retail\Http\Controllers\CollectionController;
+use App\Retail\Http\Controllers\ItemController;
+use App\Retail\Http\EnsureRetail;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'tenant', EnsureRetail::class])->prefix('retail')->name('retail.')->group(function () {
+    Route::get('/bill', [BillController::class, 'create'])->name('bill.create');
+    Route::post('/bill', [BillController::class, 'store'])->name('bill.store');
+
+    Route::get('/items', [ItemController::class, 'index'])->name('items.index');
+    Route::get('/items/create', [ItemController::class, 'create'])->name('items.create');
+    Route::post('/items', [ItemController::class, 'store'])->name('items.store');
+    Route::get('/items/{item}/edit', [ItemController::class, 'edit'])->name('items.edit');
+    Route::put('/items/{item}', [ItemController::class, 'update'])->name('items.update');
+
+    Route::get('/collections', [CollectionController::class, 'index'])->name('collections.index');
+    Route::post('/collections/{party}/promise', [CollectionController::class, 'promise'])->name('collections.promise');
+});

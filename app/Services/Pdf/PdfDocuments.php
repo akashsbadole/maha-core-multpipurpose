@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Services\Pdf;
+
+use App\Models\Invoice;
+use App\Models\Party;
+use App\Models\Tenant;
+use App\Services\LedgerService;
+use Illuminate\Support\Facades\App;
+
+/** Builds the printable bill and account statement PDFs. */
+class PdfDocuments
+{
+    public function __construct(
+        private readonly PdfRenderer $renderer,
+        private readonly LedgerService $ledger,
+    ) {
+    }
+
+    public function invoice(Invoice $invoice, Tenant $tenant, string $locale): string
+    {
+        return App::withLocale($locale, function () use ($invoice, $tenant) {
+            $invoice->loadMissing(['items', 'party']);
+
+            $html = view('pdf.invoice', [
+                'tenant' => $tenant,
+                'invoice' => $invoice,
+                'cgst' => intdiv($invoice->tax_paise, 2),
+                'sgst' => $invoice->tax_paise - intdiv($invoice->tax_paise, 2),
+            ])->render();
+
+            return $this->renderer->render($html);
+        });
+    }
+
+    public function statement(Party $party, Tenant $tenant, string $locale): string
+    {
+        return App::withLocale($locale, function () use ($party, $tenant) {
+            $html = view('pdf.statement', [
+                'tenant' => $tenant,
+                'party' => $party,
+                'statement' => $this->ledger->statement($party),
+                'advance' => $this->ledger->advance($party),
+                'generatedOn' => now()->timezone(config('app.timezone'))->format('d/m/Y'),
+            ])->render();
+
+            return $this->renderer->render($html);
+        });
+    }
+
+    public static function invoiceFileName(Invoice $invoice): string
+    {
+        return str_replace(['/', '\\'], '-', $invoice->number) . '.pdf';
+    }
+}

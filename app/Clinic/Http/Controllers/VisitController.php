@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Clinic\Http\Controllers;
+
+use App\Clinic\Models\Appointment;
+use App\Clinic\Models\Visit;
+use App\Clinic\Services\ClinicRule;
+use App\Clinic\Services\ConsultationService;
+use App\Clinic\Support\AppointmentStatus;
+use App\Http\Controllers\Controller;
+use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class VisitController extends Controller
+{
+    public function create(Appointment $appointment): View|RedirectResponse
+    {
+        if (! AppointmentStatus::canConsult($appointment->status)) {
+            return redirect()->route('clinic.today', ['date' => $appointment->appointment_date->toDateString()])
+                ->with('error', __('clinic.rule_appointment_closed'));
+        }
+
+        $appointment->load('patient.party');
+
+        return view('clinic.visits.create', [
+            'appointment' => $appointment,
+            'patient' => $appointment->patient,
+            'previous' => Visit::where('patient_id', $appointment->patient_id)->latest('visited_on')->latest('id')->limit(3)->get(),
+            'lastFee' => Money::rupees((int) (Visit::where('fee_paise', '>', 0)->latest('id')->value('fee_paise') ?? 0)),
+        ]);
+    }
+
+    public function store(Request $request, Appointment $appointment, ConsultationService $service): RedirectResponse
+    {
+        $data = $request->validate([
+            'complaints' => ['nullable', 'string', 'max:5000'],
+            'diagnosis' => ['nullable', 'string', 'max:5000'],
+            'prescription' => ['nullable', 'string', 'max:5000'],
+            'advice' => ['nullable', 'string', 'max:5000'],
+            'follow_up_on' => ['nullable', 'date', 'after:today'],
+            'fee' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'pay_mode' => ['required', Rule::in(['cash', 'upi', 'unpaid'])],
+        ]);
+
+        try {
+            $visit = $service->complete($appointment, $data, Money::toPaise($data['fee']), $data['pay_mode'], __('clinic.consultation_fee') . ' — ' . today()->format('d/m/Y'));
+        } catch (ClinicRule $e) {
+            return back()->withInput()->with('error', __('clinic.rule_' . $e->key));
+        }
+
+        return redirect()->route('clinic.visits.show', $visit)->with('status', __('clinic.visit_saved'));
+    }
+
+    public function show(Visit $visit): View
+    {
+        $visit->load('patient.party');
+
+        return view('clinic.visits.show', ['visit' => $visit]);
+    }
+}

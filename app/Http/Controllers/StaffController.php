@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Support\Phone;
+use App\Tenancy\TenantContext;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/** Users are not tenant-scoped by the global scope, so every lookup here filters by tenant explicitly. */
+class StaffController extends Controller
+{
+    public function index(TenantContext $tenants): View
+    {
+        return view('staff.index', ['users' => User::where('tenant_id', $tenants->id())->orderBy('id')->get()]);
+    }
+
+    public function store(Request $request, TenantContext $tenants): RedirectResponse
+    {
+        $phone = Phone::normalize($request->input('phone'));
+        if ($phone === null) {
+            throw ValidationException::withMessages(['phone' => __('messages.phone_invalid')]);
+        }
+        $request->merge(['phone' => $phone]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'string', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        User::create([
+            'tenant_id' => $tenants->id(),
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'role' => 'staff',
+            'password' => $data['password'],
+        ]);
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function resetPassword(Request $request, int $user, TenantContext $tenants): RedirectResponse
+    {
+        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+
+        $data = $request->validate(['password' => ['required', 'string', 'min:8']]);
+        $staff->update(['password' => $data['password']]);
+
+        return back()->with('status', __('settings.password_changed'));
+    }
+
+    public function destroy(Request $request, int $user, TenantContext $tenants): RedirectResponse
+    {
+        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+        $staff->delete();
+
+        return back()->with('status', __('messages.saved'));
+    }
+}
