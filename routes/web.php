@@ -9,7 +9,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::get('/', function () { return auth()->check() ? redirect()->route('dashboard') : view('landing'); })->name('home');
 
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('lang.switch');
 
