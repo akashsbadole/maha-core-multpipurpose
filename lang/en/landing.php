@@ -23,7 +23,7 @@ return [
     'eyebrow_alt' => 'मराठीतून वापरा',
     'hero_title_1' => 'GST billing, udhari ledger &',
     'hero_title_highlight' => 'WhatsApp reminders',
-    'hero_title_2' => '— built for Maharashtra businesses',
+    'hero_title_2' => '— built for Maharashtra and India businesses',
     'hero_sub' => 'Create a proper GST invoice, record the payment, and watch the party ledger update itself — payments settle the oldest bill first. Then send the bill on WhatsApp with one tap, or let daily reminders chase the udhari for you.',
     'cta_start_trial' => 'Start free 30-day trial',
     'trust_1' => 'Mobile-number login',
