@@ -3,7 +3,7 @@
 @section('content')
 <div class="actions no-print">
     <a class="btn secondary" href="{{ route('society.notices.edit', $notice) }}">{{ __('society.edit') }}</a>
-    <a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener noreferrer">{{ __('society.share_whatsapp') }} <span class="visually-hidden">(opens in new window)</span></a>
+    <a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener noreferrer">{{ __('society.share_whatsapp') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a>
     <button class="btn secondary" onclick="window.print()">{{ __('messages.print') }}</button>
     <form method="post" action="{{ route('society.notices.destroy', $notice) }}" onsubmit="return confirm(@js(__('society.delete_confirm')))">
         @csrf @method('DELETE')

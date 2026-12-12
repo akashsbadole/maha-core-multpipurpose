@@ -69,7 +69,7 @@
             @foreach ($permissions as $key => $label)
                 <div class="adm-perm-item">
                     <input id="perm-{{ str_replace('.', '-', $key) }}" type="checkbox" name="permissions[]" value="{{ $key }}" @checked(in_array($key, $selectedPermissions, true)) @disabled($isSuperAdmin)>
-                    <label for="perm-{{ str_replace('.', '-', $key) }}">{{ $label }} <code>{{ $key }}</code></label>
+                    <label for="perm-{{ str_replace('.', '-', $key) }}">{{ __('admin.perm_' . str_replace('.', '_', $key)) }} <code>{{ $key }}</code></label>
                 </div>
             @endforeach
         </div>

@@ -23,6 +23,8 @@ return [
     'role' => 'भूमिका',
     'role_owner' => 'मालक',
     'role_staff' => 'कर्मचारी',
+    'role_viewer' => 'पाहणारा',
+    'role_super_admin' => 'सुपर अ‍ॅडमिन',
     'reset_password' => 'पासवर्ड बदला',
     'remove_confirm' => 'या कर्मचाऱ्याचे लॉगिन खरोखर काढायचे?',
 ];

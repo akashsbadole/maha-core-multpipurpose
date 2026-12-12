@@ -41,7 +41,7 @@
 @endif
 
 @if ($shareLink)
-    <div class="actions no-print"><a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener noreferrer">{{ __('summary.send_to_me') }} <span class="visually-hidden">(opens in new window)</span></a></div>
+    <div class="actions no-print"><a class="btn wa" href="{{ $shareLink }}" target="_blank" rel="noopener noreferrer">{{ __('summary.send_to_me') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a></div>
     <p class="muted no-print">{{ __('summary.send_hint') }}</p>
 @endif
 @endsection

@@ -23,6 +23,8 @@ return [
     'role' => 'Role',
     'role_owner' => 'Owner',
     'role_staff' => 'Staff',
+    'role_viewer' => 'Viewer',
+    'role_super_admin' => 'Super admin',
     'reset_password' => 'Reset password',
     'remove_confirm' => 'Really remove this staff login?',
 ];

@@ -20,12 +20,12 @@
         @if ($party->phone && $balance > 0)
             <form method="post" action="{{ route('reminders.store', $party) }}" target="_blank" style="display:inline">
                 @csrf
-                <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button>
+                <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
             </form>
         @endif
-        <a class="btn secondary" href="{{ route('parties.statement.pdf', $party) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.statement_pdf') }} <span class="visually-hidden">(opens in new window)</span></a>
+        <a class="btn secondary" href="{{ route('parties.statement.pdf', $party) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.statement_pdf') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a>
         @if ($party->phone)
-            <form method="post" action="{{ route('parties.statement.share', $party) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_statement') }} <span class="visually-hidden">(opens in new window)</span></button></form>
+            <form method="post" action="{{ route('parties.statement.share', $party) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_statement') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button></form>
         @endif
         <a class="btn secondary" href="{{ route('parties.edit', $party) }}">{{ __('messages.edit_customer') }}</a>
         <a class="btn secondary" href="{{ route('payments.index', $party) }}">{{ __('messages.payments_title') }}</a>

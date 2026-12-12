@@ -67,7 +67,7 @@
         <h3>{{ __('admin.perm_group_' . strtolower($group)) }}</h3>
         <ul class="adm-perm-list">
             @foreach ($permissions as $key => $label)
-                <li>{{ $label }} <code>{{ $key }}</code></li>
+                <li>{{ __('admin.perm_' . str_replace('.', '_', $key)) }} <code>{{ $key }}</code></li>
             @endforeach
         </ul>
     @empty
