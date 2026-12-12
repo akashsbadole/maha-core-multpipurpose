@@ -6,7 +6,7 @@
 <div class="card table-scroll">
     <table><caption class="visually-hidden">{{ __('messages.reminders_title') }}</caption>
         <thead>
-        <tr><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('messages.oldest_due') }}</th><th scope="col" class="right">{{ __('messages.due') }}</th><th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th></tr>
+        <tr><th scope="col">{{ __('messages.customer') }}</th><th scope="col">{{ __('messages.oldest_due') }}</th><th scope="col" class="right">{{ __('messages.due') }}</th><th scope="col" class="no-print"><span class="visually-hidden">{{ __('messages.actions') }}</span></th></tr>
         </thead>
         <tbody>
         @forelse ($overdue as $row)
@@ -18,7 +18,7 @@
                     @if ($row->party->phone)
                         <form method="post" action="{{ route('reminders.store', $row->party) }}" target="_blank">
                             @csrf
-                            <button class="btn wa" aria-label="Send reminder to {{ $row->party->name }} (opens in new window)">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button>
+                            <button class="btn wa" aria-label="{{ __('messages.send_reminder_to_new_window', ['name' => $row->party->name]) }}">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
                         </form>
                     @endif
                 </td>

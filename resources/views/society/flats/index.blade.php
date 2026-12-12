@@ -13,7 +13,7 @@
         <thead>
         <tr>
             <th scope="col">{{ __('society.flat') }}</th><th scope="col">{{ __('society.member') }}</th><th scope="col">{{ __('messages.phone') }}</th>
-            <th scope="col" class="right">{{ __('society.area_sqft') }}</th><th scope="col" class="right">{{ __('messages.balance') }}</th><th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th>
+            <th scope="col" class="right">{{ __('society.area_sqft') }}</th><th scope="col" class="right">{{ __('messages.balance') }}</th><th scope="col" class="no-print"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
         </tr>
         </thead>
         <tbody>
@@ -38,8 +38,8 @@
                     @endif
                 </td>
                 <td class="no-print right" style="white-space:nowrap">
-                    <a href="{{ route('society.flats.edit', $flat) }}" aria-label="Edit flat: {{ $flat->label }}">{{ __('messages.edit_customer') }}</a>
-                    <form method="post" action="{{ route('society.flats.destroy', $flat) }}" style="display:inline" onsubmit="return confirm(@js(__('society.delete_confirm')))">@csrf @method('DELETE')<button class="btn link" aria-label="Delete flat: {{ $flat->label }}">{{ __('messages.remove') }}</button></form>
+                    <a href="{{ route('society.flats.edit', $flat) }}" aria-label="{{ __('messages.edit_flat_named', ['name' => $flat->label]) }}">{{ __('messages.edit') }}</a>
+                    <form method="post" action="{{ route('society.flats.destroy', $flat) }}" style="display:inline" onsubmit="return confirm(@js(__('society.delete_confirm')))">@csrf @method('DELETE')<button class="btn link" aria-label="{{ __('messages.delete_flat_named', ['name' => $flat->label]) }}">{{ __('messages.remove') }}</button></form>
                 </td>
             </tr>
         @empty

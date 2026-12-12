@@ -17,7 +17,7 @@
             <th scope="col" class="right">{{ __('messages.balance') }}</th>
             @foreach ($buckets as $b)<th scope="col" class="right">{{ __('retail.days', ['range' => $b]) }}</th>@endforeach
             <th scope="col">{{ __('retail.promise') }}</th>
-            <th scope="col" class="no-print"><span class="visually-hidden">Actions</span></th>
+            <th scope="col" class="no-print"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
         </tr>
         </thead>
         <tbody>
@@ -57,13 +57,13 @@
                         @csrf
                         <input type="date" name="promised_on" min="{{ now()->toDateString() }}" required style="min-width:130px" aria-label="{{ __('retail.promise_date_for', ['name' => $p->name]) }}">
                         <input name="note" maxlength="200" placeholder="{{ __('messages.notes') }}" aria-label="{{ __('retail.promise_note_for', ['name' => $p->name]) }}">
-                        <button class="btn secondary" aria-label="Save promise for {{ $p->name }}">{{ __('messages.save') }}</button>
+                        <button class="btn secondary" aria-label="{{ __('messages.save_promise_for', ['name' => $p->name]) }}">{{ __('messages.save') }}</button>
                     </form>
                 </td>
                 <td class="right no-print" style="white-space:nowrap">
-                    <a class="btn secondary" href="{{ route('payments.create', $p) }}" aria-label="Receive payment from {{ $p->name }}">{{ __('messages.receive_payment') }}</a>
+                    <a class="btn secondary" href="{{ route('payments.create', $p) }}" aria-label="{{ __('messages.receive_payment_from', ['name' => $p->name]) }}">{{ __('messages.receive_payment') }}</a>
                     @if ($p->phone)
-                        <form method="post" action="{{ route('reminders.store', $p) }}" target="_blank" style="display:inline">@csrf<button class="btn wa" aria-label="Send reminder to {{ $p->name }} (opens in new window)">{{ __('messages.send_reminder') }} <span class="visually-hidden">(opens in new window)</span></button></form>
+                        <form method="post" action="{{ route('reminders.store', $p) }}" target="_blank" style="display:inline">@csrf<button class="btn wa" aria-label="{{ __('messages.send_reminder_to_new_window', ['name' => $p->name]) }}">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button></form>
                     @endif
                 </td>
             </tr>

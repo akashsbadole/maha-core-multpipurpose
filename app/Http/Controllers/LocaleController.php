@@ -9,7 +9,7 @@ class LocaleController extends Controller
 {
     public function switch(Request $request, string $locale): RedirectResponse
     {
-        abort_unless(in_array($locale, ['mr', 'en'], true), 404);
+        abort_unless(in_array($locale, ['mr', 'hi', 'en'], true), 404);
         $request->session()->put('locale', $locale);
 
         return redirect()->back(fallback: route('dashboard'));

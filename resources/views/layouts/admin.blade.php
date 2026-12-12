@@ -8,6 +8,8 @@
         $cssV = @filemtime(public_path('css/app.css')) ?: 1;
         $admV = @filemtime(public_path('css/admin.css')) ?: 1;
         $jsV = @filemtime(public_path('js/alpine.min.js')) ?: 1;
+        $locale = app()->getLocale();
+        $nextLocale = ['en' => 'mr', 'mr' => 'hi', 'hi' => 'en'][$locale] ?? 'mr';
     @endphp
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ $cssV }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ $admV }}">
@@ -48,7 +50,7 @@
                 </div>
             @endif
             <a class="adm-foot-link" href="{{ route('landing.public') }}">{{ __('admin.view_landing') }}</a>
-            <a class="adm-foot-link" href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}" lang="{{ app()->getLocale() === 'mr' ? 'en' : 'mr' }}" aria-label="{{ app()->getLocale() === 'mr' ? __('admin.lang_to_en') : __('admin.lang_to_mr') }}">{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</a>
+            <a class="adm-foot-link" href="{{ route('lang.switch', $nextLocale) }}" lang="{{ $nextLocale }}" aria-label="{{ __('messages.switch_to_' . $nextLocale) }}">{{ __('messages.language_' . $nextLocale) }}</a>
             <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit" class="adm-logout">{{ __('messages.logout') }}</button></form>
         </div>
     </aside>
@@ -56,7 +58,7 @@
 
     <div class="adm-content">
         <header class="adm-topbar">
-            <button type="button" class="adm-menu-btn" @click="side = true" aria-label="{{ app()->getLocale() === 'mr' ? 'मेनू' : 'Menu' }}" aria-haspopup="true">
+            <button type="button" class="adm-menu-btn" @click="side = true" aria-label="{{ __('messages.menu') }}" aria-haspopup="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <span class="adm-topbar-title">{{ __('admin.panel') }}</span>

@@ -4,7 +4,7 @@
 <h1>{{ __('messages.customers_title') }}</h1>
 
 <form method="get" class="actions no-print" style="align-items:center">
-    <label class="visually-hidden" for="q">Search</label>
+    <label class="visually-hidden" for="q">{{ __('messages.search') }}</label>
     <input id="q" name="q" value="{{ $q }}" placeholder="{{ __('messages.name') }} / {{ __('messages.phone') }}" style="max-width:320px">
     <button class="btn secondary">{{ __('messages.search') }}</button>
     <a class="btn" href="{{ route('parties.create') }}">+ {{ __('messages.add_customer') }}</a>

@@ -6,7 +6,7 @@
 @endif
 @if ($errors->any())
     <div class="flash err" id="error-summary" tabindex="-1" role="alert">
-        <p style="margin:0 0 .3rem"><strong>Please correct the errors below</strong></p>
+        <p style="margin:0 0 .3rem"><strong>{{ __('messages.error_summary') }}</strong></p>
         <ul style="margin:0;padding-left:1.1rem">
             @foreach ($errors->getMessages() as $field => $messages)
                 @foreach ($messages as $error)

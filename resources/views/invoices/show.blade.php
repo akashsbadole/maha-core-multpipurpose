@@ -44,7 +44,7 @@
     </p>
 
     <div class="table-scroll">
-        <table><caption class="visually-hidden">Invoice line items</caption>
+        <table><caption class="visually-hidden">{{ __('messages.invoice_line_items') }}</caption>
             <thead>
             <tr>
                 <th scope="col">#</th><th scope="col">{{ __('messages.item_description') }}</th><th scope="col" class="right">{{ __('messages.qty') }}</th>

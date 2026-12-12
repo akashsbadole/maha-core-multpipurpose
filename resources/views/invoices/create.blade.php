@@ -31,11 +31,11 @@
     </label>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines"><caption class="visually-hidden">Invoice lines</caption>
+        <table id="lines"><caption class="visually-hidden">{{ __('messages.invoice_lines') }}</caption>
             <thead>
             <tr>
                 <th scope="col" style="min-width:200px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
-                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -72,14 +72,14 @@
         const i = idx++;
         const tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input aria-label="Description ' + (i + 1) + '" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
-            '<td><input aria-label="Quantity ' + (i + 1) + '" class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
-            '<td><input aria-label="Rate ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
-            '<td><select aria-label="GST rate ' + (i + 1) + '" name="lines[' + i + '][gst_rate]">' +
+            '<td><input aria-label="' + esc(@json(__('messages.item_description'))) + ' ' + (i + 1) + '" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
+            '<td><input aria-label="' + esc(@json(__('messages.quantity'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
+            '<td><input aria-label="' + esc(@json(__('messages.rate'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
+            '<td><select aria-label="' + esc(@json(__('messages.gst_rate'))) + ' ' + (i + 1) + '" name="lines[' + i + '][gst_rate]">' +
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
             '</select></td>' +
             '<td class="amt right">0.00</td>' +
-            '<td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
+            '<td><button type="button" class="btn link rm" aria-label="' + esc(@json(__('messages.remove_line'))) + '">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }

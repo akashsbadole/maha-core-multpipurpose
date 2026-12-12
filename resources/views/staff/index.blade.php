@@ -6,7 +6,7 @@
 
 <div class="card table-scroll">
     <table><caption class="visually-hidden">{{ __('settings.staff_title') }}</caption>
-        <thead><tr><th scope="col">{{ __('messages.name') }}</th><th scope="col">{{ __('messages.phone') }}</th><th scope="col">{{ __('settings.role') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <thead><tr><th scope="col">{{ __('messages.name') }}</th><th scope="col">{{ __('messages.phone') }}</th><th scope="col">{{ __('settings.role') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th></tr></thead>
         <tbody>
         @foreach ($users as $u)
             <tr>
@@ -19,16 +19,16 @@
                             @csrf @method('PUT')
                             <input id="staff-name-{{ $u->id }}" aria-label="{{ __('messages.name') }} — {{ $u->name }}" name="name" autocomplete="name" required maxlength="80" value="{{ $u->name }}" style="min-width:130px">
                             <input id="staff-phone-{{ $u->id }}" aria-label="{{ __('messages.phone') }} — {{ $u->name }}" name="phone" type="tel" autocomplete="tel" inputmode="numeric" required value="{{ substr($u->phone, 2) }}" style="min-width:120px">
-                            <button class="btn secondary" aria-label="Save staff: {{ $u->name }}">{{ __('messages.edit') }}</button>
+                            <button class="btn secondary" aria-label="{{ __('messages.edit_staff_named', ['name' => $u->name]) }}">{{ __('messages.edit') }}</button>
                         </form>
                         <form method="post" action="{{ route('staff.password', $u->id) }}" style="display:inline-flex;gap:.3rem">
                             @csrf
-                            <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="{{ __('settings.new_password') }}" style="min-width:150px" aria-label="New password for {{ $u->name }}">
-                            <button class="btn secondary" aria-label="Reset password for {{ $u->name }}">{{ __('settings.reset_password') }}</button>
+                            <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="{{ __('settings.new_password') }}" style="min-width:150px" aria-label="{{ __('messages.new_password_for', ['name' => $u->name]) }}">
+                            <button class="btn secondary" aria-label="{{ __('messages.reset_password_for', ['name' => $u->name]) }}">{{ __('settings.reset_password') }}</button>
                         </form>
                         <form method="post" action="{{ route('staff.destroy', $u->id) }}" style="display:inline" onsubmit="return confirm(@js(__('settings.remove_confirm')))">
                             @csrf @method('DELETE')
-                            <button class="btn link" aria-label="Delete staff: {{ $u->name }}">{{ __('messages.remove') }}</button>
+                            <button class="btn link" aria-label="{{ __('messages.delete_staff_named', ['name' => $u->name]) }}">{{ __('messages.remove') }}</button>
                         </form>
                     @endif
                 </td>

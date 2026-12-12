@@ -4,7 +4,7 @@
 <h1>{{ __('retail.bills_title') }}</h1>
 
 <form method="get" class="actions no-print" style="align-items:center">
-    <label class="visually-hidden" for="q">Search</label>
+    <label class="visually-hidden" for="q">{{ __('messages.search') }}</label>
     <input id="q" name="q" value="{{ $q }}" placeholder="{{ __('retail.search_bills') }}" aria-label="{{ __('retail.search_bills') }}" style="max-width:320px">
     @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif
     <button class="btn secondary">{{ __('messages.search') }}</button>

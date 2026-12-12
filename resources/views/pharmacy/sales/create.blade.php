@@ -34,11 +34,11 @@
     </datalist>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines"><caption class="visually-hidden">Sale lines</caption>
+        <table id="lines"><caption class="visually-hidden">{{ __('messages.sale_lines') }}</caption>
             <thead>
             <tr>
                 <th scope="col" style="min-width:220px">{{ __('pharmacy.medicine') }}</th><th scope="col">{{ __('messages.qty') }}</th>
-                <th scope="col">{{ __('pharmacy.refill_days') }}</th><th scope="col" class="right">{{ __('pharmacy.estimate') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+                <th scope="col">{{ __('pharmacy.refill_days') }}</th><th scope="col" class="right">{{ __('pharmacy.estimate') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -74,13 +74,13 @@
         const p = byId[v.product_id];
         const tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input aria-label="Medicine ' + (i + 1) + '" class="med" list="meds" autocomplete="off" value="' + esc(p ? p.name : '') + '" placeholder="{{ __('pharmacy.type_medicine') }}">' +
+            '<td><input aria-label="' + esc(@json(__('pharmacy.medicine'))) + ' ' + (i + 1) + '" class="med" list="meds" autocomplete="off" value="' + esc(p ? p.name : '') + '" placeholder="{{ __('pharmacy.type_medicine') }}">' +
             '<input type="hidden" class="pid" name="lines[' + i + '][product_id]" value="' + esc(p ? p.id : '') + '">' +
             '<div class="muted info"></div></td>' +
-            '<td><input aria-label="Quantity ' + (i + 1) + '" class="num qty" name="lines[' + i + '][qty]" type="number" min="1" step="1" value="' + esc(v.qty || 1) + '" required></td>' +
-            '<td><input aria-label="Refill days ' + (i + 1) + '" class="num" name="lines[' + i + '][refill_days]" type="number" min="1" max="365" step="1" value="' + esc(v.refill_days) + '"></td>' +
+            '<td><input aria-label="' + esc(@json(__('messages.quantity'))) + ' ' + (i + 1) + '" class="num qty" name="lines[' + i + '][qty]" type="number" min="1" step="1" value="' + esc(v.qty || 1) + '" required></td>' +
+            '<td><input aria-label="' + esc(@json(__('pharmacy.refill_days'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][refill_days]" type="number" min="1" max="365" step="1" value="' + esc(v.refill_days) + '"></td>' +
             '<td class="amt right">0.00</td>' +
-            '<td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
+            '<td><button type="button" class="btn link rm" aria-label="' + esc(@json(__('messages.remove_line'))) + '">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }

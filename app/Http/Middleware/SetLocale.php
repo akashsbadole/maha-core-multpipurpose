@@ -12,7 +12,7 @@ class SetLocale
     {
         $locale = $request->session()->get('locale', config('app.locale'));
 
-        app()->setLocale(in_array($locale, ['mr', 'en'], true) ? $locale : 'mr');
+        app()->setLocale(in_array($locale, ['mr', 'hi', 'en'], true) ? $locale : 'mr');
 
         return $next($request);
     }

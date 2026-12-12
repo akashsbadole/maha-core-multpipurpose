@@ -11,8 +11,12 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ $cssV }}">
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-@php $brandName = $tenant->name ?? config('app.name'); @endphp
+<a class="skip-link" href="#main-content">{{ __('messages.skip_to_main') }}</a>
+@php
+    $brandName = $tenant->name ?? config('app.name');
+    $locale = app()->getLocale();
+    $nextLocale = ['en' => 'mr', 'mr' => 'hi', 'hi' => 'en'][$locale] ?? 'mr';
+@endphp
 <div class="app-shell" x-data="{ side: false }">
     <aside class="app-sidebar" :class="side && 'is-open'">
         <span class="brand-block">
@@ -25,7 +29,7 @@
             </span>
         </span>
 
-        <nav class="app-side-nav" aria-label="Primary">
+        <nav class="app-side-nav" aria-label="{{ __('messages.primary_nav') }}">
             <a class="app-side-link" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                 <span>{{ __('messages.nav_dashboard') }}</span>
@@ -97,9 +101,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span>{{ __('settings.change_password') }}</span>
             </a>
-            <a class="app-side-link" href="{{ route('lang.switch', app()->getLocale() === 'mr' ? 'en' : 'mr') }}" lang="{{ app()->getLocale() === 'mr' ? 'en' : 'mr' }}" aria-label="{{ app()->getLocale() === 'mr' ? 'Switch language to English' : 'Switch language to Marathi' }}">
+            <a class="app-side-link" href="{{ route('lang.switch', $nextLocale) }}" lang="{{ $nextLocale }}" aria-label="{{ __('messages.switch_to_' . $nextLocale) }}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-                <span>{{ app()->getLocale() === 'mr' ? 'English' : 'मराठी' }}</span>
+                <span>{{ __('messages.language_' . $nextLocale) }}</span>
             </a>
             <form method="post" action="{{ route('logout') }}">@csrf
                 <button type="submit" class="app-logout-btn">
@@ -113,7 +117,7 @@
 
     <div class="app-main-col">
         <header class="app-topbar no-print">
-            <button type="button" class="app-menu-btn" @click="side = true" aria-label="{{ app()->getLocale() === 'mr' ? 'मेनू' : 'Menu' }}" aria-haspopup="true">
+            <button type="button" class="app-menu-btn" @click="side = true" aria-label="{{ __('messages.menu') }}" aria-haspopup="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <span class="app-topbar-brand"><span class="brand-mark brand-mark--sm" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $brandName), 0, 1)) }}</span>{{ $brandName }}</span>

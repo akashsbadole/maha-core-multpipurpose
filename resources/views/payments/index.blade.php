@@ -13,7 +13,7 @@
         <thead>
         <tr>
             <th scope="col">{{ __('messages.date') }}</th><th scope="col">{{ __('messages.method') }}</th>
-            <th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col">{{ __('messages.reference') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+            <th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col">{{ __('messages.reference') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
         </tr>
         </thead>
         <tbody>
@@ -24,10 +24,10 @@
                 <td class="right">@inr($p->amount_paise)</td>
                 <td>{{ $p->reference ?? '—' }}</td>
                 <td class="right" style="white-space:nowrap">
-                    <a class="btn secondary" href="{{ route('payments.edit', $p) }}" aria-label="Edit payment on {{ $p->paid_on->format('d/m/Y') }}">{{ __('messages.edit') }}</a>
+                    <a class="btn secondary" href="{{ route('payments.edit', $p) }}" aria-label="{{ __('messages.edit_payment_on', ['date' => $p->paid_on->format('d/m/Y')]) }}">{{ __('messages.edit') }}</a>
                     <form method="post" action="{{ route('payments.destroy', $p) }}" style="display:inline" onsubmit="return confirm(@js(__('messages.payment_delete_confirm')))">
                         @csrf @method('DELETE')
-                        <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)" aria-label="Delete payment on {{ $p->paid_on->format('d/m/Y') }}">{{ __('messages.delete') }}</button>
+                        <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)" aria-label="{{ __('messages.delete_payment_on', ['date' => $p->paid_on->format('d/m/Y')]) }}">{{ __('messages.delete') }}</button>
                     </form>
                 </td>
             </tr>

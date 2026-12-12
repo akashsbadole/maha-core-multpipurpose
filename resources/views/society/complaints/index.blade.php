@@ -26,7 +26,7 @@
             <a class="btn secondary" href="{{ route('society.complaints.edit', $c) }}">{{ __('society.edit') }}</a>
             <form method="post" action="{{ route('society.complaints.destroy', $c) }}" onsubmit="return confirm(@js(__('society.delete_confirm')))">
                 @csrf @method('DELETE')
-                <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)" aria-label="Delete complaint: {{ $c->title }}">{{ __('messages.remove') }}</button>
+                <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)" aria-label="{{ __('messages.delete_complaint_named', ['name' => $c->title]) }}">{{ __('messages.remove') }}</button>
             </form>
         </div>
         <form method="post" action="{{ route('society.complaints.status', $c) }}" class="no-print row" style="align-items:end">
@@ -43,7 +43,7 @@
                 <label for="complaint-note-{{ $c->id }}">{{ __('society.resolution_note') }}</label>
                 <input id="complaint-note-{{ $c->id }}" name="resolution_note" maxlength="2000" value="{{ $c->resolution_note }}">
             </div>
-            <div><button class="btn secondary" aria-label="Save complaint: {{ $c->title }}">{{ __('messages.save') }}</button></div>
+            <div><button class="btn secondary" aria-label="{{ __('messages.save_complaint_named', ['name' => $c->title]) }}">{{ __('messages.save') }}</button></div>
         </form>
     </div>
 @empty

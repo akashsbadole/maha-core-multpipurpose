@@ -36,11 +36,11 @@
     </label>
 
     <div class="table-scroll" style="margin-top:1rem">
-        <table id="lines"><caption class="visually-hidden">Invoice lines</caption>
+        <table id="lines"><caption class="visually-hidden">{{ __('messages.invoice_lines') }}</caption>
             <thead>
             <tr>
                 <th scope="col" style="min-width:200px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
-                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -92,7 +92,7 @@
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
             '</select></td>' +
             '<td class="amt right">0.00</td>' +
-            '<td><button type="button" class="btn link rm" aria-label="Remove line">✕</button></td>';
+            '<td><button type="button" class="btn link rm" aria-label="' + esc(@json(__('messages.remove_line'))) + '">✕</button></td>';
         tbody.appendChild(tr);
         recalc();
     }

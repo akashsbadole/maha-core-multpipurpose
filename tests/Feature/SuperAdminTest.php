@@ -1234,6 +1234,8 @@ class SuperAdminTest extends TestCase
 
     public function test_guest_landing_and_home_show_key_marketing_strings(): void
     {
+        $this->withSession(['locale' => 'en']);
+
         $strings = [
             'Corrections without breaking the khata',
             'PDF bills',
@@ -1255,6 +1257,8 @@ class SuperAdminTest extends TestCase
 
     public function test_super_admin_landing_links_to_admin_panel_not_tenant_dashboard(): void
     {
+        $this->withSession(['locale' => 'en']);
+
         $super = $this->makeSuperAdmin();
 
         $this->actingAs($super)
