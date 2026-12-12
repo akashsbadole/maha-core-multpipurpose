@@ -8,109 +8,83 @@
     </div>
 </div>
 
+@if ($trials_ending_soon->isNotEmpty())
+    <section class="adm-attention" aria-labelledby="adm-attention-title">
+        <h2 id="adm-attention-title">{{ __('admin.trials_ending_soon') }} · {{ $trials_ending_soon->count() }}</h2>
+        <div class="ledger-list">
+            @foreach ($trials_ending_soon as $tenant)
+                <div class="ledger-row">
+                    <span>
+                        <a href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a>
+                        <span class="sub"> · {{ __('messages.type_' . $tenant->business_type) }} · {{ $tenant->trial_ends_at?->toDateString() }}</span>
+                    </span>
+                    <span class="amt">{{ __('admin.trial_ends_on', ['date' => $tenant->trial_ends_at?->toDateString(), 'days' => (int) now()->startOfDay()->diffInDays($tenant->trial_ends_at->copy()->startOfDay())]) }}</span>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
 <div class="adm-stats">
-    <div class="card adm-stat">
-        <div class="adm-stat-label">{{ __('admin.total_tenants') }}</div>
-        <div class="adm-stat-value">{{ $total_tenants }}</div>
-    </div>
     <div class="card adm-stat">
         <div class="adm-stat-label">{{ __('admin.active_tenants') }}</div>
         <div class="adm-stat-value">{{ $active_tenants }}</div>
-    </div>
-    <div class="card adm-stat">
-        <div class="adm-stat-label">{{ __('admin.total_users') }}</div>
-        <div class="adm-stat-value">{{ $total_users }}</div>
+        <div class="adm-stat-sub">{{ __('admin.total_tenants') }}: <strong>{{ $total_tenants }}</strong></div>
     </div>
     <div class="card adm-stat">
         <div class="adm-stat-label">{{ __('admin.active_users') }}</div>
         <div class="adm-stat-value">{{ $active_users }}</div>
+        <div class="adm-stat-sub">{{ __('admin.total_users') }}: <strong>{{ $total_users }}</strong></div>
+    </div>
+    <div class="card adm-stat">
+        <div class="adm-stat-label">{{ __('admin.trials_ending_soon') }}</div>
+        <div class="adm-stat-value">{{ $trials_ending_soon->count() }}</div>
+        <div class="adm-stat-sub">{{ __('admin.no_trials_ending_soon') }}</div>
     </div>
     <div class="card adm-stat">
         <div class="adm-stat-label">{{ __('admin.inactive_users') }}</div>
         <div class="adm-stat-value">{{ $inactive_users }}</div>
-    </div>
-    <div class="card adm-stat">
-        <div class="adm-stat-label">{{ __('admin.super_admins') }}</div>
-        <div class="adm-stat-value">{{ $super_admins }}</div>
+        <div class="adm-stat-sub">{{ __('admin.super_admins') }}: <strong>{{ $super_admins }}</strong></div>
     </div>
 </div>
 
 <div class="adm-grid-2">
-    <div class="card adm-table-wrap">
+    <div class="card">
         <h2>{{ __('admin.tenants_by_type') }}</h2>
-        <table>
-            <caption class="visually-hidden">{{ __('admin.tenants_by_type') }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ __('messages.business_type') }}</th>
-                    <th scope="col"><span class="visually-hidden">{{ __('admin.count') }}</span></th>
-                    <th scope="col" class="right">{{ __('admin.count') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-            @php $maxTenants = max($tenants_by_type ?: [0]); @endphp
-            @foreach ($tenants_by_type as $type => $count)
-                <tr>
-                    <th scope="row">{{ __('messages.type_' . $type) }}</th>
-                    <td>
-                        <span class="adm-bar-track" aria-hidden="true">
-                            <span class="adm-bar-fill" style="width: {{ $maxTenants > 0 ? round($count / $maxTenants * 100) : 0 }}%"></span>
-                        </span>
-                    </td>
-                    <td class="right">{{ $count }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
+        <ul class="adm-bars">
+        @php $maxTenants = max($tenants_by_type ?: [0]); @endphp
+        @foreach ($tenants_by_type as $type => $count)
+            <li class="adm-bar-row">
+                <span class="adm-bar-label">{{ __('messages.type_' . $type) }}</span>
+                <span class="adm-bar-track" aria-hidden="true"><span class="adm-bar-fill" style="width: {{ $maxTenants > 0 ? round($count / $maxTenants * 100) : 0 }}%"></span></span>
+                <span class="adm-bar-count">{{ $count }}</span>
+            </li>
+        @endforeach
+        </ul>
     </div>
 
-    <div class="card adm-table-wrap">
+    <div class="card">
         <h2>{{ __('admin.users_by_role') }}</h2>
-        <table>
-            <caption class="visually-hidden">{{ __('admin.users_by_role') }}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">{{ __('admin.role') }}</th>
-                    <th scope="col" class="right">{{ __('admin.count') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach ($users_by_role as $role => $count)
-                <tr>
-                    <th scope="row"><span class="adm-badge adm-badge--role-{{ $role }}">{{ __('admin.role_' . $role) }}</span></th>
-                    <td class="right">{{ $count }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-        <p><a href="{{ route('admin.users.index') }}">{{ __('admin.view_all_users') }} →</a></p>
+        <ul class="adm-bars">
+        @php $maxUsers = max($users_by_role ?: [0]); @endphp
+        @foreach ($users_by_role as $role => $count)
+            <li class="adm-bar-row">
+                <span class="adm-bar-label"><span class="adm-badge adm-badge--role-{{ $role }}">{{ __('admin.role_' . $role) }}</span></span>
+                <span class="adm-bar-track" aria-hidden="true"><span class="adm-bar-fill" style="width: {{ $maxUsers > 0 ? round($count / $maxUsers * 100) : 0 }}%"></span></span>
+                <span class="adm-bar-count">{{ $count }}</span>
+            </li>
+        @endforeach
+        </ul>
+        <p><a class="adm-card-link" href="{{ route('admin.users.index') }}">{{ __('admin.view_all_users') }} →</a></p>
     </div>
 </div>
 
-<div class="card adm-table-wrap">
-    <h2>{{ __('admin.trials_ending_soon') }}</h2>
-    <table>
-        <caption class="visually-hidden">{{ __('admin.trials_ending_soon') }}</caption>
-        <thead>
-            <tr>
-                <th scope="col">{{ __('messages.business_name') }}</th>
-                <th scope="col">{{ __('messages.business_type') }}</th>
-                <th scope="col">{{ __('admin.trial_ends_at') }}</th>
-            </tr>
-        </thead>
-        <tbody>
-        @forelse ($trials_ending_soon as $tenant)
-            <tr>
-                <td><a href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a></td>
-                <td>{{ __('messages.type_' . $tenant->business_type) }}</td>
-                <td>{{ $tenant->trial_ends_at?->toDateString() }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="3" class="muted">{{ __('admin.no_trials_ending_soon') }}</td></tr>
-        @endforelse
-        </tbody>
-    </table>
-</div>
+@if ($trials_ending_soon->isEmpty())
+    <div class="card">
+        <h2>{{ __('admin.trials_ending_soon') }}</h2>
+        <p class="muted">{{ __('admin.no_trials_ending_soon') }}</p>
+    </div>
+@endif
 
 <div class="adm-grid-2">
     <div class="card adm-table-wrap">
@@ -127,7 +101,15 @@
             <tbody>
             @forelse ($recent_tenants as $tenant)
                 <tr>
-                    <td><a href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a></td>
+                    <td>
+                        <span class="adm-idcell">
+                            <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $tenant->name), 0, 1)) }}</span>
+                            <span>
+                                <a class="adm-id-name" href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a>
+                                <span class="adm-id-sub">{{ __('messages.type_' . $tenant->business_type) }}</span>
+                            </span>
+                        </span>
+                    </td>
                     <td><span class="adm-badge adm-badge--plan-{{ $tenant->plan }}">{{ __('admin.plan_' . $tenant->plan) }}</span></td>
                     <td><span class="adm-badge adm-badge--{{ $tenant->is_active ? 'active' : 'inactive' }}">{{ $tenant->is_active ? __('admin.status_active') : __('admin.status_inactive') }}</span></td>
                 </tr>
@@ -136,7 +118,7 @@
             @endforelse
             </tbody>
         </table>
-        <p><a href="{{ route('admin.tenants.index') }}">{{ __('admin.view_all_tenants') }} →</a></p>
+        <p><a class="adm-card-link" href="{{ route('admin.tenants.index') }}">{{ __('admin.view_all_tenants') }} →</a></p>
     </div>
 
     <div class="card adm-table-wrap">
@@ -153,7 +135,12 @@
             <tbody>
             @forelse ($recent_users as $user)
                 <tr>
-                    <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a></td>
+                    <td>
+                        <span class="adm-idcell">
+                            <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $user->name), 0, 1)) }}</span>
+                            <a class="adm-id-name" href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a>
+                        </span>
+                    </td>
                     <td><span class="adm-badge adm-badge--role-{{ $user->role }}">{{ __('admin.role_' . $user->role) }}</span></td>
                     <td>
                         @if ($user->tenant)
@@ -168,7 +155,7 @@
             @endforelse
             </tbody>
         </table>
-        <p><a href="{{ route('admin.users.index') }}">{{ __('admin.view_all_users') }} →</a></p>
+        <p><a class="adm-card-link" href="{{ route('admin.users.index') }}">{{ __('admin.view_all_users') }} →</a></p>
     </div>
 </div>
 @endsection

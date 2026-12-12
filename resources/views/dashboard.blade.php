@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('messages.nav_dashboard'))
+@section('title', __('messages.dashboard_title'))
 @section('content')
 <h1>{{ __('messages.dashboard_title') }}</h1>
 
@@ -19,9 +19,9 @@
     <div class="card">
         <h2>{{ __('messages.top_debtors') }}</h2>
         @forelse ($debtors as $p)
-            <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--line)">
+            <div class="ledger-row">
                 <a href="{{ route('parties.show', $p) }}">{{ $p->name }}</a>
-                <strong class="bad">@inr($p->balance_paise)</strong>
+                <span class="amt bad">@inr($p->balance_paise)</span>
             </div>
         @empty
             <p class="muted">{{ __('messages.nothing_yet') }}</p>
@@ -30,9 +30,9 @@
     <div class="card">
         <h2>{{ __('messages.recent_invoices') }}</h2>
         @forelse ($recent as $i)
-            <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--line)">
+            <div class="ledger-row">
                 <a href="{{ route('invoices.show', $i) }}">{{ $i->number }} · {{ $i->party->name }}</a>
-                <span>@inr($i->total_paise)</span>
+                <span class="amt">@inr($i->total_paise)</span>
             </div>
         @empty
             <p class="muted">{{ __('messages.nothing_yet') }}</p>

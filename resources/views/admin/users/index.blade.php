@@ -6,11 +6,14 @@
     <a class="btn" href="{{ route('admin.users.create') }}">{{ __('admin.add_user') }}</a>
 </div>
 
-<form class="card" method="get" action="{{ route('admin.users.index') }}" aria-label="{{ __('admin.filters') }}">
-    <div class="adm-filter-form">
-        <div>
+<form class="card adm-toolbar" method="get" action="{{ route('admin.users.index') }}" aria-label="{{ __('admin.filters') }}" x-data="{ filters: false }">
+    <button type="button" class="btn secondary adm-filter-toggle" @click="filters = !filters" :aria-expanded="filters.toString()">{{ __('admin.filters') }}</button>
+    <div class="adm-filter-form adm-filter-grid" :class="filters && 'is-open'">
+        <div class="adm-search-field">
             <label for="q">{{ __('admin.search_users') }}</label>
-            <input id="q" name="q" type="search" value="{{ request('q') }}">
+            <div class="adm-search-wrap">
+                <input id="q" name="q" type="search" value="{{ request('q') }}">
+            </div>
         </div>
         <div>
             <label for="role">{{ __('admin.role') }}</label>
@@ -54,6 +57,8 @@
     </div>
 </form>
 
+<p class="adm-count-line"><span><strong>{{ $users->total() }}</strong> {{ __('admin.users_title') }}</span></p>
+
 <div class="card adm-table-wrap">
     <table>
         <caption>{{ __('admin.users_title') }}</caption>
@@ -71,8 +76,13 @@
         <tbody>
         @forelse ($users as $user)
             <tr>
-                <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a></td>
-                <td>{{ $user->phone ? '+' . $user->phone : '—' }}</td>
+                <td>
+                    <span class="adm-idcell">
+                        <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $user->name), 0, 1)) }}</span>
+                        <a class="adm-id-name" href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a>
+                    </span>
+                </td>
+                <td><span class="adm-mono">{{ $user->phone ? '+' . $user->phone : '—' }}</span></td>
                 <td>{{ $user->email ?: '—' }}</td>
                 <td><span class="adm-badge adm-badge--role-{{ $user->role }}">{{ __('admin.role_' . $user->role) }}</span></td>
                 <td>

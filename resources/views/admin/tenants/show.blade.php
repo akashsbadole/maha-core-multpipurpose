@@ -3,14 +3,17 @@
 @section('content')
 <div class="adm-page-head">
     <div>
-        <h1>{{ $tenant->name }}</h1>
+        <div class="adm-idcell">
+            <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $tenant->name), 0, 1)) }}</span>
+            <h1>{{ $tenant->name }}</h1>
+        </div>
         <p class="muted">
             <span class="adm-badge adm-badge--plan-{{ $tenant->plan }}">{{ __('admin.plan_' . $tenant->plan) }}</span>
             <span class="adm-badge adm-badge--{{ $tenant->is_active ? 'active' : 'inactive' }}">{{ $tenant->is_active ? __('admin.status_active') : __('admin.status_inactive') }}</span>
             {{ __('messages.type_' . $tenant->business_type) }}
         </p>
     </div>
-    <a href="{{ route('admin.tenants.index') }}">← {{ __('admin.back_to_tenants') }}</a>
+    <a class="adm-back" href="{{ route('admin.tenants.index') }}">← {{ __('admin.back_to_tenants') }}</a>
 </div>
 
 <div class="adm-grid-2">
@@ -60,19 +63,19 @@
     <div class="card">
         <h2>{{ __('admin.counts_title') }}</h2>
         <div class="adm-counts">
-            <div class="adm-count card" style="margin-bottom:0">
+            <div class="adm-count card">
                 <div class="adm-stat-label">{{ __('admin.parties_count') }}</div>
                 <div class="adm-stat-value">{{ $counts['parties'] }}</div>
             </div>
-            <div class="adm-count card" style="margin-bottom:0">
+            <div class="adm-count card">
                 <div class="adm-stat-label">{{ __('admin.invoices_count') }}</div>
                 <div class="adm-stat-value">{{ $counts['invoices'] }}</div>
             </div>
-            <div class="adm-count card" style="margin-bottom:0">
+            <div class="adm-count card">
                 <div class="adm-stat-label">{{ __('admin.payments_count') }}</div>
                 <div class="adm-stat-value">{{ $counts['payments'] }}</div>
             </div>
-            <div class="adm-count card" style="margin-bottom:0">
+            <div class="adm-count card">
                 <div class="adm-stat-label">{{ __('admin.users_count') }}</div>
                 <div class="adm-stat-value">{{ $users->count() }}</div>
             </div>
@@ -97,8 +100,13 @@
         <tbody>
         @forelse ($users as $user)
             <tr>
-                <td><a href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a></td>
-                <td>{{ $user->phone ? '+' . $user->phone : '—' }}</td>
+                <td>
+                    <span class="adm-idcell">
+                        <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $user->name), 0, 1)) }}</span>
+                        <a class="adm-id-name" href="{{ route('admin.users.show', $user) }}">{{ $user->name }}</a>
+                    </span>
+                </td>
+                <td><span class="adm-mono">{{ $user->phone ? '+' . $user->phone : '—' }}</span></td>
                 <td><span class="adm-badge adm-badge--role-{{ $user->role }}">{{ __('admin.role_' . $user->role) }}</span></td>
                 <td><span class="adm-badge adm-badge--{{ $user->is_active ? 'active' : 'inactive' }}">{{ $user->is_active ? __('admin.status_active') : __('admin.status_inactive') }}</span></td>
                 <td>{{ $user->last_login_at?->format('Y-m-d H:i') ?: __('admin.never') }}</td>

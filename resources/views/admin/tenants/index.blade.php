@@ -6,11 +6,14 @@
     <a class="btn" href="{{ route('admin.tenants.create') }}">{{ __('admin.add_tenant') }}</a>
 </div>
 
-<form class="card" method="get" action="{{ route('admin.tenants.index') }}" aria-label="{{ __('admin.filters') }}">
-    <div class="adm-filter-form">
-        <div>
+<form class="card adm-toolbar" method="get" action="{{ route('admin.tenants.index') }}" aria-label="{{ __('admin.filters') }}" x-data="{ filters: false }">
+    <button type="button" class="btn secondary adm-filter-toggle" @click="filters = !filters" :aria-expanded="filters.toString()">{{ __('admin.filters') }}</button>
+    <div class="adm-filter-form adm-filter-grid" :class="filters && 'is-open'">
+        <div class="adm-search-field">
             <label for="q">{{ __('admin.search_tenants') }}</label>
-            <input id="q" name="q" type="search" value="{{ request('q') }}">
+            <div class="adm-search-wrap">
+                <input id="q" name="q" type="search" value="{{ request('q') }}">
+            </div>
         </div>
         <div>
             <label for="business_type">{{ __('messages.business_type') }}</label>
@@ -45,6 +48,8 @@
     </div>
 </form>
 
+<p class="adm-count-line"><span><strong>{{ $tenants->total() }}</strong> {{ __('admin.tenants_title') }}</span></p>
+
 <div class="card adm-table-wrap">
     <table>
         <caption>{{ __('admin.tenants_title') }}</caption>
@@ -63,8 +68,16 @@
         <tbody>
         @forelse ($tenants as $tenant)
             <tr>
-                <td><a href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a></td>
-                <td>{{ $tenant->slug }}</td>
+                <td>
+                    <span class="adm-idcell">
+                        <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $tenant->name), 0, 1)) }}</span>
+                        <span>
+                            <a class="adm-id-name" href="{{ route('admin.tenants.show', $tenant) }}">{{ $tenant->name }}</a>
+                            <span class="adm-id-sub adm-mono">{{ $tenant->phone ? '+' . $tenant->phone : '' }}</span>
+                        </span>
+                    </span>
+                </td>
+                <td><span class="adm-mono">{{ $tenant->slug }}</span></td>
                 <td>{{ __('messages.type_' . $tenant->business_type) }}</td>
                 <td><span class="adm-badge adm-badge--plan-{{ $tenant->plan }}">{{ __('admin.plan_' . $tenant->plan) }}</span></td>
                 <td>

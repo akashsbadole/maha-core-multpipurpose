@@ -3,13 +3,16 @@
 @section('content')
 <div class="adm-page-head">
     <div>
-        <h1>{{ $user->name }}</h1>
+        <div class="adm-idcell">
+            <span class="adm-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $user->name), 0, 1)) }}</span>
+            <h1>{{ $user->name }}</h1>
+        </div>
         <p class="muted">
             <span class="adm-badge adm-badge--role-{{ $user->role }}">{{ __('admin.role_' . $user->role) }}</span>
             <span class="adm-badge adm-badge--{{ $user->is_active ? 'active' : 'inactive' }}">{{ $user->is_active ? __('admin.status_active') : __('admin.status_inactive') }}</span>
         </p>
     </div>
-    <a href="{{ route('admin.users.index') }}">← {{ __('admin.back_to_users') }}</a>
+    <a class="adm-back" href="{{ route('admin.users.index') }}">← {{ __('admin.back_to_users') }}</a>
 </div>
 
 <div class="adm-grid-2">
@@ -19,7 +22,7 @@
             <dt>{{ __('messages.name') }}</dt>
             <dd>{{ $user->name }}</dd>
             <dt>{{ __('messages.phone') }}</dt>
-            <dd>{{ $user->phone ? '+' . $user->phone : '—' }}</dd>
+            <dd><span class="adm-mono">{{ $user->phone ? '+' . $user->phone : '—' }}</span></dd>
             <dt>{{ __('admin.email') }}</dt>
             <dd>{{ $user->email ?: '—' }}</dd>
             <dt>{{ __('admin.role') }}</dt>
@@ -62,7 +65,7 @@
     <h2>{{ __('admin.effective_permissions') }}</h2>
     @forelse ($effectiveByGroup as $group => $permissions)
         <h3>{{ __('admin.perm_group_' . strtolower($group)) }}</h3>
-        <ul>
+        <ul class="adm-perm-list">
             @foreach ($permissions as $key => $label)
                 <li>{{ $label }} <code>{{ $key }}</code></li>
             @endforeach
