@@ -8,7 +8,7 @@ return [
     'gstin_invalid' => 'GSTIN सही नहीं है — कृपया 15 अक्षरों का नंबर फिर से जाँचें।',
     'whatsapp' => 'WhatsApp पर स्वचालित रिमाइंडर (वैकल्पिक)',
     'whatsapp_help' => 'Meta WhatsApp Business खाता हो तो यहाँ जानकारी भरें; तब बकाया के रिमाइंडर रोज़ अपने आप जाएँगे। न हो तो खाली छोड़ें — "WhatsApp रिमाइंडर" बटन फिर भी काम करेगा।',
-    'wa_phone_id' => 'Phone number ID',
+    'wa_phone_id' => 'फ़ोन नंबर ID',
     'wa_token' => 'Access token (खाली छोड़ने पर पुराना रहेगा)',
     'clear_whatsapp' => 'WhatsApp जानकारी हटाएँ',
     'change_password' => 'पासवर्ड बदलें',

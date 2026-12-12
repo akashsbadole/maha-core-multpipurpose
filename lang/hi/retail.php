@@ -5,7 +5,7 @@ return [
     'new_bill' => 'नया बिल',
     'make_bill' => 'बिल बनाएँ',
     'bill_done' => 'बिल बन गया।',
-    'walk_in' => 'नकद ग्राहक (नाम नहीं)',
+    'walk_in' => 'सीधा ग्राहक (नाम नहीं)',
     'or_new_customer' => 'या नया ग्राहक (नाम)',
     'prices_include_gst' => 'दरों में GST शामिल है (MRP जैसा)',
     'received_now' => 'अभी मिली राशि (₹)',

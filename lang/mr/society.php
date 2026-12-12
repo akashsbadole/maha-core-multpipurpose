@@ -17,7 +17,7 @@ return [
     'sqft' => 'चौ.फूट',
     'member' => 'सभासद',
     'member_hint' => 'सभासद निवडला नाही तर या सदनिकेचे बिल तयार होणार नाही. नवीन सभासद "ग्राहक" मध्ये जोडा किंवा यादी आयात करा.',
-    'occupancy' => 'वापर',
+    'occupancy' => 'भोगवटा',
     'occupancy_owner' => 'मालक स्वतः',
     'occupancy_tenant' => 'भाडेकरू',
     'occupancy_vacant' => 'रिकामी',
@@ -89,7 +89,7 @@ return [
     'notices_title' => 'सूचना फलक',
     'add_notice' => 'नवीन सूचना',
     'notice_body' => 'सूचनेचा मजकूर',
-    'pin_notice' => 'वर चिकटवा (pin)',
+    'pin_notice' => 'वर पिन करा',
     'share_whatsapp' => 'WhatsApp ग्रुपवर पाठवा',
 
     'edit' => 'बदला',
