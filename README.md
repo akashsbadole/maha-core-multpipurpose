@@ -21,13 +21,20 @@ php artisan serve
 Overlay replaces: `bootstrap/app.php`, `routes/web.php`, `routes/console.php`, `app/Models/User.php`,
 `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/Controller.php`.
 
+**Existing installs — follow-up migrations:** run `php artisan migrate` to apply
+`2026_12_16_000001_add_unique_appointment_to_visits_table` (unique visit per appointment) and
+`2026_12_16_000002_add_status_to_retail_promises_table` (promise pending/fulfilled/cancelled lifecycle).
+Production caveat: the visits unique index requires no pre-existing duplicate visits per appointment — resolve any duplicates first, or the migration will fail.
+
 Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999999999` / `password123`.
 
 ## Settings and staff (core, owner only)
 - **Settings**: business name, phone, address, GSTIN (format + checksum validated offline), invoice number prefix,
   optional WhatsApp Cloud API credentials (the token is write-only; leaving it blank keeps the saved one), and change-my-password.
-- **Staff**: the owner adds staff logins (mobile + password), resets their passwords, or removes them. Staff can do
-  everyday work (billing, patients, flats ...) but get a 403 on settings and staff pages.
+- **Staff**: the owner adds staff logins (mobile + password), resets their passwords, removes them, or edits a
+  staff member's name/phone (phone must be globally unique across all users). Every user (owner or staff) has their
+  own **Change password** page at `/account/password`. Staff can do everyday work (billing, patients, flats ...)
+  but get a 403 on settings and staff pages.
 - **Daily summary** (owner only, `/summary`): bills made, money collected (cash / UPI / bank / cheque), how much of
   that day's billing is still unpaid, total receivable, overdue, top 3 debtors, plus a few lines specific to the business
   type (clinic: patients seen/waiting/no-shows; pharmacy: expired, near-expiry and low-stock counts; retail: promises due;
@@ -35,6 +42,19 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   summary text ready to send.
 - A GSTIN with a state code other than 27 (Maharashtra) is accepted, but invoices still split tax as CGST + SGST;
   inter-state IGST is not built.
+
+## Customers, invoices and payments (core)
+- **Parties**: a party can be deleted only when it has no invoices, payments or reminders (the shared walk-in
+  customer is protected and can never be deleted). Opening balance is locked once the party has any transaction.
+  A party GSTIN is validated for format + checksum, like the business GSTIN in Settings.
+- **Invoices**: editable while unpaid (the invoice number never changes); once paid/partially paid only the due
+  date and notes can change. The invoice list can be searched by invoice number or party name. Create and edit
+  both offer a *Prices include GST* (tax-inclusive) checkbox — see the PDF section below.
+- **Payments**: fully correctable. Payments are listed per party; amount, method and date can be edited (existing
+  allocations are reversed and reallocated oldest-first) and a payment can be deleted, which reverses its
+  allocations. A paid invoice still cannot be voided.
+- **Advance**: any unallocated advance automatically applies to the party's next invoice (up to its total).
+- **Dashboard**: recent invoices exclude voided invoices.
 
 ## PDF bills and account statements (core)
 - **Download PDF** on every bill and **Statement (PDF)** on every customer page. Marathi is shaped correctly
@@ -55,7 +75,7 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
 - **Ledger**: balance = opening + non-void invoices − payments. Payments allocate to the chosen invoice first,
   then oldest-first; excess stays as an advance.
 - **Invoice numbers**: `INV/2026-27/0001`, per tenant per Indian financial year, assigned under a row lock.
-- **GST**: exclusive, slabs 0/0.25/3/5/12/18/28, shown as CGST+SGST (intra-Maharashtra). Inter-state IGST is not built.
+- **GST**: exclusive by default (or tax-inclusive/MRP style when ticked), slabs 0/0.25/3/5/12/18/28, shown as CGST+SGST (intra-Maharashtra). Inter-state IGST is not built.
 - **PDF**: see the PDF section above (the invoice page also keeps print styles as a fallback).
 - **Reminders**: the default is a `wa.me` click-to-chat button (no setup, no API cost, logged in `reminders`).
   Automatic daily sending (`reminders:send-due`, scheduled 10:00 IST) only runs for tenants that have WhatsApp Cloud API
@@ -64,21 +84,22 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   Add a cron entry: `* * * * * php /path/to/artisan schedule:run`
 
 ## Known limitations (MVP)
-- No "forgot password" for the owner (it needs SMS/WhatsApp OTP): the owner can change their own password, and resets staff passwords. Two roles only: owner and staff.
-- Cannot void an invoice that has payments; no payment edit/delete; no credit notes.
-- Unallocated advance is not auto-applied to later invoices (it still reduces the balance).
+- No "forgot password" for the owner (it needs SMS/WhatsApp OTP): every user can change their own password at `/account/password`, and the owner resets staff passwords. Two roles only: owner and staff.
+- Cannot void an invoice that has payments (paid/partial invoices can only have due date/notes edited); no credit notes.
 - No subscription billing; `plan` / `trial_ends_at` are stored but not enforced.
 
 ## Module 1: Housing society (`app/Society`, `routes/society.php`)
 Available to tenants registered with business type *Housing society* (others get a 404).
-- **Flats**: wing + number, area, billed member, occupancy. Fastest onboarding: *Import list* — paste rows
+- **Flats**: wing + number, area, billed member, occupancy, with a per-flat show page and a guarded delete
+  (a flat with billing history cannot be deleted). Fastest onboarding: *Import list* — paste rows
   (`A-101, Suresh Patil, 98220 12345, 850`, comma or Excel-tab separated). All-or-nothing: any bad row blocks the import
   and is reported by line number. Members are matched by mobile number (or exact name if no number).
-- **Charge heads**: fixed amount per flat or rate per sq ft (e.g. maintenance, sinking fund), optional GST slab.
+- **Charge heads**: fixed amount per flat or rate per sq ft (e.g. maintenance, sinking fund), optional GST slab; editable after creation.
 - **Monthly bills**: one invoice per member-flat per month using the core invoice, ledger and reminders.
   Re-running a month only bills flats not yet billed (enforced by a unique index `tenant+flat+period`).
   A per-sq-ft charge is skipped (and reported) for flats with no area.
-- **Complaints** (open / in progress / resolved, logged by the secretary) and **Notices** (pin, print, share to a WhatsApp group).
+- **Complaints** (open / in progress / resolved, logged by the secretary; show, edit and delete) and **Notices**
+  (pin, print, share to a WhatsApp group; notices are editable).
 - Residents do not log in yet; the secretary/treasurer operates everything.
 
 Not built yet: late-payment interest, resident portal, parking/vehicle register, per-wing charge rules,
@@ -95,11 +116,16 @@ Available to tenants registered with business type *Medical store* (others get a
 - **Tax-inclusive pricing**: MRP is printed per batch and already contains GST, so the bill total equals the
   MRP total exactly and the GST is carved out of it (core `InvoiceCalculator` now has a tax-inclusive mode).
 - **Medicines and stock by batch**: batch number, expiry (month/year; sellable through the last day of that month), MRP, quantity.
+  A product can be deleted only when it has never been used (otherwise deactivate it instead). Batches are editable
+  (a batch that has sold can only have its MRP changed) and deletable when unsold; zero-quantity batches stay visible
+  in the stock list.
+- **Sales history**: a list of past sales bills. Voiding an unpaid credit sale restocks its batches (paid sales still cannot be voided).
 - **Alerts**: expired stock, stock expiring in 90 days, and low stock against each medicine's reorder level.
 - **Refill reminders**: enter "refill after N days" on a bill line for a named customer; due refills show up
   3 days ahead with a one-tap Marathi WhatsApp reminder.
 
-Not built yet (deliberately, MVP): sales returns / bill cancellation (paid bills cannot be voided), discounts,
+Not built yet (deliberately, MVP): sales returns and bill cancellation for paid bills (paid bills cannot be voided;
+only an unpaid credit sale can be voided, which restocks its batches), discounts,
 purchase bills and supplier ledger, barcode scanning, schedule H/H1 register, sub-unit selling (tablets from a strip),
 inter-batch stock adjustment. Check your drug-licence record-keeping duties with your pharmacist/CA — this app is not a
 statutory register.
@@ -114,10 +140,13 @@ Available to tenants registered with business type *Shop / trading* (others get 
 - **Pay now, rest is udhari**: enter the amount received (default = full total). Anything unpaid stays on the
   customer's ledger with a due date (default 15 days). A walk-in must pay in full; receiving more than the total is refused.
   The money received is allocated to *this* bill first, never to someone's older dues.
-- **Items list**: name, unit, rate, GST. Optional — free-text lines work too.
+- **Items list**: name, unit, rate, GST, deletable. Optional — free-text lines work too.
+- **Bills list**: all bills with search (bill number / customer) and status filter.
 - **Udhari collection screen**: every customer who owes money, biggest first, with ageing buckets
   (0-30 / 31-60 / 61-90 / 90+ days from invoice date; old opening balances count as 90+), a "promised to pay on" date
   and note (red once passed), one-tap *receive payment* and Marathi WhatsApp reminder (core reminders).
+  Promises have a pending / fulfilled / cancelled lifecycle (and can be deleted); collections shows the latest
+  pending promise, or the latest outcome when none is pending.
 
 Not built yet (deliberately, MVP): stock/inventory, purchase bills and supplier payables, discounts, returns and
 credit notes, e-invoice / e-way bill, barcode scanning, customer statements as PDF, interest on late payment.
@@ -129,9 +158,14 @@ Available to tenants registered with business type *Clinic* (others get a 404). 
 - **Patient queue**: book an appointment (new patient on the spot, or a returning one from *Patients*), each gets the
   day's next **token number** (restarts every date; a unique index stops two receptionists getting the same token).
   Mark *arrived* / *no-show* / *cancelled*; allergies are shown prominently on the queue and the consultation screen.
+  Appointments in *booked*/*arrived* state can be rescheduled — the token is kept for a same-day move, and a new
+  token is issued for a new date.
+- **Patients**: standalone create page plus a guarded delete; the mobile number is normalized when a patient is edited.
 - **Consultation**: complaints, diagnosis, prescription (free text), advice, follow-up date, fee. Saving closes the
   appointment and bills the fee: cash / UPI (paid at once) or *pay later* (stays on the patient's fee ledger). Zero fee = no invoice.
-  The fee field is pre-filled with the last fee charged.
+  The fee field is pre-filled with the last fee charged. A saved visit can be edited for its clinical notes only
+  (the fee is fixed once the consult is saved), and duplicate consults for one appointment are prevented by a
+  unique index plus locking.
 - **Printable prescription** with the clinic's name/address/phone, and the full **patient history**.
 - **Reminders**: tomorrow's appointments and follow-ups due in 3 days (or overdue), each with a one-tap Marathi WhatsApp message.
 - Patients with the same mobile number (family) are kept as separate records on purpose.

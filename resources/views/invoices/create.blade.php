@@ -25,6 +25,11 @@
         </div>
     </div>
 
+    <label for="tax_inclusive" style="display:flex;gap:.5rem;align-items:center">
+        <input id="tax_inclusive" type="checkbox" name="tax_inclusive" value="1" style="width:auto" @checked((bool) old('tax_inclusive'))>
+        {{ __('messages.tax_inclusive') }}
+    </label>
+
     <div class="table-scroll" style="margin-top:1rem">
         <table id="lines"><caption class="visually-hidden">Invoice lines</caption>
             <thead>
@@ -80,13 +85,22 @@
     }
 
     function recalc() {
+        const inclusiveEl = document.getElementById('tax_inclusive');
+        const inclusive = inclusiveEl ? inclusiveEl.checked : false;
         let sub = 0, tax = 0;
         tbody.querySelectorAll('tr').forEach(function (tr) {
             const qty = parseFloat(tr.querySelector('[name$="[qty]"]').value) || 0;
             const rate = parseFloat(tr.querySelector('[name$="[rate]"]').value) || 0;
             const gst = parseFloat(tr.querySelector('select').value) || 0;
-            const amount = Math.round(qty * Math.round(rate * 100));
-            const lineTax = Math.round(amount * gst / 100);
+            const gross = Math.round(qty * Math.round(rate * 100));
+            let amount, lineTax;
+            if (inclusive) {
+                lineTax = Math.round(gross * gst / (100 + gst));
+                amount = gross - lineTax;
+            } else {
+                amount = gross;
+                lineTax = Math.round(amount * gst / 100);
+            }
             tr.querySelector('.amt').textContent = fmt(amount);
             sub += amount;
             tax += lineTax;
@@ -99,6 +113,8 @@
     document.getElementById('addLine').addEventListener('click', function () {
         addRow({ description: '', qty: '1', rate: '', gst_rate: '0' });
     });
+    const taxEl = document.getElementById('tax_inclusive');
+    if (taxEl) taxEl.addEventListener('change', recalc);
     tbody.addEventListener('input', recalc);
     tbody.addEventListener('change', recalc);
     tbody.addEventListener('click', function (e) {

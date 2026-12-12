@@ -243,6 +243,38 @@ class CoreCrudTest extends TestCase
         $this->assertSame(3356, (int) $items[0]->tax_paise);
     }
 
+    public function test_create_invoice_with_tax_inclusive_stores_inclusive_totals(): void
+    {
+        $party = $this->party();
+
+        $this->get(route('invoices.create'))
+            ->assertOk()
+            ->assertSee('name="tax_inclusive"', false);
+
+        $invoice = $this->createInvoiceViaHttp($party, [
+            $this->line('MRP item', '1', '118', '18'),
+            $this->line('Zero GST item', '1', '100', '0'),
+        ], ['tax_inclusive' => '1']);
+
+        $fresh = $invoice->fresh();
+        $this->assertTrue((bool) $fresh->tax_inclusive);
+        // Inclusive: 118.00 @18% => tax 1800, taxable 10000; 100.00 @0% => tax 0, taxable 10000.
+        $this->assertSame(20000, (int) $fresh->subtotal_paise);
+        $this->assertSame(1800, (int) $fresh->tax_paise);
+        $this->assertSame(21800, (int) $fresh->total_paise);
+
+        $items = $fresh->items()->orderBy('id')->get();
+        $this->assertCount(2, $items);
+        $this->assertSame(10000, (int) $items[0]->amount_paise);
+        $this->assertSame(1800, (int) $items[0]->tax_paise);
+        $this->assertSame(10000, (int) $items[1]->amount_paise);
+        $this->assertSame(0, (int) $items[1]->tax_paise);
+        $this->assertSame(
+            (int) $items->sum(fn ($item) => (int) $item->amount_paise + (int) $item->tax_paise),
+            (int) $fresh->total_paise
+        );
+    }
+
     public function test_void_invoice_cannot_be_edited(): void
     {
         $party = $this->party();

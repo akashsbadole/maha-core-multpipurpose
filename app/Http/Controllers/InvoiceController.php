@@ -64,6 +64,9 @@ class InvoiceController extends Controller
             'lines.*.gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
         ]);
 
+        // An unchecked checkbox is absent from the request; that means false.
+        $data['tax_inclusive'] = $request->boolean('tax_inclusive');
+
         $party = Party::findOrFail($data['party_id']);
         $invoice = $service->create($party, $data);
 
