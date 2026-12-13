@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Tenant extends Model
 {
-    public const TYPES = ['retail', 'society', 'pharmacy', 'clinic', 'other'];
+    public const TYPES = ['retail', 'society', 'pharmacy', 'clinic', 'other', 'coaching', 'gym', 'events', 'tailor', 'salon', 'agri', 'dairy', 'transport', 'builder', 'photographer', 'broker'];
 
     protected $attributes = [
         'invoice_prefix' => 'INV',

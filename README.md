@@ -213,6 +213,96 @@ vaccination/ANC schedules, video consults.
 
 Run `php artisan migrate` again after copying the overlay; the module adds three tables.
 
+## Module 5: Coaching (`app/Coaching`, `routes/coaching.php`)
+Tenants of type *Coaching*. Batches/teachers/students (siblings share one guardian fee ledger), idempotent monthly
+fee billing with pro-rated joining months, scholarships via invoice adjustments, custom instalment charges,
+attendance with absence WhatsApp notes and a below-75% list, test marks with competition ranking sent to parents,
+paste-from-Excel student import (all-or-nothing), teacher salary/per-lecture payables, admission enquiries.
+Run `php artisan migrate`; the module adds ten `coaching_*` tables.
+
+## Module 6: Gym (`app/Gym`, `routes/gym.php`)
+Tenants of type *Gym*. Plans with joining fee, memberships with automatic start/end dates, early renewal keeping
+unused days (lapsed renewals start today), freezes that extend the end date, part payments, phone check-in
+(idempotent per day), and expiring/expired/inactive/birthday lists with Marathi WhatsApp reminders.
+Adds four `gym_*` tables.
+
+## Module 7: Events (`app/Events`, `routes/events.php`)
+Tenants of type *Events* (wedding halls, caterers, decorators). Resources on a slot calendar (morning/evening/
+full-day) that blocks overlaps; tentative holds expire automatically and stop blocking. Quotations convert to
+invoices on acceptance; advances/deposits, instalment schedules, cancellation with a retained percentage
+(invoice adjusted + excess refunded), booking-confirmation PDF, and a manually entered auspicious-date list
+(the app never calculates muhurat). **Verify the GST treatment of hall rent with your CA.** Adds six `events_*` tables.
+
+## Module 8: Tailor (`app/Tailor`, `routes/tailor.php`)
+Tenants of type *Tailor*. Measurement profiles per garment, orders with a received→delivered status board,
+fabric source, rush surcharge, due-this-week/overdue lists with a daily-capacity warning, "ready" WhatsApp
+message, advance auto-applied at delivery billing, alterations linked to the original order, and worker
+piece-rate wages paid through the payables ledger. Adds five `tailor_*` tables.
+
+## Module 9: Salon (`app/Salon`, `routes/salon.php`)
+Tenants of type *Salon* (also repair/spa job cards). Services with duration/price, staff day board with walk-in
+queue tokens, completion billing split cash/UPI with lines credited per staff member, loyalty points (earned per
+₹ spent, redeemed as an invoice adjustment), prepaid packages, customer notes (allergies/colour formulas),
+not-visited-60-days and birthday lists, staff commission report/payouts, and job cards with estimate, approval,
+warranty and an uncollected-items list. Adds eight `salon_*` tables.
+
+## Module 10: Agri (`app/Agri`, `routes/agri.php`)
+Tenants of type *Agri*. Farmer profiles (village, taluka, acres, crops, guarantor), batch-wise products with
+expiry and stock, Kharif/Rabi seasons, credit sales with expected recovery dates, early-payment cash discount
+and bad-debt write-off via invoice adjustments, season ageing, village-wise outstanding, promised-payment
+reminders, and company purchases booked as payables. **Pesticide/fertiliser sales registers are probably
+legally required — confirm the exact format with your agriculture department; this app is not a statutory
+register. Interest on late payment is not built in.** Adds five `agri_*` tables.
+
+## Module 11: Dairy (`app/Dairy`, `routes/dairy.php`)
+Tenants of type *Dairy* (milk collection + produce trading in one module). Farmer codes, morning/evening
+collection in litres/fat/SNF priced from your own effective-dated rate chart (no formula is hard-coded),
+payment cycles with feed/advance/vet deductions booked as payables, Marathi WhatsApp passbook and PDF,
+plus produce weighing slips (gross−tare) with hamali/commission, farmer payables and combined buyer invoices.
+**Confirm each society's rate chart and deduction rules with the society itself.** Adds nine `dairy_*` tables.
+
+## Module 12: Transport (`app/Transport`, `routes/transport.php`)
+Tenants of type *Transport*. Parties, vehicles (with insurance/fitness/permit/PUC expiry alerts), drivers,
+gap-free LR numbers, paid/to-pay/to-be-billed freight, a combined party bill for many LRs, trip sheets with
+driver advances and diesel/toll expenses (trip profit excludes advances), pending-freight ageing, and a daily
+vehicle board. Printable LR PDF in Marathi or English. **Verify the GST treatment of goods transport with your CA.**
+Adds six `transport_*` tables plus a sequence table.
+
+## Module 13: Builder (`app/Builder`, `routes/builder.php`)
+Tenants of type *Builder*. Projects with per-head budgets (material/labour/subcontractor/machinery), expenses
+with private bill photos and vendor payables ageing, labour attendance with day/piece rates and weekly wages,
+simple site stock, client milestones invoiced on demand, budget-vs-actual and margin per site, and daily site
+reports with photos shareable on WhatsApp. Photos are stored on the private disk and served only to permitted
+users of the same tenant. **BOQ/running bills, TDS and flat-sales (RERA) are deliberately not built — take CA/legal advice.**
+Adds eight `builder_*` tables.
+
+## Module 14: Photographer (`app/Photographer`, `routes/photographer.php`)
+Tenants of type *Photographer*. Event bookings with team-clash warnings, packages, quotations converting to
+invoices, advance-gated confirmation, a deliverable tracker (shortlist → edit → album → approval → print →
+delivered) with due dates, gallery-link/approval tracking, crew assignments and payouts, per-event expenses
+and profit, and a balance-due list. Adds seven `photo_*` tables.
+
+## Module 15: Broker (`app/Broker`, `routes/broker.php`)
+Tenants of type *Broker*. Leads with source/budget/locality/BHK and a new→closed/lost pipeline (lost reason),
+today/overdue follow-ups with call and WhatsApp buttons in Marathi, property listings, lead↔property matching,
+site visits with feedback, and deals whose commission is invoiced to the payer. Duplicate mobile numbers
+(across leads and parties) warn instead of silently blocking. **Lead phone numbers are personal data: take
+consent and handle them as patient data; there is no export in this version.** Adds five `broker_*` tables.
+
+## Shared core extensions (Phase 0, used by the modules above)
+- Business types `coaching, gym, events, tailor, salon, agri, dairy, transport, builder, photographer, broker`
+  plus `<type>.manage` permission keys; stored permission sets are backfilled with the key matching the
+  tenant's business type when the Phase-0 migration runs.
+- `parties.birth_date` (gym birthdays, salon birthday offers).
+- Invoice adjustments (`InvoiceService::applyAdjustment`, audit table `invoice_adjustments`): discounts,
+  scholarships, loyalty redemption, early-payment cash discount, bad-debt write-off, cancellation retention.
+  Cancellation adjustments may take a total below what was paid because the excess is refunded outbound.
+- Payables ledger (`PayableService`): amounts owed to parties (farmers, companies, vendors) and module persons
+  (workers, drivers, teachers, stylists, crew), with advance-to-payee allocation. Customer advance refunds are
+  outbound payments of kind `refund` and net against the party's advance/balance.
+- `WhatsAppLink::to()` one-tap links and the signed document route `s/doc/{kind}/{id}` (`passbook`,
+  `booking-confirmation`) for customer PDFs.
+
 ## Adding a vertical module
 Create a model using `BelongsToTenant`, a migration with `tenant_id`, and link to `parties` / `invoices`.
 Example: housing society = `flats` (belongs to a party) + a monthly job that creates maintenance invoices.

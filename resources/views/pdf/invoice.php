@@ -38,6 +38,9 @@ th{font-size:8.5pt;color:#555}
 
 <table style="width:45%;margin-left:55%;margin-top:8px" class="plain">
 <tr><td><?= e(__('messages.subtotal')) ?></td><td class="r"><?= e(Money::inr($invoice->subtotal_paise)) ?></td></tr>
+<?php if (!empty($invoice->adjustments)): foreach ($invoice->adjustments as $adj): ?>
+<tr><td><?= e(__('messages.adjustment')) ?>: <?= e($adj->reason) ?><?= $adj->notes ? ' — ' . e($adj->notes) : '' ?></td><td class="r"><?= e(Money::inr($adj->amount_paise)) ?></td></tr>
+<?php endforeach; endif; ?>
 <?php if ($invoice->tax_paise > 0): ?>
 <tr><td><?= e(__('messages.cgst')) ?></td><td class="r"><?= e(Money::inr($cgst)) ?></td></tr>
 <tr><td><?= e(__('messages.sgst')) ?></td><td class="r"><?= e(Money::inr($sgst)) ?></td></tr>

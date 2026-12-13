@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Salon\Models;
+
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Model;
+
+class SalonSetting extends Model
+{
+    use BelongsToTenant;
+
+    protected $table = 'salon_settings';
+
+    protected $fillable = ['earn_points_per_rupee', 'redeem_paise_per_point'];
+
+    protected function casts(): array
+    {
+        return [
+            'earn_points_per_rupee' => 'integer',
+            'redeem_paise_per_point' => 'integer',
+        ];
+    }
+}

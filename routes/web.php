@@ -70,6 +70,39 @@ require __DIR__ . '/retail.php';
 // Clinic module (only reachable by tenants of type "clinic")
 require __DIR__ . '/clinic.php';
 
+// Photographer module (only reachable by tenants of type "photographer")
+require __DIR__ . '/photographer.php';
+
+// Transport module (only reachable by tenants of type "transport")
+require __DIR__ . '/transport.php';
+
+// Tailor module (only reachable by tenants of type "tailor")
+require __DIR__ . '/tailor.php';
+
+// Coaching module (only reachable by tenants of type "coaching")
+require __DIR__ . '/coaching.php';
+
+// Gym module (only reachable by tenants of type "gym")
+require __DIR__ . '/gym.php';
+
+// Events module (only reachable by tenants of type "events")
+require __DIR__ . '/events.php';
+
+// Salon module (only reachable by tenants of type "salon")
+require __DIR__ . '/salon.php';
+
+// Broker module (only reachable by tenants of type "broker")
+require __DIR__ . '/broker.php';
+
+// Agri module (only reachable by tenants of type "agri")
+require __DIR__ . '/agri.php';
+
+// Dairy module (only reachable by tenants of type "dairy")
+require __DIR__ . '/dairy.php';
+
+// Builder module (only reachable by tenants of type "builder")
+require __DIR__ . '/builder.php';
+
 // Platform super-admin area
 require __DIR__ . '/admin.php';
 
@@ -109,4 +142,5 @@ Route::middleware(['auth', 'tenant', 'permission:pdf.share'])->group(function ()
 Route::middleware(['signed', 'throttle:60,1'])->prefix('s')->group(function () {
     Route::get('/invoice/{invoice}', [\App\Http\Controllers\PublicShareController::class, 'invoice'])->name('share.invoice');
     Route::get('/statement/{party}', [\App\Http\Controllers\PublicShareController::class, 'statement'])->name('share.statement');
+    Route::get('/doc/{kind}/{id}', [\App\Http\Controllers\PublicShareController::class, 'document'])->name('share.doc');
 });

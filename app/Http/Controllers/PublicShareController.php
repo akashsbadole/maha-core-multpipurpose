@@ -41,6 +41,42 @@ class PublicShareController extends Controller
         return $this->pdf($pdf, 'statement-' . $row->id . '.pdf');
     }
 
+    /** Generic signed documents: dairy passbook (party id) and events booking confirmation. */
+    public function document(string $kind, int $id, TenantContext $context): Response
+    {
+        abort_unless(PdfRenderer::available(), 503);
+
+        return match ($kind) {
+            'passbook' => $this->passbook($id, $context),
+            'booking-confirmation' => $this->bookingConfirmation($id, $context),
+            default => abort(404),
+        };
+    }
+
+    private function passbook(int $partyId, TenantContext $context): Response
+    {
+        $row = Party::withoutGlobalScopes()->findOrFail($partyId);
+        $tenant = Tenant::findOrFail($row->tenant_id);
+        $from = (string) request()->query('from', today()->startOfMonth()->toDateString());
+        $to = (string) request()->query('to', today()->toDateString());
+
+        $pdf = $context->run($tenant, fn () => app(\App\Dairy\Services\PassbookPdf::class)
+            ->render(Party::findOrFail($row->id), $tenant, $from, $to, 'mr'));
+
+        return $this->pdf($pdf, 'passbook-' . $row->id . '.pdf');
+    }
+
+    private function bookingConfirmation(int $bookingId, TenantContext $context): Response
+    {
+        $row = \App\Events\Models\Booking::withoutGlobalScopes()->findOrFail($bookingId);
+        $tenant = Tenant::findOrFail($row->tenant_id);
+
+        $pdf = $context->run($tenant, fn () => app(\App\Events\Services\BookingPdf::class)
+            ->render(\App\Events\Models\Booking::findOrFail($row->id), $tenant, 'mr'));
+
+        return $this->pdf($pdf, 'booking-' . $row->id . '.pdf');
+    }
+
     private function pdf(string $binary, string $fileName): Response
     {
         return response($binary, 200, [

@@ -16,11 +16,11 @@ class Party extends Model
 
     protected $table = 'parties';
 
-    protected $fillable = ['name', 'phone', 'address', 'gstin', 'opening_balance_paise', 'notes'];
+    protected $fillable = ['name', 'phone', 'address', 'gstin', 'opening_balance_paise', 'notes', 'birth_date'];
 
     protected function casts(): array
     {
-        return ['opening_balance_paise' => 'integer'];
+        return ['opening_balance_paise' => 'integer', 'birth_date' => 'date'];
     }
 
     protected function phone(): Attribute
@@ -28,15 +28,26 @@ class Party extends Model
         return Attribute::set(fn (?string $v) => Phone::normalize($v));
     }
 
-    /** Adds balance_paise: opening + billed (non-void) - received. Positive = customer owes us. */
+    /** Adds balance_paise: opening + billed (non-void) - received + advance refunds. Positive = customer owes us. */
     public function scopeWithBalance(Builder $query): Builder
     {
+        $refundSql = '';
+        $bindings = [Invoice::STATUS_VOID];
+
+        // Guarded so core-only installs without the Phase-0 migration still work.
+        if (\Illuminate\Support\Facades\Schema::hasTable('payable_payments')) {
+            $refundSql = ' + COALESCE((select sum(pp.amount_paise) from payable_payments pp where pp.payee_type = ? and pp.payee_id = parties.id and pp.kind = ?), 0)';
+            $bindings[] = self::class;
+            $bindings[] = PayablePayment::KIND_REFUND;
+        }
+
         return $query->select('parties.*')->selectRaw(
             '(parties.opening_balance_paise'
             . ' + COALESCE((select sum(i.total_paise) from invoices i where i.party_id = parties.id and i.status <> ?), 0)'
             . ' - COALESCE((select sum(p.amount_paise) from payments p where p.party_id = parties.id), 0)'
+            . $refundSql
             . ') as balance_paise',
-            [Invoice::STATUS_VOID]
+            $bindings
         );
     }
 
@@ -48,5 +59,11 @@ class Party extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** Salon customer notes (empty relation for other business types). */
+    public function customerNotes(): HasMany
+    {
+        return $this->hasMany(\App\Salon\Models\CustomerNote::class);
     }
 }

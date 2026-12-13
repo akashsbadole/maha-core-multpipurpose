@@ -60,4 +60,14 @@ class Invoice extends Model
     {
         return $this->hasMany(InvoiceItem::class);
     }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(InvoiceAdjustment::class)->orderBy('id');
+    }
+
+    public function agriCreditSale(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Agri\Models\CreditSale::class);
+    }
 }

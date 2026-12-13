@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Invoice;
+use App\Models\InvoiceAdjustment;
 use App\Models\InvoiceSequence;
 use App\Models\Party;
 use App\Models\Payment;
@@ -69,8 +70,15 @@ class InvoiceService
 
         $received = (int) Payment::where('party_id', $party->id)->sum('amount_paise');
         $allocated = (int) PaymentAllocation::whereHas('payment', fn ($q) => $q->where('party_id', $party->id))->sum('amount_paise');
+        $refunded = 0;
+        if (Schema::hasTable('payable_payments')) {
+            $refunded = (int) \App\Models\PayablePayment::where('payee_type', Party::class)
+                ->where('payee_id', $party->id)->where('kind', \App\Models\PayablePayment::KIND_REFUND)
+                ->sum('amount_paise');
+        }
+        $advance = $received - $allocated - $refunded;
 
-        if ($received - $allocated <= 0) {
+        if ($advance <= 0) {
             return;
         }
 
@@ -83,8 +91,9 @@ class InvoiceService
         $remainingDue = $invoice->duePaise();
         $applied = 0;
 
+        $advanceLeft = $advance;
         foreach ($payments as $payment) {
-            if ($remainingDue <= 0) {
+            if ($remainingDue <= 0 || $advanceLeft <= 0) {
                 break;
             }
 
@@ -95,7 +104,8 @@ class InvoiceService
                 continue;
             }
 
-            $take = min($unallocated, $remainingDue);
+            $take = min($unallocated, $remainingDue, $advanceLeft);
+            $advanceLeft -= $take;
             $result = PaymentAllocator::allocate($take, [$invoice->id => $remainingDue]);
 
             foreach ($result['allocations'] as $invoiceId => $amount) {
@@ -196,6 +206,59 @@ class InvoiceService
         $seq->save();
 
         return sprintf('%s/%s/%04d', $prefix, $fy, $seq->last);
+    }
+
+    /**
+     * Signed money adjustment (discount / write-off / cancellation retention):
+     * moves total_paise by $deltaPaise (negative reduces what is owed) and
+     * records an audit row. Allowed on unpaid/partial/paid invoices as long
+     * as the new total never drops below what has already been paid.
+     */
+    public function applyAdjustment(Invoice $invoice, int $deltaPaise, string $reason, ?string $notes = null, ?int $userId = null): Invoice
+    {
+        if ($deltaPaise === 0) {
+            throw new InvalidArgumentException('Adjustment amount must not be zero.');
+        }
+        if (! in_array($reason, InvoiceAdjustment::REASONS, true)) {
+            throw new InvalidArgumentException('Unknown adjustment reason.');
+        }
+
+        return DB::transaction(function () use ($invoice, $deltaPaise, $reason, $notes, $userId) {
+            $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === Invoice::STATUS_VOID) {
+                throw new InvalidArgumentException('Voided invoices cannot be adjusted.');
+            }
+
+            $newTotal = $locked->total_paise + $deltaPaise;
+            // Cancellation retention may legitimately drop the total below what
+            // was paid: the excess is refunded outbound, keeping balances true.
+            if ($newTotal < 0 || ($reason !== 'cancellation' && $newTotal < $locked->paid_paise)) {
+                throw new InvalidArgumentException('Adjustment would reduce the total below the amount already paid.');
+            }
+
+            $locked->total_paise = $newTotal;
+            $locked->status = $this->statusFor($locked);
+            $locked->save();
+
+            InvoiceAdjustment::create([
+                'invoice_id' => $locked->id, 'amount_paise' => $deltaPaise,
+                'reason' => $reason, 'notes' => $notes, 'created_by' => $userId,
+            ]);
+
+            return $locked->refresh();
+        });
+    }
+
+    private function statusFor(Invoice $invoice): string
+    {
+        if ($invoice->paid_paise <= 0) {
+            return Invoice::STATUS_UNPAID;
+        }
+
+        return $invoice->paid_paise >= $invoice->total_paise
+            ? Invoice::STATUS_PAID
+            : Invoice::STATUS_PARTIAL;
     }
 
     /** Only unpaid invoices can be voided, so ledger and allocations never get out of sync. */

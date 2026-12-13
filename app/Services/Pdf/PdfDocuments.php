@@ -24,6 +24,9 @@ class PdfDocuments
 
         try {
             $invoice->loadMissing(['items', 'party']);
+            if (\Illuminate\Support\Facades\Schema::hasTable('invoice_adjustments')) {
+                $invoice->loadMissing('adjustments');
+            }
 
             $html = view('pdf.invoice', [
                 'tenant' => $tenant,

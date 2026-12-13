@@ -77,6 +77,89 @@
                 <a class="app-side-link" href="{{ route('clinic.patients.index') }}" @if (request()->routeIs('clinic.patients.index')) aria-current="page" @endif>{{ __('clinic.patients_title') }}</a>
                 <a class="app-side-link" href="{{ route('clinic.reminders.index') }}" @if (request()->routeIs('clinic.reminders.index')) aria-current="page" @endif>{{ __('clinic.reminders_title') }}</a>
             @endif
+            @if (($tenant->business_type ?? null) === 'coaching')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('coaching.batches.index') }}" @if (request()->routeIs('coaching.batches.*')) aria-current="page" @endif><strong>{{ __('coaching.batches_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('coaching.students.index') }}" @if (request()->routeIs('coaching.students.*')) aria-current="page" @endif>{{ __('coaching.students_title') }}</a>
+                <a class="app-side-link" href="{{ route('coaching.attendance.index') }}" @if (request()->routeIs('coaching.attendance.*')) aria-current="page" @endif>{{ __('coaching.attendance_title') }}</a>
+                <a class="app-side-link" href="{{ route('coaching.billing.index') }}" @if (request()->routeIs('coaching.billing.*')) aria-current="page" @endif>{{ __('coaching.billing_title') }}</a>
+                <a class="app-side-link" href="{{ route('coaching.tests.index') }}" @if (request()->routeIs('coaching.tests.*')) aria-current="page" @endif>{{ __('coaching.tests_title') }}</a>
+                <a class="app-side-link" href="{{ route('coaching.enquiries.index') }}" @if (request()->routeIs('coaching.enquiries.*')) aria-current="page" @endif>{{ __('coaching.enquiries_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'gym')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('gym.memberships.index') }}" @if (request()->routeIs('gym.memberships.index')) aria-current="page" @endif><strong>{{ __('gym.members_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('gym.plans.index') }}" @if (request()->routeIs('gym.plans.*')) aria-current="page" @endif>{{ __('gym.plans_title') }}</a>
+                <a class="app-side-link" href="{{ route('gym.checkin.page') }}" @if (request()->routeIs('gym.checkin.*')) aria-current="page" @endif>{{ __('gym.checkin_title') }}</a>
+                <a class="app-side-link" href="{{ route('gym.memberships.lists') }}" @if (request()->routeIs('gym.memberships.lists')) aria-current="page" @endif>{{ __('gym.expiring_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'events')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('events.calendar') }}" @if (request()->routeIs('events.calendar')) aria-current="page" @endif><strong>{{ __('events.calendar_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('events.bookings.index') }}" @if (request()->routeIs('events.bookings.*')) aria-current="page" @endif>{{ __('events.bookings_title') }}</a>
+                <a class="app-side-link" href="{{ route('events.resources.index') }}" @if (request()->routeIs('events.resources.*')) aria-current="page" @endif>{{ __('events.resources_title') }}</a>
+                <a class="app-side-link" href="{{ route('events.auspicious.index') }}" @if (request()->routeIs('events.auspicious.*')) aria-current="page" @endif>{{ __('events.auspicious_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'tailor')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('tailor.orders.index') }}" @if (request()->routeIs('tailor.orders.*')) aria-current="page" @endif><strong>{{ __('tailor.orders_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('tailor.profiles.index') }}" @if (request()->routeIs('tailor.profiles.*')) aria-current="page" @endif>{{ __('tailor.profiles_title') }}</a>
+                <a class="app-side-link" href="{{ route('tailor.workers.index') }}" @if (request()->routeIs('tailor.workers.*')) aria-current="page" @endif>{{ __('tailor.workers_title') }}</a>
+                <a class="app-side-link" href="{{ route('tailor.wages.index') }}" @if (request()->routeIs('tailor.wages.*')) aria-current="page" @endif>{{ __('tailor.wages_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'salon')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('salon.board') }}" @if (request()->routeIs('salon.board')) aria-current="page" @endif><strong>{{ __('salon.board_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('salon.customers.index') }}" @if (request()->routeIs('salon.customers.*')) aria-current="page" @endif>{{ __('salon.customers_title') }}</a>
+                <a class="app-side-link" href="{{ route('salon.services.index') }}" @if (request()->routeIs('salon.services.*')) aria-current="page" @endif>{{ __('salon.services_title') }}</a>
+                <a class="app-side-link" href="{{ route('salon.packages.index') }}" @if (request()->routeIs('salon.packages.*')) aria-current="page" @endif>{{ __('salon.packages_title') }}</a>
+                <a class="app-side-link" href="{{ route('salon.jobcards.index') }}" @if (request()->routeIs('salon.jobcards.*')) aria-current="page" @endif>{{ __('salon.jobcards_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'agri')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('agri.sales.index') }}" @if (request()->routeIs('agri.sales.*')) aria-current="page" @endif><strong>{{ __('agri.sales_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('agri.farmers.index') }}" @if (request()->routeIs('agri.farmers.*')) aria-current="page" @endif>{{ __('agri.farmers_title') }}</a>
+                <a class="app-side-link" href="{{ route('agri.products.index') }}" @if (request()->routeIs('agri.products.*')) aria-current="page" @endif>{{ __('agri.products_title') }}</a>
+                <a class="app-side-link" href="{{ route('agri.seasons.index') }}" @if (request()->routeIs('agri.seasons.*')) aria-current="page" @endif>{{ __('agri.seasons_title') }}</a>
+                <a class="app-side-link" href="{{ route('agri.village') }}" @if (request()->routeIs('agri.village')) aria-current="page" @endif>{{ __('agri.village_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'dairy')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('dairy.collections.index') }}" @if (request()->routeIs('dairy.collections.*')) aria-current="page" @endif><strong>{{ __('dairy.collections_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('dairy.farmers.index') }}" @if (request()->routeIs('dairy.farmers.*')) aria-current="page" @endif>{{ __('dairy.farmers_title') }}</a>
+                <a class="app-side-link" href="{{ route('dairy.rates.index') }}" @if (request()->routeIs('dairy.rates.*')) aria-current="page" @endif>{{ __('dairy.rates_title') }}</a>
+                <a class="app-side-link" href="{{ route('dairy.cycles.index') }}" @if (request()->routeIs('dairy.cycles.*')) aria-current="page" @endif>{{ __('dairy.cycles_title') }}</a>
+                <a class="app-side-link" href="{{ route('dairy.produce.index') }}" @if (request()->routeIs('dairy.produce.*')) aria-current="page" @endif>{{ __('dairy.produce_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'transport')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('transport.board') }}" @if (request()->routeIs('transport.board')) aria-current="page" @endif><strong>{{ __('transport.board_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('transport.lrs.index') }}" @if (request()->routeIs('transport.lrs.*')) aria-current="page" @endif>{{ __('transport.lrs_title') }}</a>
+                <a class="app-side-link" href="{{ route('transport.trips.index') }}" @if (request()->routeIs('transport.trips.*')) aria-current="page" @endif>{{ __('transport.trips_title') }}</a>
+                <a class="app-side-link" href="{{ route('transport.pending.index') }}" @if (request()->routeIs('transport.pending.*')) aria-current="page" @endif>{{ __('transport.pending_title') }}</a>
+                <a class="app-side-link" href="{{ route('transport.vehicles.index') }}" @if (request()->routeIs('transport.vehicles.*')) aria-current="page" @endif>{{ __('transport.vehicles_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'builder')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('builder.projects.index') }}" @if (request()->routeIs('builder.projects.*')) aria-current="page" @endif><strong>{{ __('builder.projects_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('builder.labour.attendance') }}" @if (request()->routeIs('builder.labour.attendance')) aria-current="page" @endif>{{ __('builder.attendance_title') }}</a>
+                <a class="app-side-link" href="{{ route('builder.labour.wages') }}" @if (request()->routeIs('builder.labour.wages')) aria-current="page" @endif>{{ __('builder.wages_title') }}</a>
+                <a class="app-side-link" href="{{ route('builder.workers.index') }}" @if (request()->routeIs('builder.workers.*')) aria-current="page" @endif>{{ __('builder.workers_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'photographer')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('photographer.bookings.index') }}" @if (request()->routeIs('photographer.bookings.*')) aria-current="page" @endif><strong>{{ __('photographer.bookings_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('photographer.balances.index') }}" @if (request()->routeIs('photographer.balances.*')) aria-current="page" @endif>{{ __('photographer.balances_title') }}</a>
+                <a class="app-side-link" href="{{ route('photographer.packages.index') }}" @if (request()->routeIs('photographer.packages.*')) aria-current="page" @endif>{{ __('photographer.packages_title') }}</a>
+                <a class="app-side-link" href="{{ route('photographer.crew.index') }}" @if (request()->routeIs('photographer.crew.*')) aria-current="page" @endif>{{ __('photographer.crew_title') }}</a>
+            @endif
+            @if (($tenant->business_type ?? null) === 'broker')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('broker.leads.index') }}" @if (request()->routeIs('broker.leads.*')) aria-current="page" @endif><strong>{{ __('broker.leads_title') }}</strong></a>
+                <a class="app-side-link" href="{{ route('broker.followups.index') }}" @if (request()->routeIs('broker.followups*')) aria-current="page" @endif>{{ __('broker.followups_title') }}</a>
+                <a class="app-side-link" href="{{ route('broker.properties.index') }}" @if (request()->routeIs('broker.properties.*')) aria-current="page" @endif>{{ __('broker.properties_title') }}</a>
+                <a class="app-side-link" href="{{ route('broker.deals.index') }}" @if (request()->routeIs('broker.deals.*')) aria-current="page" @endif>{{ __('broker.deals_title') }}</a>
+            @endif
         </nav>
 
         <div class="app-side-foot">

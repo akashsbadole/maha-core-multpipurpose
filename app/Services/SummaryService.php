@@ -84,6 +84,80 @@ class SummaryService
                     ['key' => 'patients_waiting', 'value' => (int) ($counts['booked'] ?? 0) + (int) ($counts['arrived'] ?? 0)],
                     ['key' => 'no_shows', 'value' => (int) ($counts['no_show'] ?? 0)],
                 ];
+
+            case 'coaching':
+                return [
+                    ['key' => 'absent_today', 'value' => \App\Coaching\Models\Attendance::whereDate('on_date', $date)->where('present', false)->count()],
+                    ['key' => 'unpaid_fees', 'value' => \App\Coaching\Models\CoachingBill::where('period', substr($date, 0, 7))
+                        ->whereHas('invoice', fn ($q) => $q->whereIn('status', [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL]))->count()],
+                ];
+
+            case 'gym':
+                return [
+                    ['key' => 'checkins_today', 'value' => \App\Gym\Models\Checkin::whereDate('checked_in_on', $date)->count()],
+                    ['key' => 'expiring_7d', 'value' => \App\Gym\Models\Membership::expiringSoon()->count()],
+                    ['key' => 'expired_members', 'value' => \App\Gym\Models\Membership::expired()->count()],
+                ];
+
+            case 'events':
+                return [
+                    ['key' => 'events_this_week', 'value' => \App\Events\Models\Booking::where('stage', 'confirmed')
+                        ->whereDate('date_from', '>=', today())->whereDate('date_from', '<=', today()->addDays(7))->count()],
+                    ['key' => 'tentative_expiring', 'value' => \App\Events\Models\Booking::where('stage', 'tentative')
+                        ->whereDate('hold_expires_on', '<=', today()->addDays(3))->whereDate('hold_expires_on', '>=', today())->count()],
+                ];
+
+            case 'photographer':
+                return [
+                    ['key' => 'shoots_today', 'value' => \App\Photographer\Models\Booking::where('stage', 'confirmed')->whereDate('event_on', $date)->count()],
+                    ['key' => 'deliverables_overdue', 'value' => \App\Photographer\Models\Deliverable::whereNull('done_on')
+                        ->whereDate('due_on', '<', $date)->count()],
+                ];
+
+            case 'salon':
+                return [
+                    ['key' => 'appointments_today', 'value' => \App\Salon\Models\Appointment::whereDate('starts_at', $date)
+                        ->whereNotIn('status', ['cancelled', 'no_show'])->count()],
+                    ['key' => 'walkins_waiting', 'value' => \App\Salon\Models\Appointment::where('status', 'waiting')->where('walkin', true)->count()],
+                ];
+
+            case 'tailor':
+                return [
+                    ['key' => 'orders_due_today', 'value' => \App\Tailor\Models\Order::notDelivered()->whereDate('delivery_on', $date)->count()],
+                    ['key' => 'overdue_orders', 'value' => \App\Tailor\Models\Order::overdue()->count()],
+                ];
+
+            case 'transport':
+                return [
+                    ['key' => 'pending_freight', 'value' => \App\Transport\Models\Lr::pending()->count()],
+                    ['key' => 'vehicle_doc_alerts', 'value' => count(\App\Transport\Support\DocExpiry::alerts(\App\Transport\Models\Vehicle::active()->get(), today()))],
+                ];
+
+            case 'broker':
+                return [
+                    ['key' => 'followups_due', 'value' => \App\Broker\Models\Lead::due(today()->toDateString())->count()],
+                    ['key' => 'visits_today', 'value' => \App\Broker\Models\Visit::whereDate('scheduled_at', $date)->count()],
+                ];
+
+            case 'agri':
+                return [
+                    ['key' => 'credit_due_week', 'value' => \App\Agri\Models\CreditSale::open()
+                        ->whereBetween('expected_recovery_on', [today()->toDateString(), today()->addDays(7)->toDateString()])->count()],
+                    ['key' => 'promised_today', 'value' => \App\Agri\Models\CreditSale::open()->whereDate('promised_on', $date)->count()],
+                ];
+
+            case 'dairy':
+                return [
+                    ['key' => 'collections_today', 'value' => \App\Dairy\Models\Collection::whereDate('on_date', $date)->count()],
+                    ['key' => 'cycles_unpaid', 'value' => \App\Dairy\Models\Cycle::whereNotNull('payable_id')
+                        ->whereHas('payable', fn ($q) => $q->open())->count()],
+                ];
+
+            case 'builder':
+                return [
+                    ['key' => 'milestones_overdue', 'value' => \App\Builder\Models\Milestone::with('invoice')->get()->filter(fn ($m) => $m->isOverdue())->count()],
+                    ['key' => 'open_projects', 'value' => \App\Builder\Models\Project::count()],
+                ];
         }
 
         return [];
