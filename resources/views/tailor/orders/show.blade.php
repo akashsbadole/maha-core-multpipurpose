@@ -2,7 +2,9 @@
 @section('title', __('tailor.orders_title').' #'.$order->id)
 @section('content')
 <h1>#{{ $order->id }} — {{ __('tailor.garment_'.$order->garment_type) }}</h1>
-<p class="muted">{{ $order->party?->name }} · {{ __('tailor.fabric_'.$order->fabric_source) }} · {{ __('tailor.delivery_on') }} {{ $order->delivery_on?->format('d/m/Y') }} · {{ __('tailor.status_'.$order->status) }}
+<p class="muted">{{ $order->party?->name }} · {{ __('tailor.fabric_'.$order->fabric_source) }} · {{ __('tailor.delivery_on') }} {{ $order->delivery_on?->format('d/m/Y') }} · {{ __('tailor.status_'.$order->status) }} · {{ __('tailor.otype_'.$order->order_type) }}
+@if ($order->trial_on) · {{ __('tailor.trial_on') }} {{ $order->trial_on->format('d/m/Y') }} @endif
+@if ($order->deposit_paise) · {{ __('tailor.deposit') }} @inr((int)$order->deposit_paise) @endif
 @if ($order->originalOrder) · {{ __('tailor.alteration_from') }} <a href="{{ route('tailor.orders.show', $order->originalOrder) }}">#{{ $order->originalOrder->id }}</a> @endif</p>
 
 @if ($readyLink)<p><a class="btn wa" href="{{ $readyLink }}" target="_blank" rel="noopener">{{ __('messages.send_reminder') }}</a></p>@endif

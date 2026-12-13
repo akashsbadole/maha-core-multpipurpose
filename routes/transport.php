@@ -44,5 +44,11 @@ Route::middleware(['auth', 'tenant', EnsureTransport::class, 'permission:transpo
     Route::post('/lrs', [LrController::class, 'store'])->name('lrs.store');
     Route::get('/lrs/{lr}', [LrController::class, 'show'])->name('lrs.show');
     Route::post('/lrs/{lr}/deliver', [LrController::class, 'deliver'])->name('lrs.deliver');
+    Route::post('/lrs/{lr}/pod', [LrController::class, 'pod'])->name('lrs.pod');
+    Route::get('/lrs/{lr}/pod', [LrController::class, 'podDownload'])->name('lrs.pod.download');
+
+    Route::get('/maintenance', [\App\Transport\Http\Controllers\MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('/maintenance', [\App\Transport\Http\Controllers\MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::delete('/maintenance/{maintenance}', [\App\Transport\Http\Controllers\MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
     Route::get('/lrs/{lr}/pdf', [LrController::class, 'pdf'])->name('lrs.pdf');
 });

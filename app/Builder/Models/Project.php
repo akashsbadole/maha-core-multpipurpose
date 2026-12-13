@@ -57,4 +57,9 @@ class Project extends Model
     {
         return $this->hasMany(DailyReport::class, 'project_id')->orderByDesc('on_date')->orderByDesc('id');
     }
+
+    public function boqItems(): HasMany
+    {
+        return $this->hasMany(BoqItem::class, 'project_id')->orderBy('id');
+    }
 }

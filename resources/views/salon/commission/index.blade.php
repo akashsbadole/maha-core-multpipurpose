@@ -39,6 +39,7 @@
 <div class="row">
 <div><label for="earn">{{ __('salon.earn_per_rupee') }}</label><input id="earn" type="number" min="0" name="earn_points_per_rupee" value="{{ $settings->earn_points_per_rupee }}" required></div>
 <div><label for="redeem">{{ __('salon.redeem_paise_per_point') }}</label><input id="redeem" type="number" min="0" name="redeem_paise_per_point" value="{{ $settings->redeem_paise_per_point }}" required></div>
+<div><label for="review_url">{{ __('salon.review_url') }}</label><input id="review_url" type="url" name="review_url" maxlength="500" value="{{ $settings->review_url }}"></div>
 </div>
 <div class="actions"><button class="btn secondary">{{ __('messages.save') }}</button></div>
 </form>

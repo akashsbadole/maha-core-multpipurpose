@@ -8,6 +8,7 @@
 <a class="btn secondary" href="{{ route('transport.pending.index') }}">{{ __('transport.pending_title') }}</a>
 <a class="btn secondary" href="{{ route('transport.alerts.index') }}">{{ __('transport.alerts_title') }}</a>
 <a class="btn secondary" href="{{ route('transport.bill.form') }}">{{ __('transport.bill_title') }}</a>
+<a class="btn secondary" href="{{ route('transport.maintenance.index') }}">{{ __('transport.maintenance_title') }}</a>
 </div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('transport.registration') }}</th><th scope="col">{{ __('transport.vehicle_kind') }}</th><th scope="col">{{ __('transport.insurance_on') }}</th><th scope="col">{{ __('transport.fitness_on') }}</th><th scope="col">{{ __('transport.permit_on') }}</th><th scope="col">{{ __('transport.puc_on') }}</th><th scope="col" class="no-print"></th></tr></thead>

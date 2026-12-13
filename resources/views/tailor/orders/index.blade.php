@@ -7,6 +7,7 @@
 <a class="btn secondary" href="{{ route('tailor.profiles.index') }}">{{ __('tailor.profiles_title') }}</a>
 <a class="btn secondary" href="{{ route('tailor.workers.index') }}">{{ __('tailor.workers_title') }}</a>
 <a class="btn secondary" href="{{ route('tailor.wages.index') }}">{{ __('tailor.wages_title') }}</a>
+<a class="btn secondary" href="{{ route('tailor.fabrics.index') }}">{{ __('tailor.fabrics_title') }}</a>
 </div>
 
 @if ($overdue->isNotEmpty())

@@ -2,6 +2,22 @@
 
 return [
     'board_title' => 'Today\'s board',
+    'eway_bill_no' => 'E-way bill no.',
+    'pod_photo' => 'Proof of delivery photo',
+    'pod_upload' => 'Upload POD',
+    'pod_uploaded' => 'Proof of delivery saved.',
+    'view_pod' => 'View POD',
+    'distance_km' => 'Distance (km)',
+    'fuel_litres' => 'Fuel used (litres)',
+    'mileage' => 'Mileage (km/l)',
+    'maintenance_title' => 'Vehicle maintenance',
+    'add_maintenance' => 'Add record',
+    'mkind_service' => 'Service',
+    'mkind_tyre' => 'Tyre',
+    'mkind_repair' => 'Repair',
+    'mkind_other' => 'Other',
+    'cost' => 'Cost (₹)',
+    'notes' => 'Notes',
     'board_subtitle' => 'Every vehicle and the status of its latest trip today.',
     'no_trip_today' => 'No trip today',
 

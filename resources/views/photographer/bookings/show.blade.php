@@ -11,6 +11,9 @@
 @if ($booking->stage === 'confirmed')
 <form method="post" action="{{ route('photographer.bookings.deliver', $booking) }}" style="display:inline">@csrf<button class="btn">{{ __('photographer.deliver_booking') }}</button></form>
 @endif
+@if ($booking->stage === 'delivered' && $reviewLink)
+<a class="btn wa" href="{{ $reviewLink }}" target="_blank" rel="noopener">{{ __('photographer.review_request') }}</a>
+@endif
 @if (!in_array($booking->stage, ['delivered','cancelled']))
 <form method="post" action="{{ route('photographer.bookings.cancel', $booking) }}" style="display:inline" onsubmit="return confirm(@js(__('photographer.delete_confirm')))">@csrf<button class="btn secondary">{{ __('photographer.cancel_booking') }}</button></form>
 @endif

@@ -4,6 +4,8 @@ use App\Coaching\Http\Controllers\AttendanceController;
 use App\Coaching\Http\Controllers\BatchController;
 use App\Coaching\Http\Controllers\BillingController;
 use App\Coaching\Http\Controllers\EnquiryController;
+use App\Coaching\Http\Controllers\NoticeController;
+use App\Coaching\Http\Controllers\StudentDocumentController;
 use App\Coaching\Http\Controllers\StudentController;
 use App\Coaching\Http\Controllers\TeacherController;
 use App\Coaching\Http\Controllers\TestController;
@@ -34,6 +36,15 @@ Route::middleware(['auth', 'tenant', EnsureCoaching::class, 'permission:coaching
     Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
     Route::post('/students/{student}/enroll', [StudentController::class, 'enroll'])->name('students.enroll');
+    Route::post('/students/{student}/readmit', [StudentDocumentController::class, 'readmit'])->name('students.readmit');
+    Route::get('/students/{student}/report.pdf', [StudentDocumentController::class, 'report'])->name('students.report');
+    Route::post('/students/{student}/certificate.pdf', [StudentDocumentController::class, 'certificate'])->name('students.certificate');
+
+    Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
+    Route::post('/notices', [NoticeController::class, 'storeNotice'])->name('notices.store');
+    Route::delete('/notices/{notice}', [NoticeController::class, 'destroyNotice'])->name('notices.destroy');
+    Route::post('/homework', [NoticeController::class, 'storeHomework'])->name('homework.store');
+    Route::delete('/homework/{homework}', [NoticeController::class, 'destroyHomework'])->name('homework.destroy');
 
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/run', [BillingController::class, 'run'])->name('billing.run');

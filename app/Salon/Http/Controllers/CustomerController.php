@@ -32,7 +32,7 @@ class CustomerController extends Controller
         });
 
         $birthdays = Party::whereNotNull('birth_date')->get()->filter(
-            fn (Party $p) => \App\Gym\Support\MembershipDates::isBirthdayWithin($p->birth_date, today(), 7)
+            fn (Party $p) => \App\Support\Birthday::isWithin($p->birth_date, today(), 7)
         );
 
         return view('salon.customers.index', [

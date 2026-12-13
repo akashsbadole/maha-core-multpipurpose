@@ -89,4 +89,14 @@ class Booking extends Model
     {
         return $this->belongsTo(Invoice::class);
     }
+
+    public function vendorPayments(): HasMany
+    {
+        return $this->hasMany(VendorPayment::class, 'booking_id')->orderByDesc('paid_on');
+    }
+
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ChecklistItem::class, 'booking_id')->orderBy('id');
+    }
 }

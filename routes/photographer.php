@@ -14,6 +14,10 @@ Route::middleware(['auth', 'tenant', EnsurePhotographer::class, 'permission:phot
     Route::put('/packages/{package}', [PackageController::class, 'update'])->name('packages.update');
     Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
+    Route::get('/gear', [\App\Photographer\Http\Controllers\GearController::class, 'index'])->name('gear.index');
+    Route::post('/gear', [\App\Photographer\Http\Controllers\GearController::class, 'store'])->name('gear.store');
+    Route::put('/gear/{gear}', [\App\Photographer\Http\Controllers\GearController::class, 'update'])->name('gear.update');
+    Route::delete('/gear/{gear}', [\App\Photographer\Http\Controllers\GearController::class, 'destroy'])->name('gear.destroy');
     Route::get('/crew', [CrewController::class, 'index'])->name('crew.index');
     Route::get('/crew/create', [CrewController::class, 'create'])->name('crew.create');
     Route::post('/crew', [CrewController::class, 'store'])->name('crew.store');

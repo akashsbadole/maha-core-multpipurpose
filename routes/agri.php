@@ -33,4 +33,13 @@ Route::middleware(['auth', 'tenant', EnsureAgri::class, 'permission:agri.manage'
     Route::post('/sales/{invoice}/promise', [SaleController::class, 'promise'])->name('sales.promise');
     Route::post('/sales/{invoice}/write-off', [SaleController::class, 'writeOff'])->name('sales.write-off');
     Route::get('/village', [SaleController::class, 'village'])->name('village');
+
+    Route::get('/targets', [\App\Agri\Http\Controllers\TargetController::class, 'index'])->name('targets.index');
+    Route::post('/targets', [\App\Agri\Http\Controllers\TargetController::class, 'store'])->name('targets.store');
+    Route::delete('/targets/{target}', [\App\Agri\Http\Controllers\TargetController::class, 'destroy'])->name('targets.destroy');
+
+    Route::get('/advisories', [\App\Agri\Http\Controllers\AdvisoryController::class, 'index'])->name('advisories.index');
+    Route::post('/advisories', [\App\Agri\Http\Controllers\AdvisoryController::class, 'store'])->name('advisories.store');
+    Route::get('/advisories/{advisory}', [\App\Agri\Http\Controllers\AdvisoryController::class, 'show'])->name('advisories.show');
+    Route::delete('/advisories/{advisory}', [\App\Agri\Http\Controllers\AdvisoryController::class, 'destroy'])->name('advisories.destroy');
 });

@@ -78,34 +78,12 @@ final class MembershipDates
      */
     public static function nextBirthday(DateTimeInterface|string $birthDate, DateTimeInterface|string $today): Carbon
     {
-        $birth = self::day($birthDate);
-        $now = self::day($today);
-
-        $candidate = self::birthdayInYear($birth, (int) $now->format('Y'));
-        if ($candidate->lessThan($now)) {
-            $candidate = self::birthdayInYear($birth, (int) $now->format('Y') + 1);
-        }
-
-        return $candidate;
+        return Carbon::parse(\App\Support\Birthday::nextBirthday($birthDate, $today)->toDateString());
     }
 
     public static function isBirthdayWithin(DateTimeInterface|string $birthDate, DateTimeInterface|string $today, int $days = 7): bool
     {
-        $now = self::day($today);
-
-        return self::nextBirthday($birthDate, $now)->lessThanOrEqualTo($now->copy()->addDays($days));
-    }
-
-    private static function birthdayInYear(Carbon $birth, int $year): Carbon
-    {
-        $month = (int) $birth->format('m');
-        $day = (int) $birth->format('d');
-
-        if ($month === 2 && $day === 29 && ! checkdate(2, 29, $year)) {
-            $day = 28;
-        }
-
-        return Carbon::create($year, $month, $day)->startOfDay();
+        return \App\Support\Birthday::isWithin($birthDate, $today, $days);
     }
 
     private static function day(DateTimeInterface|string $date): Carbon

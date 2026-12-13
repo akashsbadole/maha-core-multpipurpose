@@ -81,6 +81,25 @@ class LrController extends Controller
         return redirect()->route('transport.lrs.show', $lr)->with('status', __('messages.saved'));
     }
 
+    public function pod(Request $request, Lr $lr): RedirectResponse
+    {
+        $data = $request->validate([
+            'pod_photo' => ['required', 'file', 'max:10240'],
+        ]);
+
+        $path = $request->file('pod_photo')->store('transport/pod', 'local');
+        $lr->update(['pod_photo_path' => $path]);
+
+        return back()->with('status', __('transport.pod_uploaded'));
+    }
+
+    public function podDownload(Lr $lr): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        abort_unless($lr->pod_photo_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($lr->pod_photo_path), 404);
+
+        return response()->download(\Illuminate\Support\Facades\Storage::disk('local')->path($lr->pod_photo_path));
+    }
+
     public function pdf(Lr $lr, LrPdf $pdf, TenantContext $tenants): Response
     {
         abort_unless(PdfRenderer::available(), 503, __('messages.pdf_unavailable'));
@@ -119,6 +138,7 @@ class LrController extends Controller
             'paid_now' => ['nullable', 'numeric', 'min:0'],
             'paid_now_method' => ['nullable', Rule::in(['cash', 'upi', 'bank', 'cheque'])],
             'paid_now_on' => ['nullable', 'date'],
+            'eway_bill_no' => ['nullable', 'string', 'max:50'],
         ]) + [
             'loading_rupees' => $request->input('loading_rupees', 0),
             'detention_rupees' => $request->input('detention_rupees', 0),

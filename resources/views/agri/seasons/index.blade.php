@@ -7,6 +7,8 @@
 <a class="btn secondary" href="{{ route('agri.farmers.index') }}">{{ __('agri.farmers_title') }}</a>
 <a class="btn secondary" href="{{ route('agri.products.index') }}">{{ __('agri.products_title') }}</a>
 <a class="btn secondary" href="{{ route('agri.village') }}">{{ __('agri.village_title') }}</a>
+<a class="btn secondary" href="{{ route('agri.targets.index') }}">{{ __('agri.targets_title') }}</a>
+<a class="btn secondary" href="{{ route('agri.advisories.index') }}">{{ __('agri.advisories_title') }}</a>
 </div>
 <div class="card">
 <form method="post" action="{{ route('agri.seasons.store') }}">

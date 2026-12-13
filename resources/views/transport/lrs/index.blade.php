@@ -5,7 +5,7 @@
 <div class="actions no-print"><a class="btn" href="{{ route('transport.lrs.create') }}">+ {{ __('transport.add_lr') }}</a></div>
 <form method="get" class="no-print" style="display:flex;gap:.4rem;margin-bottom:1rem">
 <input type="search" name="q" value="{{ $q }}" aria-label="{{ __('messages.search') }}" placeholder="{{ __('messages.search') }}">
-<button class="btn secondary">{{ __('clinic.go') ?? __('messages.search') }}</button>
+<button class="btn secondary">{{ __('messages.search') }}</button>
 </form>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('transport.lr_number') }}</th><th scope="col">{{ __('transport.lr_date') }}</th><th scope="col">{{ __('transport.consignor') }}</th><th scope="col">{{ __('transport.consignee') }}</th><th scope="col">{{ __('transport.from_place') }} → {{ __('transport.to_place') }}</th><th scope="col" class="right">{{ __('transport.total') }}</th><th scope="col">{{ __('transport.freight_type') }}</th><th scope="col">{{ __('transport.delivered_on') }}</th></tr></thead>

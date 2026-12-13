@@ -22,9 +22,9 @@ class MembershipService
     ) {
     }
 
-    public function join(Party $party, Plan $plan, string $startOn, string|int|float $collectRupees = 0, string $method = 'cash'): Membership
+    public function join(Party $party, Plan $plan, string $startOn, string|int|float $collectRupees = 0, string $method = 'cash', ?Party $referredBy = null, ?string $trainerName = null): Membership
     {
-        return DB::transaction(function () use ($party, $plan, $startOn, $collectRupees, $method) {
+        return DB::transaction(function () use ($party, $plan, $startOn, $collectRupees, $method, $referredBy, $trainerName) {
             $start = \Illuminate\Support\Carbon::parse($startOn)->startOfDay();
             $end = MembershipDates::endDate($startOn, (int) $plan->duration_months);
 
@@ -46,6 +46,14 @@ class MembershipService
                 'lines' => $lines,
             ]);
 
+            // Referral discount: 10% off the plan price when the referrer is an active member.
+            if ($referredBy && $referredBy->id !== $party->id) {
+                $discount = app(GymFeatureService::class)->referralDiscountPaise($referredBy, (int) $plan->price_paise);
+                if ($discount > 0 && $discount <= $invoice->duePaise()) {
+                    $invoice = $this->invoices->applyAdjustment($invoice, -$discount, 'discount', __('gym.referral_discount'));
+                }
+            }
+
             $membership = Membership::create([
                 'party_id' => $party->id,
                 'plan_id' => $plan->id,
@@ -56,6 +64,8 @@ class MembershipService
                 'end_on' => $end->toDateString(),
                 'frozen_days_total' => 0,
                 'invoice_id' => $invoice->id,
+                'referred_by_party_id' => $referredBy?->id,
+                'trainer_name' => $trainerName,
             ]);
 
             $this->collect($party, $invoice, $collectRupees, $method);

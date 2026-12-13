@@ -46,6 +46,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('permission:invoices.edit');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void')->middleware('permission:invoices.void');
+    Route::post('/invoices/{invoice}/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'store'])->name('invoices.credit-notes.store')->middleware('permission:invoices.edit');
+    Route::get('/credit-notes/{creditNote}/pdf', [\App\Http\Controllers\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf');
 
     Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create');

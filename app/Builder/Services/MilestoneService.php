@@ -36,7 +36,10 @@ class MilestoneService
                     'qty' => 1, 'rate' => Money::rupees((int) $locked->amount_paise), 'gst_rate' => '0',
                 ]],
             ]);
-            $locked->update(['invoice_id' => $invoice->id]);
+            $locked->update([
+                'invoice_id' => $invoice->id,
+                'tds_paise' => (int) round((int) $locked->amount_paise * (float) ($locked->tds_pct ?? 0) / 100),
+            ]);
 
             return $invoice;
         });

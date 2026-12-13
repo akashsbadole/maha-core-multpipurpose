@@ -30,6 +30,10 @@ Route::middleware(['auth', 'tenant', EnsureDairy::class, 'permission:dairy.manag
     Route::get('/passbook', [PassbookController::class, 'index'])->name('passbook.index');
     Route::get('/farmers/{farmer}/passbook.pdf', [PassbookController::class, 'pdf'])->name('passbook.pdf');
 
+    Route::get('/shares', [\App\Dairy\Http\Controllers\ShareController::class, 'index'])->name('shares.index');
+    Route::post('/shares', [\App\Dairy\Http\Controllers\ShareController::class, 'store'])->name('shares.store');
+    Route::get('/bank-export.csv', [\App\Dairy\Http\Controllers\ShareController::class, 'bankExport'])->name('bank-export');
+
     Route::get('/produce', [ProduceController::class, 'index'])->name('produce.index');
     Route::post('/produce/commodities', [ProduceController::class, 'commodity'])->name('produce.commodities.store');
     Route::post('/produce/rates', [ProduceController::class, 'rate'])->name('produce.rates.store');

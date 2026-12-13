@@ -47,6 +47,10 @@
 <form method="post" action="{{ route('salon.appointments.redeem', $a) }}" style="display:flex;gap:.25rem;margin-bottom:.3rem">@csrf
 <select name="package_id" aria-label="{{ __('salon.packages_title') }}">@foreach ($packages->where('party_id', $a->party_id) as $pkg)<option value="{{ $pkg->id }}">{{ $pkg->name }} ({{ $pkg->remaining_sessions }})</option>@endforeach</select>
 <button class="btn secondary">{{ __('salon.redeem_package') }}</button></form>
+<form method="post" action="{{ route('salon.appointments.products.store', $a) }}" style="display:flex;gap:.25rem;margin-bottom:.3rem">@csrf
+<select name="product_id" aria-label="{{ __('salon.products_title') }}">@foreach ($products as $prod)<option value="{{ $prod->id }}">{{ $prod->name }} (@inr((int)$prod->price_paise))</option>@endforeach</select>
+<input type="number" step="0.001" min="0.001" name="qty" value="1" aria-label="{{ __('salon.qty') }}" style="width:5rem">
+<button class="btn secondary">{{ __('salon.add_to_bill') }}</button></form>
 <form method="post" action="{{ route('salon.appointments.complete', $a) }}">
 @csrf
 <div class="row">
@@ -56,6 +60,9 @@
 </div>
 <button class="btn">{{ __('salon.complete') }}</button>
 </form>
+@endif
+@if ($a->status === 'done' && ($reviewLinks[$a->id] ?? null))
+<a class="btn wa" href="{{ $reviewLinks[$a->id] }}" target="_blank" rel="noopener">{{ __('salon.review_request') }}</a>
 @endif
 </td></tr>
 @empty<tr><td colspan="7" class="muted">{{ __('messages.nothing_yet') }}</td></tr>@endforelse

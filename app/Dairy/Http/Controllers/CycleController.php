@@ -34,6 +34,7 @@ class CycleController extends Controller
             'farmer_party_id' => ['required', 'integer'],
             'from_on' => ['required', 'date'],
             'to_on' => ['required', 'date', 'after_or_equal:from_on'],
+            'bonus_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'deductions' => ['nullable', 'array'],
             'deductions.*.kind' => ['nullable', Rule::in(Deduction::KINDS)],
             'deductions.*.label' => ['nullable', 'string', 'max:150'],
@@ -46,7 +47,7 @@ class CycleController extends Controller
         }
 
         try {
-            $this->cycles->closeCycle($farmer->party, $data['from_on'], $data['to_on'], $data['deductions'] ?? []);
+            $this->cycles->closeCycle($farmer->party, $data['from_on'], $data['to_on'], $data['deductions'] ?? [], $data['bonus_pct'] ?? 0);
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

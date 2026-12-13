@@ -18,7 +18,7 @@ class Membership extends Model
 
     protected $fillable = [
         'party_id', 'plan_id', 'price_paise', 'joining_fee_paise', 'gst_rate',
-        'start_on', 'end_on', 'frozen_days_total', 'invoice_id',
+        'start_on', 'end_on', 'frozen_days_total', 'invoice_id', 'referred_by_party_id', 'trainer_name',
     ];
 
     protected function casts(): array
@@ -84,5 +84,15 @@ class Membership extends Model
         $row = $this->checkins()->orderByDesc('checked_in_on')->first();
 
         return $row?->checked_in_on?->toDateString();
+    }
+
+    public function measurements(): HasMany
+    {
+        return $this->hasMany(Measurement::class, 'membership_id')->orderByDesc('on_date');
+    }
+
+    public function referredBy(): BelongsTo
+    {
+        return $this->belongsTo(Party::class, 'referred_by_party_id');
     }
 }

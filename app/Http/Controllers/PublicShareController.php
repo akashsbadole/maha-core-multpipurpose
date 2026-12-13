@@ -59,6 +59,13 @@ class PublicShareController extends Controller
         $tenant = Tenant::findOrFail($row->tenant_id);
         $from = (string) request()->query('from', today()->startOfMonth()->toDateString());
         $to = (string) request()->query('to', today()->toDateString());
+        // Clamp absurd ranges so a shared link cannot force a huge render.
+        $fromDate = \Illuminate\Support\Carbon::parse($from);
+        $toDate = \Illuminate\Support\Carbon::parse($to);
+        if ($toDate->diffInDays($fromDate) > 366) {
+            $fromDate = $toDate->copy()->subDays(366);
+            $from = $fromDate->toDateString();
+        }
 
         $pdf = $context->run($tenant, fn () => app(\App\Dairy\Services\PassbookPdf::class)
             ->render(Party::findOrFail($row->id), $tenant, $from, $to, 'mr'));

@@ -74,6 +74,9 @@ class OrderService
                 'worker_id' => $workerId,
                 'original_order_id' => $originalOrderId,
                 'profile_id' => $profileId,
+                'trial_on' => $data['trial_on'] ?? null,
+                'order_type' => in_array($data['order_type'] ?? 'standard', Order::ORDER_TYPES, true) ? ($data['order_type'] ?? 'standard') : 'standard',
+                'deposit_paise' => isset($data['deposit_paise']) ? (int) $data['deposit_paise'] : (isset($data['deposit']) ? Money::toPaise($data['deposit']) : 0),
             ]);
 
             foreach (array_values($items) as $item) {
@@ -84,12 +87,25 @@ class OrderService
                     $pieceRate = (int) ($worker?->piece_rate_paise ?? 0);
                 }
 
+                $fabricId = ! empty($item['fabric_id']) ? (int) $item['fabric_id'] : null;
+                $fabricMeters = isset($item['fabric_meters']) && $item['fabric_meters'] !== '' ? (float) $item['fabric_meters'] : null;
+                if ($fabricId !== null && $fabricMeters !== null && $fabricMeters > 0) {
+                    $fabric = \App\Tailor\Models\Fabric::whereKey($fabricId)->lockForUpdate()->firstOrFail();
+                    if ((float) $fabric->qty_meters < $fabricMeters) {
+                        throw new InvalidArgumentException(__('tailor.fabric_stock_low', ['name' => $fabric->name]));
+                    }
+                    $fabric->qty_meters = round((float) $fabric->qty_meters - $fabricMeters, 3);
+                    $fabric->save();
+                }
+
                 $order->items()->create([
                     'garment_type' => (string) ($item['garment_type'] ?? $garmentType),
                     'description' => trim((string) ($item['description'] ?? $garmentType)),
                     'charge_paise' => $this->itemPaise($item, 'charge_paise', 'charge'),
                     'worker_id' => $itemWorkerId,
                     'piece_rate_paise' => $pieceRate,
+                    'fabric_id' => $fabricId,
+                    'fabric_meters' => $fabricMeters,
                 ]);
             }
 

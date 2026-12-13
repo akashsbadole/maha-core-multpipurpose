@@ -40,7 +40,9 @@
 @forelse ($booking->quotes as $q)
 <div style="border-bottom:1px solid var(--line);padding:.4rem 0">
 <strong>#{{ $q->id }}</strong> {{ __('events.qstatus_'.$q->status) }} · @inr($q->totalPaise())
-<ul>@foreach ($q->lines as $l)<li>{{ $l->description }} — {{ rtrim(rtrim((string)$l->qty,'0'),'.') }} × @inr((int)$l->rate_paise)</li>@endforeach</ul>
+<ul>@foreach ($q->lines as $l)<li>{{ $l->description }} — {{ rtrim(rtrim((string)$l->qty,'0'),'.') }} × @inr((int)$l->rate_paise)
+@if ($q->status === 'draft')<form method="post" action="{{ route('events.bookings.quote-lines.plates', [$booking, $l]) }}" style="display:inline-flex;gap:.25rem;margin-left:.4rem">@csrf<input type="number" min="1" name="guests" value="{{ (int)$l->qty }}" aria-label="{{ __('events.guests') }}" style="width:6rem"><button class="btn secondary">{{ __('events.change_plates') }}</button></form>@endif
+</li>@endforeach</ul>
 @if ($q->status !== 'accepted')
 <form method="post" action="{{ route('events.bookings.quotes.accept', [$booking, $q]) }}" style="display:flex;gap:.4rem;align-items:end">@csrf
 <div><label>{{ __('events.issue_date') }}<input type="date" name="issue_date" required value="{{ today()->toDateString() }}"></label></div>
@@ -59,6 +61,49 @@
 </div>
 <div class="actions"><button class="btn secondary">{{ __('events.quotes') }}</button></div>
 </form>
+</div>
+
+<div class="card">
+<h2>{{ __('events.package_quote') }}</h2>
+<form method="post" action="{{ route('events.bookings.package-quote', $booking) }}">
+@csrf
+<div class="row">
+<div><label for="pkg">{{ __('events.packages_title') }}</label><select id="pkg" name="package_id" required>@foreach ($packages as $pkg)<option value="{{ $pkg->id }}">{{ $pkg->name }} — @inr((int)$pkg->price_paise)</option>@endforeach</select></div>
+<div><label for="guests">{{ __('events.guests') }}</label><input id="guests" type="number" min="1" name="guests" required></div>
+</div>
+<div class="actions"><button class="btn secondary">{{ __('events.package_quote') }}</button></div>
+</form>
+</div>
+
+<div class="card">
+<h2>{{ __('events.vendor_payments') }}</h2>
+@forelse ($booking->vendorPayments as $vp)<p>{{ $vp->label }} — {{ $vp->vendor?->name }} · @inr((int)$vp->amount_paise) · {{ $vp->paid_on?->format('d/m/Y') }}</p>@empty <p class="muted">{{ __('messages.nothing_yet') }}</p> @endforelse
+<form method="post" action="{{ route('events.bookings.vendor-payments.store', $booking) }}">
+@csrf
+<div class="row">
+<div><label for="vendor_party_id">{{ __('events.vendor') }}</label><select id="vendor_party_id" name="vendor_party_id" required>@foreach ($parties as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
+<div><label for="vlabel">{{ __('events.label') }}</label><input id="vlabel" name="label" required maxlength="255"></div>
+<div><label for="vamount">{{ __('events.amount') }}</label><input id="vamount" type="number" step="0.01" min="0.01" name="amount" required></div>
+<div><label for="vpaid_on">{{ __('messages.date') }}</label><input id="vpaid_on" type="date" name="paid_on" required value="{{ today()->toDateString() }}"></div>
+<div><label for="vmethod">{{ __('events.method') }}</label><select id="vmethod" name="method">@foreach (\App\Models\Payment::METHODS as $m)<option value="{{ $m }}">{{ __('messages.method_'.$m) }}</option>@endforeach</select></div>
+</div>
+<div class="actions"><button class="btn">{{ __('events.pay_vendor') }}</button></div>
+</form>
+</div>
+
+<div class="card">
+<h2>{{ __('events.checklist') }}</h2>
+@forelse ($booking->checklistItems as $item)
+<form method="post" action="{{ route('events.bookings.checklist.toggle', [$booking, $item]) }}">
+@csrf
+<label><input type="checkbox" onchange="this.form.submit()" @checked($item->done)> {{ $item->label }}</label>
+@if ($item->done_at)<span class="muted">{{ $item->done_at->format('d/m/Y H:i') }}</span>@endif
+</form>
+@empty <p class="muted">{{ __('messages.nothing_yet') }}</p> @endforelse
+<form method="post" action="{{ route('events.bookings.checklist.seed', $booking) }}" style="display:inline">@csrf<button class="btn secondary">{{ __('events.seed_checklist') }}</button></form>
+<form method="post" action="{{ route('events.bookings.checklist.store', $booking) }}" style="display:inline-flex;gap:.3rem">@csrf
+<input name="label" required maxlength="255" aria-label="{{ __('events.add_check_item') }}" placeholder="{{ __('events.add_check_item') }}">
+<button class="btn secondary">{{ __('events.add_check_item') }}</button></form>
 </div>
 
 <div class="card">

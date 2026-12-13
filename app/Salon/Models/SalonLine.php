@@ -13,7 +13,7 @@ class SalonLine extends Model
     protected $table = 'salon_lines';
 
     protected $fillable = [
-        'appointment_id', 'service_id', 'description', 'price_paise', 'gst_rate', 'staff_id', 'prepaid_package_id',
+        'appointment_id', 'service_id', 'description', 'price_paise', 'gst_rate', 'staff_id', 'prepaid_package_id', 'product_id', 'qty',
     ];
 
     protected function casts(): array
@@ -39,5 +39,10 @@ class SalonLine extends Model
     public function prepaidPackage(): BelongsTo
     {
         return $this->belongsTo(SalonPackage::class, 'prepaid_package_id');
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(SalonProduct::class, 'product_id');
     }
 }

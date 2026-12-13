@@ -33,4 +33,11 @@ class Tenant extends Model
     {
         return filled($this->whatsapp_phone_number_id) && filled($this->whatsapp_token);
     }
+
+    public function isTrialExpired(): bool
+    {
+        return $this->plan === 'trial'
+            && $this->trial_ends_at !== null
+            && $this->trial_ends_at->isPast();
+    }
 }

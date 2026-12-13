@@ -22,13 +22,17 @@ class Order extends Model
 
     protected $fillable = [
         'party_id', 'garment_type', 'fabric_source', 'delivery_on', 'status', 'rush_pct',
-        'worker_id', 'original_order_id', 'profile_id', 'invoice_id',
+        'worker_id', 'original_order_id', 'profile_id', 'invoice_id', 'trial_on', 'order_type', 'deposit_paise',
     ];
+
+    public const ORDER_TYPES = ['standard', 'readymade', 'rental'];
 
     protected function casts(): array
     {
         return [
             'delivery_on' => 'date',
+            'trial_on' => 'date',
+            'deposit_paise' => 'integer',
             'rush_pct' => 'decimal:2',
         ];
     }

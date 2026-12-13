@@ -53,9 +53,10 @@ class CommissionController extends Controller
         $data = $request->validate([
             'earn_points_per_rupee' => ['required', 'integer', 'min:0'],
             'redeem_paise_per_point' => ['required', 'integer', 'min:0'],
+            'review_url' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $this->settings->update((int) $data['earn_points_per_rupee'], (int) $data['redeem_paise_per_point']);
+        $this->settings->update((int) $data['earn_points_per_rupee'], (int) $data['redeem_paise_per_point'], $data['review_url'] ?? null);
 
         return back()->with('status', __('messages.saved'));
     }

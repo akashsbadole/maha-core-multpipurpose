@@ -7,6 +7,8 @@
 <a class="btn secondary" href="{{ route('gym.memberships.index') }}">{{ __('gym.members_title') }}</a>
 <a class="btn secondary" href="{{ route('gym.checkin.page') }}">{{ __('gym.checkin_title') }}</a>
 <a class="btn secondary" href="{{ route('gym.memberships.lists') }}">{{ __('gym.expiring_title') }}</a>
+<a class="btn secondary" href="{{ route('gym.pt.index') }}">{{ __('gym.pt_title') }}</a>
+<a class="btn secondary" href="{{ route('gym.classes.index') }}">{{ __('gym.classes_title') }}</a>
 </div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('gym.plan_name') }}</th><th scope="col">{{ __('gym.duration_months') }}</th><th scope="col" class="right">{{ __('gym.price') }}</th><th scope="col" class="right">{{ __('gym.joining_fee') }}</th><th scope="col">{{ __('gym.active') }}</th><th scope="col" class="no-print"></th></tr></thead>

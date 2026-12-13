@@ -17,6 +17,7 @@
 
 <h2>{{ __('transport.profit_title') }}</h2>
 <p>{{ __('transport.freight_total') }} @inr((int)$profit['freight_paise']) · {{ __('transport.loading_total') }} @inr((int)$profit['loading_paise']) · {{ __('transport.detention_total') }} @inr((int)$profit['detention_paise']) · {{ __('transport.expenses_total') }} @inr((int)$profit['expenses_paise']) · <strong>{{ __('transport.profit') }} @inr((int)$profit['profit_paise'])</strong> · {{ __('transport.driver_advance_total') }} @inr((int)$profit['driver_advance_paise'])</p>
+<p>{{ __('transport.distance_km') }} {{ $trip->distance_km ?? '—' }} · {{ __('transport.fuel_litres') }} {{ $trip->fuel_litres ?? '—' }} · <strong>{{ __('transport.mileage') }} {{ ($profit['mileage_kmpl'] ?? null) !== null ? $profit['mileage_kmpl'] . ' km/l' : '—' }}</strong></p>
 </div>
 
 <div class="card">

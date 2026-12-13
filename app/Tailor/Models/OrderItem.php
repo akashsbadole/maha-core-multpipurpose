@@ -14,7 +14,7 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id', 'garment_type', 'description', 'charge_paise',
-        'worker_id', 'piece_rate_paise', 'completed_on',
+        'worker_id', 'piece_rate_paise', 'completed_on', 'fabric_id', 'fabric_meters',
     ];
 
     protected function casts(): array
@@ -40,5 +40,10 @@ class OrderItem extends Model
     public function worker(): BelongsTo
     {
         return $this->belongsTo(Worker::class, 'worker_id');
+    }
+
+    public function fabric(): BelongsTo
+    {
+        return $this->belongsTo(Fabric::class, 'fabric_id');
     }
 }

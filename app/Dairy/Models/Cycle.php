@@ -16,14 +16,14 @@ class Cycle extends Model
     protected $table = 'dairy_cycles';
 
     protected $fillable = [
-        'farmer_party_id', 'from_on', 'to_on', 'gross_paise', 'net_payable_paise', 'payable_id',
+        'farmer_party_id', 'from_on', 'to_on', 'gross_paise', 'net_payable_paise', 'payable_id', 'bonus_pct', 'bonus_paise',
     ];
 
     protected function casts(): array
     {
         return [
             'from_on' => 'date', 'to_on' => 'date',
-            'gross_paise' => 'integer', 'net_payable_paise' => 'integer',
+            'gross_paise' => 'integer', 'net_payable_paise' => 'integer', 'bonus_paise' => 'integer',
         ];
     }
 

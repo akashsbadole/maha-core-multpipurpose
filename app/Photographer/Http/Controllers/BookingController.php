@@ -75,6 +75,8 @@ class BookingController extends Controller
             'overdueIds' => $this->deliverables->overdue($booking)->pluck('stage')->all(),
             'profit' => $this->profit->forBooking($booking),
             'hasAdvance' => $this->bookings->hasAdvance($booking),
+            'reviewLink' => $booking->party ? \App\Support\WhatsAppLink::to($booking->party->phone, __('photographer.review_msg', ['name' => $booking->party->name], 'mr')) : null,
+            'gear' => \App\Photographer\Models\Gear::with('assignedBooking')->orderBy('name')->get(),
         ]);
     }
 

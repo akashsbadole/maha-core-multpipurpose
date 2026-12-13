@@ -50,29 +50,32 @@ class MembershipController extends Controller
             'start_on' => ['required', 'date'],
             'collect' => ['nullable', 'numeric', 'min:0'],
             'method' => ['nullable', Rule::in(Payment::METHODS)],
+            'referred_by_party_id' => ['nullable', 'integer', Rule::exists('parties', 'id')->where('tenant_id', app(TenantContext::class)->id())],
+            'trainer_name' => ['nullable', 'string', 'max:120'],
         ]);
 
-        $party = null;
-        if (! empty($data['party_id'])) {
-            $party = Party::findOrFail($data['party_id']);
-        } elseif (filled($data['member_name'] ?? null)) {
-            $phone = Phone::normalize($data['member_phone'] ?? null);
-            $party = ($phone ? Party::where('phone', $phone)->first() : null)
-                ?? Party::create(['name' => trim($data['member_name']), 'phone' => $phone]);
-        }
+        $party = app(\App\Services\PartyResolver::class)->resolve(
+            $data['party_id'] ?? null,
+            $data['member_name'] ?? null,
+            $data['member_phone'] ?? null,
+        );
         if (! $party) {
             throw ValidationException::withMessages(['party_id' => __('gym.member_required')]);
         }
 
         $plan = Plan::findOrFail($data['plan_id']);
-        $membership = $this->service->join($party, $plan, $data['start_on'], $data['collect'] ?? 0, $data['method'] ?? 'cash');
+        $membership = $this->service->join(
+            $party, $plan, $data['start_on'], $data['collect'] ?? 0, $data['method'] ?? 'cash',
+            ! empty($data['referred_by_party_id']) ? Party::findOrFail($data['referred_by_party_id']) : null,
+            $data['trainer_name'] ?? null,
+        );
 
         return redirect()->route('gym.memberships.show', $membership)->with('status', __('messages.saved'));
     }
 
     public function show(Membership $membership): View
     {
-        $membership->load(['party', 'plan', 'invoice', 'freezes']);
+        $membership->load(['party', 'plan', 'invoice', 'freezes', 'measurements', 'referredBy']);
 
         return view('gym.memberships.show', ['membership' => $membership]);
     }
@@ -111,12 +114,16 @@ class MembershipController extends Controller
         $expired = Membership::expired()->with('party')->orderByDesc('end_on')->get();
 
         $cutoff = today()->subDays(14)->toDateString();
-        $inactive = Membership::with(['party', 'checkins'])->get()->filter(function (Membership $m) use ($cutoff) {
-            $last = $m->checkins->max('checked_in_on')?->toDateString();
-            $reference = $last ?? $m->start_on->toDateString();
+        $inactive = Membership::with('party')
+            ->withMax('checkins as last_checkin_on', 'checked_in_on')
+            ->whereDate('end_on', '>=', today())
+            ->get()
+            ->filter(function (Membership $m) use ($cutoff) {
+                $last = $m->last_checkin_on ? substr((string) $m->last_checkin_on, 0, 10) : null;
+                $reference = $last ?? $m->start_on->toDateString();
 
-            return $reference < $cutoff && $m->end_on->toDateString() >= today()->toDateString();
-        });
+                return $reference < $cutoff;
+            });
 
         $birthdays = Party::whereNotNull('birth_date')->get()
             ->filter(fn (Party $p) => MembershipDates::isBirthdayWithin($p->birth_date, today(), 7))

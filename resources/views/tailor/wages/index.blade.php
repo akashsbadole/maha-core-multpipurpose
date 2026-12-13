@@ -7,7 +7,7 @@
 <div><label for="from">{{ __('tailor.from') }}</label><input id="from" type="date" name="from" value="{{ $from }}"></div>
 <div><label for="to">{{ __('tailor.to') }}</label><input id="to" type="date" name="to" value="{{ $to }}"></div>
 </div>
-<div class="actions"><button class="btn secondary">{{ __('clinic.go') ?? __('messages.search') }}</button></div>
+<div class="actions"><button class="btn secondary">{{ __('messages.search') }}</button></div>
 </form>
 
 <div class="card table-scroll"><table>

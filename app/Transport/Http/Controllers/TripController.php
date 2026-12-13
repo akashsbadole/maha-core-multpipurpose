@@ -146,6 +146,8 @@ class TripController extends Controller
             'started_on' => ['required', 'date'],
             'status' => ['required', Rule::in(Trip::STATUSES)],
             'route_note' => ['nullable', 'string', 'max:255'],
+            'distance_km' => ['nullable', 'numeric', 'min:0'],
+            'fuel_litres' => ['nullable', 'numeric', 'min:0'],
         ]);
     }
 }

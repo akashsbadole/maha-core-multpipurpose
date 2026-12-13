@@ -60,7 +60,7 @@ class ProjectController extends Controller
     {
         $project->load([
             'client', 'budgets', 'expenses.vendor', 'expenses.payable',
-            'milestones.invoice', 'stockEntries', 'reports',
+            'milestones.invoice', 'milestones.runningBills.invoice', 'boqItems', 'stockEntries', 'reports',
         ]);
         $summary = $reports->summary($project);
 
@@ -130,11 +130,13 @@ class ProjectController extends Controller
             'label' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:0'],
             'due_on' => ['nullable', 'date'],
+            'tds_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
 
         Milestone::create([
             'project_id' => $project->id, 'label' => trim($data['label']),
             'amount_paise' => Money::toPaise($data['amount']), 'due_on' => $data['due_on'] ?? null,
+            'tds_pct' => $data['tds_pct'] ?? 0, 'tds_paise' => 0,
         ]);
 
         return back()->with('status', __('messages.saved'));

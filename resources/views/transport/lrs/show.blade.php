@@ -13,6 +13,15 @@
 <div class="actions no-print">
 <a class="btn secondary" href="{{ route('transport.lrs.pdf', $lr) }}">{{ __('transport.print_lr') }}</a>
 </div>
+@if ($lr->eway_bill_no)<p>{{ __('transport.eway_bill_no') }}: <strong>{{ $lr->eway_bill_no }}</strong></p>@endif
+<p>{{ __('transport.pod_photo') }}:
+@if ($lr->pod_photo_path)<a href="{{ route('transport.lrs.pod.download', $lr) }}" target="_blank" rel="noopener">{{ __('transport.view_pod') }}</a>@else — @endif</p>
+<form method="post" enctype="multipart/form-data" action="{{ route('transport.lrs.pod', $lr) }}">
+@csrf
+<label for="pod_photo">{{ __('transport.pod_upload') }}</label>
+<input id="pod_photo" type="file" name="pod_photo" accept="image/*,.pdf" required>
+<button class="btn secondary">{{ __('transport.pod_upload') }}</button>
+</form>
 </div>
 @if (!$lr->delivered_on)
 <div class="card">

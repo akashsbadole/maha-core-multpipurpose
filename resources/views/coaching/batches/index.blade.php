@@ -9,6 +9,7 @@
 <a class="btn secondary" href="{{ route('coaching.billing.index') }}">{{ __('coaching.billing_title') }}</a>
 <a class="btn secondary" href="{{ route('coaching.tests.index') }}">{{ __('coaching.tests_title') }}</a>
 <a class="btn secondary" href="{{ route('coaching.enquiries.index') }}">{{ __('coaching.enquiries_title') }}</a>
+<a class="btn secondary" href="{{ route('coaching.notices.index') }}">{{ __('coaching.notices_title') }}</a>
 <a class="btn secondary" href="{{ route('coaching.teachers.index') }}">{{ __('coaching.teachers_title') }}</a>
 </div>
 <div class="card table-scroll"><table>

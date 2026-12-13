@@ -20,6 +20,7 @@ class SetTenant
 
         abort_if($tenant === null, 403);
         abort_if(! $user->is_active || ! $tenant->is_active, 403);
+        abort_if($tenant->isTrialExpired(), 403, __('messages.trial_expired'));
 
         $this->context->set($tenant);
         view()->share('tenant', $tenant);

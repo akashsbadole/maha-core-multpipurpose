@@ -2,6 +2,22 @@
 
 return [
     'board_title' => 'आजचा बोर्ड',
+    'eway_bill_no' => 'ई-वे बिल क्र.',
+    'pod_photo' => 'डिलिव्हरी पुरावा फोटो',
+    'pod_upload' => 'POD अपलोड करा',
+    'pod_uploaded' => 'डिलिव्हरी पुरावा जतन केला.',
+    'view_pod' => 'POD पहा',
+    'distance_km' => 'अंतर (किमी)',
+    'fuel_litres' => 'वापरलेले इंधन (लिटर)',
+    'mileage' => 'मायलेज (किमी/लिटर)',
+    'maintenance_title' => 'वाहन देखभाल',
+    'add_maintenance' => 'नोंद घाला',
+    'mkind_service' => 'सर्व्हिस',
+    'mkind_tyre' => 'टायर',
+    'mkind_repair' => 'दुरुस्ती',
+    'mkind_other' => 'इतर',
+    'cost' => 'खर्च (₹)',
+    'notes' => 'टिपा',
     'board_subtitle' => 'प्रत्येक वाहन आणि आजच्या त्याच्या शेवटच्या फेरीची स्थिती.',
     'no_trip_today' => 'आज फेरी नाही',
 

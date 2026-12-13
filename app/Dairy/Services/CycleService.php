@@ -19,9 +19,9 @@ class CycleService
     }
 
     /** @param array<int,array{kind:string,label?:?string,amount:mixed}> $deductions rupee amounts */
-    public function closeCycle(Party $farmer, string $from, string $to, array $deductions = []): Cycle
+    public function closeCycle(Party $farmer, string $from, string $to, array $deductions = [], string|float $bonusPct = 0): Cycle
     {
-        return DB::transaction(function () use ($farmer, $from, $to, $deductions) {
+        return DB::transaction(function () use ($farmer, $from, $to, $deductions, $bonusPct) {
             $gross = (int) Collection::where('farmer_party_id', $farmer->id)
                 ->whereBetween('on_date', [$from, $to])->sum('amount_paise');
 
@@ -43,11 +43,14 @@ class CycleService
                 ]);
             }
 
-            $net = $gross - $totalDeductions;
+            $bonus = (int) round($gross * (float) $bonusPct / 100);
+            $net = $gross - $totalDeductions + $bonus;
             if ($net < 0) {
                 throw new InvalidArgumentException(__('dairy.deductions_exceed_gross'));
             }
             $cycle->net_payable_paise = $net;
+            $cycle->bonus_pct = $bonusPct;
+            $cycle->bonus_paise = $bonus;
             $cycle->save();
 
             if ($net > 0) {

@@ -6,7 +6,7 @@
 <form method="get" class="card" style="margin-bottom:1rem">
 <div class="row"><div><label for="party_id">{{ __('transport.bill_party') }}</label>
 <select id="party_id" name="party_id" required>@foreach ($parties as $p)<option value="{{ $p->id }}" @selected($partyId === $p->id)>{{ $p->name }}</option>@endforeach</select></div></div>
-<div class="actions"><button class="btn secondary">{{ __('clinic.go') ?? __('messages.search') }}</button></div>
+<div class="actions"><button class="btn secondary">{{ __('messages.search') }}</button></div>
 </form>
 @if ($partyId)
 @forelse ($lrs as $lr)

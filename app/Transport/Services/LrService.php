@@ -47,6 +47,7 @@ class LrService
         return DB::transaction(function () use ($data, $consignor, $freightType, $lrDate, $freightPaise, $paidNowPaise) {
             $lr = Lr::create([
                 'number' => $this->nextNumber($lrDate),
+                'eway_bill_no' => $data['eway_bill_no'] ?? null,
                 'lr_date' => $lrDate->toDateString(),
                 'trip_id' => $data['trip_id'] ?? null,
                 'consignor_party_id' => $consignor->id,

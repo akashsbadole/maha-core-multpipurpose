@@ -16,6 +16,11 @@ Route::middleware(['auth', 'tenant', EnsureSalon::class, 'permission:salon.manag
     Route::post('/appointments/{appointment}/status', [BoardController::class, 'status'])->name('appointments.status');
     Route::post('/appointments/{appointment}/complete', [BoardController::class, 'complete'])->name('appointments.complete');
     Route::post('/appointments/{appointment}/redeem', [BoardController::class, 'redeem'])->name('appointments.redeem');
+    Route::post('/appointments/{appointment}/products', [BoardController::class, 'addProduct'])->name('appointments.products.store');
+    Route::get('/products', [\App\Salon\Http\Controllers\ProductController::class, 'index'])->name('products.index');
+    Route::post('/products', [\App\Salon\Http\Controllers\ProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{product}', [\App\Salon\Http\Controllers\ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{product}', [\App\Salon\Http\Controllers\ProductController::class, 'destroy'])->name('products.destroy');
 
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/create', [ServiceController::class, 'create'])->name('services.create');

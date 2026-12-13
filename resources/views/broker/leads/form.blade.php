@@ -8,6 +8,7 @@
 <div><label for="name">{{ __('broker.name') }}</label><input id="name" name="name" required maxlength="120" value="{{ old('name', $lead?->name) }}"></div>
 <div><label for="phone">{{ __('broker.phone') }}</label><input id="phone" name="phone" required maxlength="20" value="{{ old('phone', $lead?->phone) }}"></div>
 <div><label for="source">{{ __('broker.source') }}</label><input id="source" name="source" maxlength="100" value="{{ old('source', $lead?->source) }}"></div>
+<div><label for="assigned_agent">{{ __('broker.assigned_agent') }}</label><input id="assigned_agent" name="assigned_agent" maxlength="120" value="{{ old('assigned_agent', $lead?->assigned_agent) }}"></div>
 <div><label for="intent">{{ __('broker.intent') }}</label><select id="intent" name="intent">@foreach (\App\Broker\Models\Lead::INTENTS as $i)<option value="{{ $i }}" @selected(old('intent', $lead?->intent ?? 'buy') === $i)>{{ __('broker.intent_'.$i) }}</option>@endforeach</select></div>
 </div>
 <div class="row">

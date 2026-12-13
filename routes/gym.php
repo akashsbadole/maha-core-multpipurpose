@@ -1,6 +1,9 @@
 <?php
 
+use App\Gym\Http\Controllers\GymClassController;
+use App\Gym\Http\Controllers\MeasurementController;
 use App\Gym\Http\Controllers\MembershipController;
+use App\Gym\Http\Controllers\PtController;
 use App\Gym\Http\Controllers\PlanController;
 use App\Gym\Http\EnsureGym;
 use Illuminate\Support\Facades\Route;
@@ -23,4 +26,14 @@ Route::middleware(['auth', 'tenant', EnsureGym::class, 'permission:gym.manage'])
     Route::get('/memberships/{membership}', [MembershipController::class, 'show'])->name('memberships.show');
     Route::post('/memberships/{membership}/renew', [MembershipController::class, 'renew'])->name('memberships.renew');
     Route::post('/memberships/{membership}/freeze', [MembershipController::class, 'freeze'])->name('memberships.freeze');
+    Route::post('/memberships/{membership}/measurements', [MeasurementController::class, 'store'])->name('memberships.measurements.store');
+
+    Route::get('/pt', [PtController::class, 'index'])->name('pt.index');
+    Route::post('/pt', [PtController::class, 'store'])->name('pt.store');
+    Route::post('/pt/{pack}/consume', [PtController::class, 'consume'])->name('pt.consume');
+
+    Route::get('/classes', [GymClassController::class, 'index'])->name('classes.index');
+    Route::post('/classes', [GymClassController::class, 'store'])->name('classes.store');
+    Route::post('/classes/{class}/book', [GymClassController::class, 'book'])->name('classes.book');
+    Route::delete('/classes/{class}', [GymClassController::class, 'destroy'])->name('classes.destroy');
 });

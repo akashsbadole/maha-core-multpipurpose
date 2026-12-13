@@ -4,7 +4,6 @@ namespace App\Coaching\Services;
 
 use App\Coaching\Models\Test;
 use App\Coaching\Support\Rank;
-use App\Support\Money;
 use App\Support\WhatsAppLink;
 
 class ResultService

@@ -4,6 +4,8 @@
 <h1>{{ __('broker.leads_title') }}</h1>
 <div class="actions no-print">
 <a class="btn" href="{{ route('broker.leads.create') }}">+ {{ __('broker.add_lead') }}</a>
+<a class="btn secondary" href="{{ route('broker.leads.import') }}">{{ __('broker.import_title') }}</a>
+<a class="btn secondary" href="{{ route('broker.rentals.index') }}">{{ __('broker.rentals_title') }}</a>
 <a class="btn secondary" href="{{ route('broker.followups.index') }}">{{ __('broker.followups_title') }} ({{ $dueCount }})</a>
 <a class="btn secondary" href="{{ route('broker.properties.index') }}">{{ __('broker.properties_title') }}</a>
 <a class="btn secondary" href="{{ route('broker.visits.index') }}">{{ __('broker.visits_title') }}</a>

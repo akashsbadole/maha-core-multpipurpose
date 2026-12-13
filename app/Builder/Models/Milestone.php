@@ -13,11 +13,11 @@ class Milestone extends Model
 
     protected $table = 'builder_milestones';
 
-    protected $fillable = ['project_id', 'label', 'amount_paise', 'due_on', 'invoice_id'];
+    protected $fillable = ['project_id', 'label', 'amount_paise', 'due_on', 'invoice_id', 'tds_pct', 'tds_paise'];
 
     protected function casts(): array
     {
-        return ['due_on' => 'date', 'amount_paise' => 'integer'];
+        return ['due_on' => 'date', 'amount_paise' => 'integer', 'tds_paise' => 'integer'];
     }
 
     public function project(): BelongsTo
@@ -28,6 +28,11 @@ class Milestone extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function runningBills(): HasMany
+    {
+        return $this->hasMany(RunningBill::class, 'milestone_id')->orderBy('on_date')->orderBy('id');
     }
 
     public function isOverdue(): bool

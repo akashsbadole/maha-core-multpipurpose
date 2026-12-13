@@ -20,6 +20,11 @@ Route::middleware(['auth', 'tenant', EnsureBuilder::class, 'permission:builder.m
     Route::post('/projects/{project}/milestones/{milestone}/invoice', [ProjectController::class, 'invoiceMilestone'])->name('projects.milestones.invoice');
     Route::post('/projects/{project}/stock', [ProjectController::class, 'stock'])->name('projects.stock.store');
     Route::post('/projects/{project}/reports', [ProjectController::class, 'report'])->name('projects.reports.store');
+    Route::post('/projects/{project}/boq', [\App\Builder\Http\Controllers\BoqController::class, 'store'])->name('projects.boq.store');
+    Route::delete('/projects/{project}/boq/{item}', [\App\Builder\Http\Controllers\BoqController::class, 'destroy'])->name('projects.boq.destroy');
+    Route::post('/projects/{project}/boq/apply-budgets', [\App\Builder\Http\Controllers\BoqController::class, 'applyBudgets'])->name('projects.boq.apply');
+    Route::post('/milestones/{milestone}/running-bills', [\App\Builder\Http\Controllers\RunningBillController::class, 'store'])->name('milestones.running-bills.store');
+    Route::post('/running-bills/{bill}/invoice', [\App\Builder\Http\Controllers\RunningBillController::class, 'invoice'])->name('running-bills.invoice');
 
     Route::get('/workers', [WorkerController::class, 'index'])->name('workers.index');
     Route::get('/workers/create', [WorkerController::class, 'create'])->name('workers.create');

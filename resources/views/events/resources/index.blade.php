@@ -6,6 +6,7 @@
 <a class="btn" href="{{ route('events.resources.create') }}">+ {{ __('events.add_resource') }}</a>
 <a class="btn secondary" href="{{ route('events.calendar') }}">{{ __('events.calendar_title') }}</a>
 <a class="btn secondary" href="{{ route('events.auspicious.index') }}">{{ __('events.auspicious_title') }}</a>
+<a class="btn secondary" href="{{ route('events.packages.index') }}">{{ __('events.packages_title') }}</a>
 </div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('events.resource_name') }}</th><th scope="col">{{ __('events.kind') }}</th><th scope="col" class="right">{{ __('events.capacity') }}</th><th scope="col">{{ __('events.active') }}</th><th scope="col" class="no-print"></th></tr></thead>

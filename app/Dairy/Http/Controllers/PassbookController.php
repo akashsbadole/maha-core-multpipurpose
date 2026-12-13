@@ -9,10 +9,8 @@ use App\Dairy\Models\Farmer;
 use App\Dairy\Services\PassbookPdf;
 use App\Dairy\Services\PassbookService;
 use App\Tenancy\TenantContext;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Routing\UrlGenerator;
 use Illuminate\View\View;
 
 class PassbookController extends Controller

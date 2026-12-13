@@ -2,7 +2,8 @@
 @section('title', __('photographer.crew_title'))
 @section('content')
 <h1>{{ __('photographer.crew_title') }}</h1>
-<div class="actions no-print"><a class="btn" href="{{ route('photographer.crew.create') }}">+ {{ __('photographer.add_crew') }}</a></div>
+<div class="actions no-print"><a class="btn" href="{{ route('photographer.crew.create') }}">+ {{ __('photographer.add_crew') }}</a>
+<a class="btn secondary" href="{{ route('photographer.gear.index') }}">{{ __('photographer.gear_title') }}</a></div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('photographer.name') }}</th><th scope="col">{{ __('photographer.phone') }}</th><th scope="col">{{ __('photographer.role_note') }}</th><th scope="col" class="no-print"></th></tr></thead>
 <tbody>

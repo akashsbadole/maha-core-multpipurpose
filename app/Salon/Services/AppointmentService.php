@@ -135,13 +135,24 @@ class AppointmentService
                 throw new SalonRule('already_done');
             }
 
+            // Product stock is consumed (and checked) at completion.
+            foreach ($appointment->lines->whereNotNull('product_id') as $line) {
+                $product = \App\Salon\Models\SalonProduct::whereKey($line->product_id)->lockForUpdate()->firstOrFail();
+                $qty = (float) ($line->qty ?? 1);
+                if ((float) $product->qty_in_stock < $qty) {
+                    throw new InvalidArgumentException(__('salon.product_stock_low', ['name' => $product->name]));
+                }
+                $product->qty_in_stock = round((float) $product->qty_in_stock - $qty, 3);
+                $product->save();
+            }
+
             $billable = $appointment->lines->whereNull('prepaid_package_id');
             $invoice = null;
 
             if ($billable->isNotEmpty()) {
                 $lines = $billable->map(fn ($l) => [
                     'description' => $l->description,
-                    'qty' => 1, 'rate' => Money::rupees((int) $l->price_paise),
+                    'qty' => (float) ($l->qty ?? 1), 'rate' => Money::rupees((int) $l->price_paise),
                     'gst_rate' => number_format((float) $l->gst_rate, 2, '.', ''),
                 ])->all();
 
@@ -187,6 +198,40 @@ class AppointmentService
 
             return $appointment->refresh();
         });
+    }
+
+    /** Add a retail product line (stock checked and decremented on completion). */
+    public function addProductLine(int $appointmentId, int $productId, string|float $qty = 1, ?int $staffId = null): Appointment
+    {
+        return DB::transaction(function () use ($appointmentId, $productId, $qty, $staffId) {
+            $appointment = Appointment::whereKey($appointmentId)->lockForUpdate()->firstOrFail();
+            $product = \App\Salon\Models\SalonProduct::whereKey($productId)->firstOrFail();
+            if ((float) $product->qty_in_stock < (float) $qty) {
+                throw new InvalidArgumentException(__('salon.product_stock_low', ['name' => $product->name]));
+            }
+
+            $appointment->lines()->create([
+                'product_id' => $product->id,
+                'qty' => $qty,
+                'description' => $product->name,
+                'price_paise' => $product->price_paise,
+                'gst_rate' => $product->gst_rate,
+                'staff_id' => $staffId ?? $appointment->staff_id,
+            ]);
+
+            return $appointment->refresh();
+        });
+    }
+
+    public function reviewLink(Appointment $appointment): ?string
+    {
+        $url = $this->settings->current()->review_url;
+        $phone = $appointment->party?->phone;
+        if (! filled($url) || ! filled($phone)) {
+            return null;
+        }
+
+        return \App\Support\WhatsAppLink::to($phone, __('salon.review_msg', ['url' => $url], 'mr'));
     }
 
     public function sellPackage(int $partyId, string $name, int $sessions, string|int|float $priceRupees, string|int|float $collectRupees = 0, string $method = 'cash'): SalonPackage

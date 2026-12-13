@@ -13,6 +13,13 @@ Route::middleware(['auth', 'tenant', EnsureBroker::class, 'permission:broker.man
     Route::get('/visits', [VisitController::class, 'index'])->name('visits.index');
     Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
 
+    Route::get('/leads/import', [\App\Broker\Http\Controllers\ImportController::class, 'form'])->name('leads.import');
+    Route::post('/leads/import', [\App\Broker\Http\Controllers\ImportController::class, 'store'])->name('leads.import.store');
+    Route::get('/rentals', [\App\Broker\Http\Controllers\RentalController::class, 'index'])->name('rentals.index');
+    Route::post('/rentals', [\App\Broker\Http\Controllers\RentalController::class, 'store'])->name('rentals.store');
+    Route::post('/rentals/{rental}/pay', [\App\Broker\Http\Controllers\RentalController::class, 'pay'])->name('rentals.pay');
+    Route::delete('/rentals/{rental}', [\App\Broker\Http\Controllers\RentalController::class, 'destroy'])->name('rentals.destroy');
+
     Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
     Route::get('/leads/create', [LeadController::class, 'create'])->name('leads.create');
     Route::post('/leads', [LeadController::class, 'store'])->name('leads.store');

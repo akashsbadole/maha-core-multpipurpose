@@ -137,11 +137,11 @@ class CreditSaleService
     public function villageOutstanding(): array
     {
         $sales = CreditSale::open()->with(['invoice.party'])->get();
+        $villageByParty = \App\Agri\Models\FarmerProfile::pluck('village', 'party_id');
         $out = [];
         foreach ($sales as $sale) {
             $farmer = $sale->invoice->party;
-            $profile = $farmer ? \App\Agri\Models\FarmerProfile::where('party_id', $farmer->id)->first() : null;
-            $village = $profile?->village ?? __('agri.unknown_village');
+            $village = $farmer ? ($villageByParty[$farmer->id] ?? __('agri.unknown_village')) : __('agri.unknown_village');
             $out[$village] = ($out[$village] ?? 0) + $sale->invoice->duePaise();
         }
         arsort($out);

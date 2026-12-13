@@ -20,7 +20,7 @@ class Trip extends Model
     public const STATUS_EMPTY = 'empty';
     public const STATUS_COMPLETED = 'completed';
 
-    protected $fillable = ['vehicle_id', 'driver_id', 'started_on', 'status', 'route_note'];
+    protected $fillable = ['vehicle_id', 'driver_id', 'started_on', 'status', 'route_note', 'distance_km', 'fuel_litres'];
 
     protected function casts(): array
     {

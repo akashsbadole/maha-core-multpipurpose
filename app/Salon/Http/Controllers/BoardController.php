@@ -7,6 +7,7 @@ use App\Models\Party;
 use App\Support\Phone;
 use App\Salon\Models\Appointment;
 use App\Salon\Models\SalonPackage;
+use App\Salon\Models\SalonProduct;
 use App\Salon\Models\SalonService;
 use App\Salon\Models\Staff;
 use App\Salon\Services\AppointmentService;
@@ -44,6 +45,8 @@ class BoardController extends Controller
             'services' => SalonService::active()->orderBy('name')->get(),
             'packages' => SalonPackage::orderBy('name')->get(),
             'statuses' => AppointmentStatus::ALL,
+            'products' => SalonProduct::active()->orderBy('name')->get(),
+            'reviewLinks' => $appointments->mapWithKeys(fn ($a) => [$a->id => $this->appointments->reviewLink($a)]),
             'loyalty' => $appointments->pluck('party_id')->unique()
                 ->mapWithKeys(fn ($pid) => [$pid => $this->loyalty->availableFor((int) $pid)]),
         ]);
@@ -63,13 +66,11 @@ class BoardController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $partyId = $data['party_id'] ?? null;
-        if (! $partyId && filled($data['customer_name'] ?? null)) {
-            $phone = Phone::normalize($data['customer_phone'] ?? null);
-            $party = ($phone ? Party::where('phone', $phone)->first() : null)
-                ?? Party::create(['name' => trim($data['customer_name']), 'phone' => $phone]);
-            $partyId = $party->id;
-        }
+        $partyId = app(\App\Services\PartyResolver::class)->resolve(
+            $data['party_id'] ?? null,
+            $data['customer_name'] ?? null,
+            $data['customer_phone'] ?? null,
+        )?->id;
         if (! $partyId) {
             throw ValidationException::withMessages(['party_id' => __('salon.customer_required')]);
         }
@@ -131,6 +132,22 @@ class BoardController extends Controller
 
         try {
             $this->appointments->redeemPackage($appointment->id, (int) $data['package_id'], $data['service_id'] ?? null);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('status', __('messages.saved'));
+    }
+
+    public function addProduct(Request $request, Appointment $appointment): RedirectResponse
+    {
+        $data = $request->validate([
+            'product_id' => ['required', 'integer', Rule::exists('salon_products', 'id')->where('tenant_id', app(TenantContext::class)->id())],
+            'qty' => ['required', 'numeric', 'min:0.001'],
+        ]);
+
+        try {
+            $this->appointments->addProductLine($appointment->id, (int) $data['product_id'], $data['qty']);
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }

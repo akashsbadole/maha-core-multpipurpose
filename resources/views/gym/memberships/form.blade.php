@@ -17,6 +17,12 @@
 <div><label for="collect">{{ __('gym.collect') }}</label><input id="collect" type="number" step="0.01" min="0" name="collect"></div>
 <div><label for="method">{{ __('gym.method') }}</label><select id="method" name="method">@foreach (\App\Models\Payment::METHODS as $m)<option value="{{ $m }}">{{ __('messages.method_'.$m) }}</option>@endforeach</select></div>
 </div>
+<div class="row">
+<div><label for="referred_by_party_id">{{ __('gym.referred_by') }}</label><select id="referred_by_party_id" name="referred_by_party_id"><option value="">—</option>
+@foreach ($parties as $p)<option value="{{ $p->id }}" @selected((int) old('referred_by_party_id') === $p->id)>{{ $p->name }}</option>@endforeach
+</select></div>
+<div><label for="trainer_name">{{ __('gym.trainer') }}</label><input id="trainer_name" name="trainer_name" maxlength="120" value="{{ old('trainer_name') }}"></div>
+</div>
 <div class="actions"><button class="btn">{{ __('messages.save') }}</button><a class="btn secondary" href="{{ route('gym.memberships.index') }}">{{ __('messages.cancel') }}</a></div>
 </form>
 @endsection

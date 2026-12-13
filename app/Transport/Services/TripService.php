@@ -121,6 +121,19 @@ class TripService
             'expenses_paise' => $expenses,
             'profit_paise' => TripProfit::profit($freight, $expenses),
             'driver_advance_paise' => $advance,
+            'mileage_kmpl' => $this->mileage($trip),
         ];
+    }
+
+    /** Fuel mileage in km/litre, or null when distance/fuel are missing or zero. */
+    public function mileage(Trip $trip): ?float
+    {
+        $distance = (float) ($trip->distance_km ?? 0);
+        $fuel = (float) ($trip->fuel_litres ?? 0);
+        if ($distance <= 0 || $fuel <= 0) {
+            return null;
+        }
+
+        return round($distance / $fuel, 2);
     }
 }

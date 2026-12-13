@@ -15,6 +15,11 @@ Route::middleware(['auth', 'tenant', EnsureTailor::class, 'permission:tailor.man
     Route::put('/workers/{worker}', [WorkerController::class, 'update'])->name('workers.update');
     Route::delete('/workers/{worker}', [WorkerController::class, 'destroy'])->name('workers.destroy');
 
+    Route::get('/fabrics', [\App\Tailor\Http\Controllers\FabricController::class, 'index'])->name('fabrics.index');
+    Route::post('/fabrics', [\App\Tailor\Http\Controllers\FabricController::class, 'store'])->name('fabrics.store');
+    Route::put('/fabrics/{fabric}', [\App\Tailor\Http\Controllers\FabricController::class, 'update'])->name('fabrics.update');
+    Route::delete('/fabrics/{fabric}', [\App\Tailor\Http\Controllers\FabricController::class, 'destroy'])->name('fabrics.destroy');
+
     Route::get('/profiles', [ProfileController::class, 'index'])->name('profiles.index');
     Route::get('/profiles/create', [ProfileController::class, 'create'])->name('profiles.create');
     Route::post('/profiles', [ProfileController::class, 'store'])->name('profiles.store');

@@ -11,7 +11,7 @@ class SalonSetting extends Model
 
     protected $table = 'salon_settings';
 
-    protected $fillable = ['earn_points_per_rupee', 'redeem_paise_per_point'];
+    protected $fillable = ['earn_points_per_rupee', 'redeem_paise_per_point', 'review_url'];
 
     protected function casts(): array
     {

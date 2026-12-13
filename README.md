@@ -273,7 +273,7 @@ Tenants of type *Builder*. Projects with per-head budgets (material/labour/subco
 with private bill photos and vendor payables ageing, labour attendance with day/piece rates and weekly wages,
 simple site stock, client milestones invoiced on demand, budget-vs-actual and margin per site, and daily site
 reports with photos shareable on WhatsApp. Photos are stored on the private disk and served only to permitted
-users of the same tenant. **BOQ/running bills, TDS and flat-sales (RERA) are deliberately not built — take CA/legal advice.**
+users of the same tenant. **Flat-sales (RERA) is deliberately not built — take CA/legal advice.**
 Adds eight `builder_*` tables.
 
 ## Module 14: Photographer (`app/Photographer`, `routes/photographer.php`)
@@ -302,6 +302,23 @@ consent and handle them as patient data; there is no export in this version.** A
   outbound payments of kind `refund` and net against the party's advance/balance.
 - `WhatsAppLink::to()` one-tap links and the signed document route `s/doc/{kind}/{id}` (`passbook`,
   `booking-confirmation`) for customer PDFs.
+
+## Remaining-features pass (`2026_12_20_000001_remaining_features`)
+Credit notes (own `CN/FY/NNNN` sequence, PDF, optional from the invoice page; effect via invoice
+adjustments), trial-expiry enforcement in `SetTenant` (403 once a `trial` plan's `trial_ends_at` passes),
+and the deferred features: coaching notices/homework, progress-report and certificate PDFs, re-admission
+rollover; gym PT packs, class timetable with seat limits, body measurements, referral discount; events
+catering packages with plate-count changes, vendor payments, event-day checklist; photographer gear
+inventory and WhatsApp review requests; salon retail product stock with review requests; tailor fabric
+stock, readymade/rental orders with trial dates; transport e-way bill number, POD photo upload, trip
+distance/fuel mileage and vehicle maintenance log; broker lead CSV import, WhatsApp property cards,
+managed-rental rent tracking and agent assignment; agri company targets/schemes and crop advisories;
+dairy quality bonus on cycles, share-capital ledger and bank-payment CSV export; builder BOQ estimates
+(applied to budgets), running bills against milestones, and TDS recording at invoice time.
+Still deliberately not built: IGST (needs a tenant-state decision + CA confirmation — invoices remain
+CGST+SGST), multi-branch, customer/staff self-service logins, online booking/payment links, hardware
+integration (QR/fingerprint entry, weighing scales, milk analysers, GPS), proofing portal, e-signatures,
+and auto-WhatsApp beyond the existing `payment_reminder` template. Run `php artisan migrate`.
 
 ## Adding a vertical module
 Create a model using `BelongsToTenant`, a migration with `tenant_id`, and link to `parties` / `invoices`.

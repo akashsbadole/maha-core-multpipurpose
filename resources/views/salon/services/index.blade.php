@@ -10,6 +10,7 @@
 <a class="btn secondary" href="{{ route('salon.packages.index') }}">{{ __('salon.packages_title') }}</a>
 <a class="btn secondary" href="{{ route('salon.commission.index') }}">{{ __('salon.commission_title') }}</a>
 <a class="btn secondary" href="{{ route('salon.jobcards.index') }}">{{ __('salon.jobcards_title') }}</a>
+<a class="btn secondary" href="{{ route('salon.products.index') }}">{{ __('salon.products_title') }}</a>
 </div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('salon.service_name') }}</th><th scope="col" class="right">{{ __('salon.duration') }}</th><th scope="col" class="right">{{ __('salon.price') }}</th><th scope="col">{{ __('salon.active') }}</th><th scope="col" class="no-print"></th></tr></thead>

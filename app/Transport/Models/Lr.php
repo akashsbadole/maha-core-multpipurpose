@@ -22,7 +22,7 @@ class Lr extends Model
     public const FREIGHT_TO_BE_BILLED = 'to_be_billed';
 
     protected $fillable = [
-        'number', 'lr_date', 'trip_id', 'consignor_party_id', 'consignee_name', 'consignee_party_id',
+        'number', 'eway_bill_no', 'pod_photo_path', 'lr_date', 'trip_id', 'consignor_party_id', 'consignee_name', 'consignee_party_id',
         'from_place', 'to_place', 'goods_desc', 'packages', 'weight_kg', 'freight_paise',
         'freight_type', 'loading_paise', 'detention_paise', 'delivered_on', 'invoice_id',
     ];

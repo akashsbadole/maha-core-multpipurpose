@@ -21,6 +21,31 @@
 </form>
 </div>
 
+<div class="card">
+<h2>{{ __('coaching.report_card') }} / {{ __('coaching.certificate') }}</h2>
+<div class="actions no-print">
+<a class="btn secondary" href="{{ route('coaching.students.report', $student) }}" target="_blank" rel="noopener">{{ __('coaching.report_card') }} PDF</a>
+</div>
+<form method="post" action="{{ route('coaching.students.certificate', $student) }}" target="_blank">
+@csrf
+<div class="row">
+<div><label for="line1">{{ __('coaching.certificate_line1') }}</label><input id="line1" name="line1" required maxlength="255"></div>
+<div><label for="line2">{{ __('coaching.certificate_line2') }}</label><input id="line2" name="line2" maxlength="255"></div>
+<div><label for="cdate">{{ __('coaching.date') }}</label><input id="cdate" type="date" name="date" value="{{ today()->toDateString() }}"></div>
+</div>
+<div class="actions"><button class="btn secondary">{{ __('coaching.certificate') }} PDF</button></div>
+</form>
+<form method="post" action="{{ route('coaching.students.readmit', $student) }}" style="margin-top:1rem">
+@csrf
+<div class="row">
+<div><label for="rbatch">{{ __('coaching.readmit') }}</label><select id="rbatch" name="batch_id" required>@foreach ($batches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select></div>
+<div><label for="rjoined">{{ __('coaching.joined_on') }}</label><input id="rjoined" type="date" name="joined_on" required value="{{ today()->toDateString() }}"></div>
+</div>
+<label><input type="checkbox" name="carry_discount" value="1" checked> {{ __('coaching.carry_discount') }}</label>
+<div class="actions"><button class="btn secondary">{{ __('coaching.readmit') }}</button></div>
+</form>
+</div>
+
 @if ($student->testMarks->isNotEmpty())
 <div class="card"><h2>{{ __('coaching.tests_title') }}</h2>
 @foreach ($student->testMarks as $m)<p>{{ $m->test?->name }} — {{ rtrim(rtrim((string)$m->marks_obtained,'0'),'.') }}/{{ rtrim(rtrim((string)$m->test?->max_marks,'0'),'.') }}</p>@endforeach

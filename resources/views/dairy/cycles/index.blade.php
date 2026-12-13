@@ -13,6 +13,7 @@
 </select></div>
 <div><label for="from_on">{{ __('dairy.from_on') }}</label><input id="from_on" type="date" name="from_on" required></div>
 <div><label for="to_on">{{ __('dairy.to_on') }}</label><input id="to_on" type="date" name="to_on" required></div>
+<div><label for="bonus_pct">{{ __('dairy.bonus_pct') }}</label><input id="bonus_pct" type="number" step="0.01" min="0" max="100" name="bonus_pct" value="0"></div>
 </div>
 @for ($i = 0; $i < 2; $i++)
 <div class="row">

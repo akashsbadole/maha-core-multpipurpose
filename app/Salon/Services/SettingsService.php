@@ -15,12 +15,13 @@ class SettingsService
         ]);
     }
 
-    public function update(int $earnPointsPerRupee, int $redeemPaisePerPoint): SalonSetting
+    public function update(int $earnPointsPerRupee, int $redeemPaisePerPoint, ?string $reviewUrl = null): SalonSetting
     {
         $settings = $this->current();
         $settings->update([
             'earn_points_per_rupee' => max(0, $earnPointsPerRupee),
             'redeem_paise_per_point' => max(0, $redeemPaisePerPoint),
+            'review_url' => filled($reviewUrl) ? trim($reviewUrl) : null,
         ]);
 
         return $settings->refresh();

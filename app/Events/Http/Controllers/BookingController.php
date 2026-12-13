@@ -77,9 +77,13 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
-        $booking->load(['party', 'resource', 'invoice', 'quote.lines', 'quotes.lines', 'schedules.invoice']);
+        $booking->load(['party', 'resource', 'invoice', 'quote.lines', 'quotes.lines', 'schedules.invoice', 'vendorPayments.vendor', 'checklistItems']);
 
-        return view('events.bookings.show', ['booking' => $booking]);
+        return view('events.bookings.show', [
+            'booking' => $booking,
+            'packages' => \App\Events\Models\Package::active()->orderBy('name')->get(),
+            'parties' => Party::orderBy('name')->get(['id', 'name', 'phone']),
+        ]);
     }
 
     public function stage(Request $request, Booking $booking): RedirectResponse

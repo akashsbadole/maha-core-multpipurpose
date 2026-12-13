@@ -155,7 +155,10 @@ class SummaryService
 
             case 'builder':
                 return [
-                    ['key' => 'milestones_overdue', 'value' => \App\Builder\Models\Milestone::with('invoice')->get()->filter(fn ($m) => $m->isOverdue())->count()],
+                    ['key' => 'milestones_overdue', 'value' => \App\Builder\Models\Milestone::whereDate('due_on', '<', today())
+                        ->where(fn ($q) => $q->whereNull('invoice_id')
+                            ->orWhereHas('invoice', fn ($i) => $i->whereIn('status', [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL])))
+                        ->count()],
                     ['key' => 'open_projects', 'value' => \App\Builder\Models\Project::count()],
                 ];
         }

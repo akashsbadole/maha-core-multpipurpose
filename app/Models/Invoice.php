@@ -70,4 +70,9 @@ class Invoice extends Model
     {
         return $this->hasOne(\App\Agri\Models\CreditSale::class);
     }
+
+    public function creditNotes(): HasMany
+    {
+        return $this->hasMany(CreditNote::class)->orderBy('id');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Pdf;
 
+use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Party;
 use App\Models\Tenant;
@@ -56,6 +57,24 @@ class PdfDocuments
             ])->render();
 
             return $this->renderer->render($html);
+        } finally {
+            App::setLocale($original);
+        }
+    }
+
+    public function creditNote(CreditNote $note, Tenant $tenant, string $locale): string
+    {
+        $original = App::getLocale();
+        App::setLocale($locale);
+
+        try {
+            $note->loadMissing(['invoice.party', 'invoice.items']);
+
+            return $this->renderer->render(view('pdf.credit-note', [
+                'tenant' => $tenant,
+                'note' => $note,
+                'invoice' => $note->invoice,
+            ])->render());
         } finally {
             App::setLocale($original);
         }

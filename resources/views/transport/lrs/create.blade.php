@@ -6,6 +6,7 @@
 @csrf
 <div class="row">
 <div><label for="lr_date">{{ __('transport.lr_date') }}</label><input id="lr_date" type="date" name="lr_date" required value="{{ old('lr_date', today()->toDateString()) }}"></div>
+<div><label for="eway_bill_no">{{ __('transport.eway_bill_no') }}</label><input id="eway_bill_no" name="eway_bill_no" maxlength="50" value="{{ old('eway_bill_no') }}"></div>
 <div><label for="trip_id">{{ __('transport.trip_optional') }}</label><select id="trip_id" name="trip_id"><option value="">—</option>@foreach ($trips as $t)<option value="{{ $t->id }}" @selected((int) old('trip_id', $tripId) === $t->id)>{{ $t->vehicle?->registration }} · {{ $t->started_on?->format('d/m/Y') }}</option>@endforeach</select></div>
 <div><label for="consignor_party_id">{{ __('transport.consignor') }}</label><select id="consignor_party_id" name="consignor_party_id" required>@foreach ($parties as $p)<option value="{{ $p->id }}" @selected((int) old('consignor_party_id') === $p->id)>{{ $p->name }}</option>@endforeach</select></div>
 </div>

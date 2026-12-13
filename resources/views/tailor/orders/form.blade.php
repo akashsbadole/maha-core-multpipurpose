@@ -17,6 +17,9 @@
 </select></div>
 <div><label for="delivery_on">{{ __('tailor.delivery_on') }}</label><input id="delivery_on" type="date" name="delivery_on" required value="{{ old('delivery_on') }}"></div>
 <div><label for="rush_pct">{{ __('tailor.rush_pct') }}</label><input id="rush_pct" type="number" step="0.01" min="0" max="100" name="rush_pct" value="{{ old('rush_pct', 0) }}"></div>
+<div><label for="trial_on">{{ __('tailor.trial_on') }}</label><input id="trial_on" type="date" name="trial_on" value="{{ old('trial_on') }}"></div>
+<div><label for="order_type">{{ __('tailor.order_type') }}</label><select id="order_type" name="order_type">@foreach (\App\Tailor\Models\Order::ORDER_TYPES as $ot)<option value="{{ $ot }}" @selected(old('order_type', $original?->order_type ?? 'standard') === $ot)>{{ __('tailor.otype_'.$ot) }}</option>@endforeach</select></div>
+<div><label for="deposit">{{ __('tailor.deposit') }}</label><input id="deposit" type="number" step="0.01" min="0" name="deposit" value="{{ old('deposit') }}"></div>
 <div><label for="worker_id">{{ __('tailor.worker') }}</label><select id="worker_id" name="worker_id"><option value="">—</option>
 @foreach ($workers as $w)<option value="{{ $w->id }}" @selected((int) old('worker_id', $original?->worker_id) === $w->id)>{{ $w->name }}</option>@endforeach
 </select></div>
@@ -29,6 +32,8 @@
 <div><label>{{ __('tailor.item_charge') }}<input type="number" step="0.01" min="0" name="items[{{ $i }}][charge]" value="{{ isset($original?->items[$i]) ? \App\Support\Money::rupees($original->items[$i]->charge_paise) : '' }}"></label></div>
 <div><label>{{ __('tailor.item_worker') }}<select name="items[{{ $i }}][worker_id]"><option value="">—</option>@foreach ($workers as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select></label></div>
 <div><label>{{ __('tailor.item_piece_rate') }}<input type="number" step="0.01" min="0" name="items[{{ $i }}][piece_rate]"></label></div>
+<div><label>{{ __('tailor.fabric') }}<select name="items[{{ $i }}][fabric_id]"><option value="">—</option>@foreach ($fabrics as $f)<option value="{{ $f->id }}">{{ $f->name }} ({{ $f->qty_meters }}m)</option>@endforeach</select></label></div>
+<div><label>{{ __('tailor.fabric_meters') }}<input type="number" step="0.001" min="0" name="items[{{ $i }}][fabric_meters]"></label></div>
 </div>
 @endfor
 <div class="actions"><button class="btn">{{ __('messages.save') }}</button><a class="btn secondary" href="{{ route('tailor.orders.index') }}">{{ __('messages.cancel') }}</a></div>

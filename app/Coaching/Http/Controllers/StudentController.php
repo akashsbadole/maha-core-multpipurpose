@@ -53,15 +53,11 @@ class StudentController extends Controller
         ]);
 
         $student = DB::transaction(function () use ($data) {
-            $partyId = $data['party_id'] ?? null;
-            if (! $partyId && filled($data['guardian_name'] ?? null)) {
-                $phone = Phone::normalize($data['guardian_phone'] ?? null);
-                $party = $phone
-                    ? Party::where('phone', $phone)->first()
-                    : null;
-                $party ??= Party::create(['name' => trim($data['guardian_name']), 'phone' => $phone]);
-                $partyId = $party->id;
-            }
+            $partyId = app(\App\Services\PartyResolver::class)->resolve(
+                $data['party_id'] ?? null,
+                $data['guardian_name'] ?? null,
+                $data['guardian_phone'] ?? null,
+            )?->id;
             if (! $partyId) {
                 throw ValidationException::withMessages(['party_id' => __('coaching.guardian_required')]);
             }

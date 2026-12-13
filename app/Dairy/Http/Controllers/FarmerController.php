@@ -44,13 +44,11 @@ class FarmerController extends Controller
             throw ValidationException::withMessages(['code' => __('dairy.code_taken')]);
         }
 
-        $partyId = $data['party_id'] ?? null;
-        if (! $partyId && filled($data['name'] ?? null)) {
-            $phone = Phone::normalize($data['phone'] ?? null);
-            $party = ($phone ? Party::where('phone', $phone)->first() : null)
-                ?? Party::create(['name' => trim($data['name']), 'phone' => $phone]);
-            $partyId = $party->id;
-        }
+        $partyId = app(\App\Services\PartyResolver::class)->resolve(
+            $data['party_id'] ?? null,
+            $data['name'] ?? null,
+            $data['phone'] ?? null,
+        )?->id;
         if (! $partyId) {
             throw ValidationException::withMessages(['party_id' => __('dairy.farmer_required')]);
         }

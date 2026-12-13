@@ -20,7 +20,7 @@ class Lead extends Model
     public const INTENTS = ['buy', 'rent'];
 
     protected $fillable = [
-        'name', 'phone', 'source', 'intent', 'budget_min_paise', 'budget_max_paise',
+        'name', 'phone', 'source', 'assigned_agent', 'intent', 'budget_min_paise', 'budget_max_paise',
         'locality', 'bhk', 'notes', 'stage', 'lost_reason', 'next_follow_up_on',
     ];
 

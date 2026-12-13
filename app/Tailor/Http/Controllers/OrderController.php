@@ -54,6 +54,7 @@ class OrderController extends Controller
             'parties' => Party::orderBy('name')->get(['id', 'name', 'phone']),
             'workers' => Worker::orderBy('name')->get(),
             'types' => GarmentFields::TYPES,
+            'fabrics' => \App\Tailor\Models\Fabric::orderBy('name')->get(),
         ]);
     }
 
@@ -64,6 +65,9 @@ class OrderController extends Controller
             'garment_type' => ['required', Rule::in(GarmentFields::TYPES)],
             'fabric_source' => ['required', Rule::in(Order::FABRIC_SOURCES)],
             'delivery_on' => ['required', 'date'],
+            'trial_on' => ['nullable', 'date'],
+            'order_type' => ['nullable', Rule::in(Order::ORDER_TYPES)],
+            'deposit' => ['nullable', 'numeric', 'min:0'],
             'rush_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'worker_id' => ['nullable', 'integer', Rule::exists('tailor_workers', 'id')->where('tenant_id', app(TenantContext::class)->id())],
             'original_order_id' => ['nullable', 'integer', Rule::exists('tailor_orders', 'id')->where('tenant_id', app(TenantContext::class)->id())],
@@ -72,6 +76,8 @@ class OrderController extends Controller
             'items.*.charge' => ['nullable', 'numeric', 'min:0'],
             'items.*.worker_id' => ['nullable', 'integer'],
             'items.*.piece_rate' => ['nullable', 'numeric', 'min:0'],
+            'items.*.fabric_id' => ['nullable', 'integer'],
+            'items.*.fabric_meters' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $items = array_values(array_filter($data['items'], fn ($i) => trim((string) ($i['description'] ?? '')) !== '' || (float) ($i['charge'] ?? 0) > 0));
@@ -84,6 +90,9 @@ class OrderController extends Controller
             'garment_type' => $data['garment_type'],
             'fabric_source' => $data['fabric_source'],
             'delivery_on' => $data['delivery_on'],
+            'trial_on' => $data['trial_on'] ?? null,
+            'order_type' => $data['order_type'] ?? 'standard',
+            'deposit' => $data['deposit'] ?? 0,
             'rush_pct' => $data['rush_pct'] ?? 0,
             'worker_id' => $data['worker_id'] ?? null,
             'original_order_id' => $data['original_order_id'] ?? null,
@@ -95,7 +104,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['party', 'worker', 'items.worker', 'invoice', 'profile', 'originalOrder']);
+        $order->load(['party', 'worker', 'items.worker', 'items.fabric', 'invoice', 'profile', 'originalOrder']);
 
         return view('tailor.orders.show', [
             'order' => $order,

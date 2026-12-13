@@ -9,6 +9,7 @@
 <a class="btn secondary" href="{{ route('dairy.cycles.index') }}">{{ __('dairy.cycles_title') }}</a>
 <a class="btn secondary" href="{{ route('dairy.passbook.index') }}">{{ __('dairy.passbook_title') }}</a>
 <a class="btn secondary" href="{{ route('dairy.produce.index') }}">{{ __('dairy.produce_title') }}</a>
+<a class="btn secondary" href="{{ route('dairy.shares.index') }}">{{ __('dairy.shares_title') }}</a>
 </div>
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('dairy.code') }}</th><th scope="col">{{ __('dairy.farmer') }}</th><th scope="col">{{ __('dairy.village') }}</th><th scope="col" class="no-print"></th></tr></thead>
