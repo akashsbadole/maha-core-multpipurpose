@@ -27,6 +27,10 @@
                 @endforeach
             </select>
         </div>
+        <div>
+            <label for="due_date">{{ __('messages.due_date') }}</label>
+            <input type="date" id="due_date" name="due_date" value="{{ old('due_date') }}">
+        </div>
     </div>
 
     <datalist id="meds">

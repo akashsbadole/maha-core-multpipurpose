@@ -74,32 +74,42 @@ class QuoteService
      */
     public function accept(Quote $quote, ?string $issueDate = null): Invoice
     {
-        $booking = $quote->booking;
+        return DB::transaction(function () use ($quote, $issueDate) {
+            $locked = Quote::whereKey($quote->getKey())->lockForUpdate()
+                ->with(['lines', 'booking.party', 'booking.invoice'])
+                ->firstOrFail();
 
-        if ($booking->invoice !== null && $quote->status === 'accepted') {
-            return $booking->invoice;
-        }
+            $booking = Booking::whereKey($locked->booking_id)->lockForUpdate()->firstOrFail();
+            $booking->load('invoice');
 
-        $quote->loadMissing('lines');
-        if ($quote->lines->isEmpty()) {
-            throw new InvalidArgumentException('A quote without lines cannot be accepted.');
-        }
+            // Booking already invoiced (this quote, or an earlier accepted one):
+            // return the existing invoice; never create a second one.
+            if ($booking->invoice !== null) {
+                if ($locked->status !== 'accepted') {
+                    $locked->update(['status' => 'accepted']);
+                }
 
-        $invoice = $this->invoices->create($booking->party, [
-            'issue_date' => $issueDate ?? today()->toDateString(),
-            'lines' => $quote->lines->map(fn ($l) => [
-                'description' => $l->description,
-                'qty' => (float) $l->qty,
-                'rate' => Money::rupees((int) $l->rate_paise),
-                'gst_rate' => (string) $l->gst_rate,
-            ])->all(),
-        ]);
+                return $booking->invoice;
+            }
 
-        DB::transaction(function () use ($quote, $booking, $invoice) {
-            $quote->update(['status' => 'accepted']);
+            if ($locked->lines->isEmpty()) {
+                throw new InvalidArgumentException('A quote without lines cannot be accepted.');
+            }
+
+            $invoice = $this->invoices->create($locked->booking->party, [
+                'issue_date' => $issueDate ?? today()->toDateString(),
+                'lines' => $locked->lines->map(fn ($l) => [
+                    'description' => $l->description,
+                    'qty' => (float) $l->qty,
+                    'rate' => Money::rupees((int) $l->rate_paise),
+                    'gst_rate' => (string) $l->gst_rate,
+                ])->all(),
+            ]);
+
+            $locked->update(['status' => 'accepted']);
             $booking->update(['invoice_id' => $invoice->id]);
-        });
 
-        return $invoice;
+            return $invoice;
+        });
     }
 }

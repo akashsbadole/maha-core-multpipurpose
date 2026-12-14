@@ -5,6 +5,7 @@ namespace App\Transport\Services;
 use App\Models\Invoice;
 use App\Models\Party;
 use App\Services\InvoiceService;
+use App\Services\PaymentService;
 use App\Support\Money;
 use App\Transport\Models\Lr;
 use Illuminate\Support\Facades\DB;
@@ -12,8 +13,10 @@ use InvalidArgumentException;
 
 class BillingService
 {
-    public function __construct(private readonly InvoiceService $invoices)
-    {
+    public function __construct(
+        private readonly InvoiceService $invoices,
+        private readonly PaymentService $payments,
+    ) {
     }
 
     /**
@@ -22,8 +25,9 @@ class BillingService
      * description carries the LR number); each LR is then linked to the invoice.
      *
      * @param  array<int,int>  $lrIds
+     * @param  int|float|string|null  $collectRupees  amount collected at billing time (rupees), recorded capped at the invoice due
      */
-    public function billLrs(int $partyId, array $lrIds, string $issueDate): Invoice
+    public function billLrs(int $partyId, array $lrIds, string $issueDate, int|float|string|null $collectRupees = null, ?string $method = null): Invoice
     {
         $party = Party::whereKey($partyId)->first()
             ?? throw new InvalidArgumentException('Party not found for this business.');
@@ -33,7 +37,7 @@ class BillingService
             throw new InvalidArgumentException('Select at least one LR to bill.');
         }
 
-        return DB::transaction(function () use ($party, $ids, $issueDate) {
+        return DB::transaction(function () use ($party, $ids, $issueDate, $collectRupees, $method) {
             $lrs = Lr::whereIn('id', $ids)
                 ->where('consignor_party_id', $party->id)
                 ->where('freight_type', Lr::FREIGHT_TO_BE_BILLED)
@@ -47,11 +51,13 @@ class BillingService
             }
 
             $lines = [];
+            $billed = [];
             foreach ($lrs as $lr) {
                 $total = $lr->totalPaise();
                 if ($total <= 0) {
                     continue;
                 }
+                $billed[] = $lr;
                 $lines[] = [
                     'description' => 'Freight — LR ' . $lr->number . ' (' . $lr->from_place . ' → ' . $lr->to_place . ')',
                     'qty' => '1',
@@ -66,12 +72,23 @@ class BillingService
 
             $invoice = $this->invoices->create($party, [
                 'issue_date' => $issueDate,
-                'notes' => 'Transport freight — ' . $lrs->pluck('number')->implode(', '),
+                'notes' => 'Transport freight — ' . collect($billed)->pluck('number')->implode(', '),
                 'lines' => $lines,
             ]);
 
-            foreach ($lrs as $lr) {
+            foreach ($billed as $lr) {
                 $lr->update(['invoice_id' => $invoice->id]);
+            }
+
+            $collectPaise = $collectRupees === null ? 0 : Money::toPaise($collectRupees);
+            if ($collectPaise > 0) {
+                $record = min($collectPaise, $invoice->fresh()->duePaise());
+                if ($record > 0) {
+                    $this->payments->record($party, $record, [
+                        'method' => $method ?? 'cash',
+                        'paid_on' => $issueDate,
+                    ], $invoice->id);
+                }
             }
 
             return $invoice;

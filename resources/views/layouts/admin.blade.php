@@ -38,6 +38,18 @@
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01M12 7h.01"/></svg>
                 <span>{{ __('admin.nav_tenants') }}</span>
             </a>
+            @php
+                $supportOpen = \Illuminate\Support\Facades\Schema::hasTable('support_tickets') ? app(\App\Services\SupportService::class)->adminOpenCount() : 0;
+                $errorsOpen = \Illuminate\Support\Facades\Schema::hasTable('error_issues') ? \App\Models\ErrorIssue::unresolved()->count() : 0;
+            @endphp
+            <a href="{{ route('admin.support.index') }}" @if (request()->routeIs('admin.support.*')) aria-current="page" @endif>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>{{ __('admin.nav_support') }}@if ($supportOpen > 0) ({{ $supportOpen }})@endif</span>
+            </a>
+            <a href="{{ route('admin.errors.index') }}" @if (request()->routeIs('admin.errors.*')) aria-current="page" @endif>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span>{{ __('admin.nav_errors') }}@if ($errorsOpen > 0) ({{ $errorsOpen }})@endif</span>
+            </a>
         </nav>
         <div class="adm-sidebar-foot">
             @if (auth()->user())

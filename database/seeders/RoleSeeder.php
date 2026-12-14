@@ -20,7 +20,7 @@ class RoleSeeder extends Seeder
      * Idempotent: tenants are keyed by slug and users by stored 91-form
      * phone via updateOrCreate.
      *
-     * Seeds 5 demo tenants and 18 users: 2 platform super admins
+     * Seeds 16 demo tenants (one per Tenant::TYPES module) and 51 users: 2 platform super admins
      * (tenant_id null, land on /admin), and per tenant an owner, a
      * staff member and a read-only viewer — plus one custom-permission
      * demo staff user (Retail Manager, in Demo Retail Store) whose
@@ -55,6 +55,8 @@ class RoleSeeder extends Seeder
             $userCount++;
         }
 
+        // Phone groups are spaced by 100 (…0101 owner, …0102 staff, …0103 viewer).
+        // The 9xx group is skipped: 919000000900/901 belong to the platform admins above.
         $matrix = [
             [
                 'name' => 'Demo Retail Store',
@@ -95,6 +97,94 @@ class RoleSeeder extends Seeder
                 'owner' => ['phone' => '919000000501', 'name' => 'General Owner', 'password' => 'OtherOwner@123'],
                 'staff' => ['phone' => '919000000502', 'name' => 'General Staff', 'password' => 'OtherStaff@123'],
                 'viewer' => ['phone' => '919000000503', 'name' => 'Other Viewer', 'password' => 'OtherViewer@123'],
+            ],
+            [
+                'name' => 'Demo Coaching Classes',
+                'slug' => 'demo-coaching',
+                'business_type' => 'coaching',
+                'owner' => ['phone' => '919000000601', 'name' => 'Coaching Owner', 'password' => 'CoachingOwner@123'],
+                'staff' => ['phone' => '919000000602', 'name' => 'Coaching Staff', 'password' => 'CoachingStaff@123'],
+                'viewer' => ['phone' => '919000000603', 'name' => 'Coaching Viewer', 'password' => 'CoachingViewer@123'],
+            ],
+            [
+                'name' => 'Demo Gym & Yoga',
+                'slug' => 'demo-gym',
+                'business_type' => 'gym',
+                'owner' => ['phone' => '919000000701', 'name' => 'Gym Owner', 'password' => 'GymOwner@123'],
+                'staff' => ['phone' => '919000000702', 'name' => 'Gym Staff', 'password' => 'GymStaff@123'],
+                'viewer' => ['phone' => '919000000703', 'name' => 'Gym Viewer', 'password' => 'GymViewer@123'],
+            ],
+            [
+                'name' => 'Demo Wedding Hall & Events',
+                'slug' => 'demo-events',
+                'business_type' => 'events',
+                'owner' => ['phone' => '919000000801', 'name' => 'Events Owner', 'password' => 'EventsOwner@123'],
+                'staff' => ['phone' => '919000000802', 'name' => 'Events Staff', 'password' => 'EventsStaff@123'],
+                'viewer' => ['phone' => '919000000803', 'name' => 'Events Viewer', 'password' => 'EventsViewer@123'],
+            ],
+            [
+                'name' => 'Demo Tailor & Boutique',
+                'slug' => 'demo-tailor',
+                'business_type' => 'tailor',
+                'owner' => ['phone' => '919000001001', 'name' => 'Tailor Owner', 'password' => 'TailorOwner@123'],
+                'staff' => ['phone' => '919000001002', 'name' => 'Tailor Staff', 'password' => 'TailorStaff@123'],
+                'viewer' => ['phone' => '919000001003', 'name' => 'Tailor Viewer', 'password' => 'TailorViewer@123'],
+            ],
+            [
+                'name' => 'Demo Salon & Services',
+                'slug' => 'demo-salon',
+                'business_type' => 'salon',
+                'owner' => ['phone' => '919000001101', 'name' => 'Salon Owner', 'password' => 'SalonOwner@123'],
+                'staff' => ['phone' => '919000001102', 'name' => 'Salon Staff', 'password' => 'SalonStaff@123'],
+                'viewer' => ['phone' => '919000001103', 'name' => 'Salon Viewer', 'password' => 'SalonViewer@123'],
+            ],
+            [
+                'name' => 'Demo Agri Input Dealer',
+                'slug' => 'demo-agri',
+                'business_type' => 'agri',
+                'owner' => ['phone' => '919000001201', 'name' => 'Agri Owner', 'password' => 'AgriOwner@123'],
+                'staff' => ['phone' => '919000001202', 'name' => 'Agri Staff', 'password' => 'AgriStaff@123'],
+                'viewer' => ['phone' => '919000001203', 'name' => 'Agri Viewer', 'password' => 'AgriViewer@123'],
+            ],
+            [
+                'name' => 'Demo Dairy & Produce Trader',
+                'slug' => 'demo-dairy',
+                'business_type' => 'dairy',
+                'owner' => ['phone' => '919000001301', 'name' => 'Dairy Owner', 'password' => 'DairyOwner@123'],
+                'staff' => ['phone' => '919000001302', 'name' => 'Dairy Staff', 'password' => 'DairyStaff@123'],
+                'viewer' => ['phone' => '919000001303', 'name' => 'Dairy Viewer', 'password' => 'DairyViewer@123'],
+            ],
+            [
+                'name' => 'Demo Small Transport',
+                'slug' => 'demo-transport',
+                'business_type' => 'transport',
+                'owner' => ['phone' => '919000001401', 'name' => 'Transport Owner', 'password' => 'TransportOwner@123'],
+                'staff' => ['phone' => '919000001402', 'name' => 'Transport Staff', 'password' => 'TransportStaff@123'],
+                'viewer' => ['phone' => '919000001403', 'name' => 'Transport Viewer', 'password' => 'TransportViewer@123'],
+            ],
+            [
+                'name' => 'Demo Builder & Contractor',
+                'slug' => 'demo-builder',
+                'business_type' => 'builder',
+                'owner' => ['phone' => '919000001501', 'name' => 'Builder Owner', 'password' => 'BuilderOwner@123'],
+                'staff' => ['phone' => '919000001502', 'name' => 'Builder Staff', 'password' => 'BuilderStaff@123'],
+                'viewer' => ['phone' => '919000001503', 'name' => 'Builder Viewer', 'password' => 'BuilderViewer@123'],
+            ],
+            [
+                'name' => 'Demo Photo Studio',
+                'slug' => 'demo-photographer',
+                'business_type' => 'photographer',
+                'owner' => ['phone' => '919000001601', 'name' => 'Photographer Owner', 'password' => 'PhotographerOwner@123'],
+                'staff' => ['phone' => '919000001602', 'name' => 'Photographer Staff', 'password' => 'PhotographerStaff@123'],
+                'viewer' => ['phone' => '919000001603', 'name' => 'Photographer Viewer', 'password' => 'PhotographerViewer@123'],
+            ],
+            [
+                'name' => 'Demo Property Broker',
+                'slug' => 'demo-broker',
+                'business_type' => 'broker',
+                'owner' => ['phone' => '919000001701', 'name' => 'Broker Owner', 'password' => 'BrokerOwner@123'],
+                'staff' => ['phone' => '919000001702', 'name' => 'Broker Staff', 'password' => 'BrokerStaff@123'],
+                'viewer' => ['phone' => '919000001703', 'name' => 'Broker Viewer', 'password' => 'BrokerViewer@123'],
             ],
         ];
 

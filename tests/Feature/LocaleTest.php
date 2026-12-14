@@ -38,6 +38,21 @@ class LocaleTest extends TestCase
         }
     }
 
+    public function test_landing_shows_all_business_type_tabs_and_panels(): void
+    {
+        $response = $this->withSession(['locale' => 'en'])->get('/landing')->assertOk();
+
+        foreach (['Coaching', 'Gym', 'Events', 'Tailor', 'Salon', 'Agri Inputs', 'Dairy', 'Transport', 'Builder', 'Studio', 'Broker'] as $tab) {
+            $response->assertSee($tab);
+        }
+
+        foreach (['Coaching classes', 'Gym & yoga', 'Wedding halls & events', 'Tailors & boutiques', 'Salons & local services', 'Agri input dealers', 'Dairy & produce traders', 'Small transport operators', 'Builders & contractors', 'Photographers & studios', 'Property brokers'] as $title) {
+            $response->assertSee($title);
+        }
+
+        $response->assertDontSee("{ {'landing.tab_", false);
+    }
+
     public function test_guest_layout_language_link_cycles_to_the_next_locale(): void
     {
         $cases = [

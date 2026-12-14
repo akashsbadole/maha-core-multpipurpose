@@ -35,13 +35,16 @@ class RoleCredentialsTest extends TestCase
         return $this->post('/login', ['phone' => $mobile, 'password' => $password]);
     }
 
-    public function test_seeder_creates_five_tenants_and_eighteen_users(): void
+    public function test_seeder_creates_sixteen_tenants_and_fiftyone_users(): void
     {
-        $this->assertSame(5, Tenant::count());
-        $this->assertSame(18, User::count());
+        $this->assertSame(16, Tenant::count());
+        $this->assertSame(51, User::count());
 
-        foreach (['demo-retail', 'demo-society', 'demo-pharmacy', 'demo-clinic', 'demo-other'] as $slug) {
-            $this->assertDatabaseHas('tenants', ['slug' => $slug]);
+        // One demo tenant per module type, each with exactly one owner.
+        foreach (Tenant::TYPES as $type) {
+            $this->assertDatabaseHas('tenants', ['slug' => 'demo-'.$type, 'business_type' => $type]);
+            $tenant = Tenant::where('slug', 'demo-'.$type)->firstOrFail();
+            $this->assertSame(1, User::where('tenant_id', $tenant->id)->where('role', 'owner')->count(), "Module {$type} must have exactly one seeded owner.");
         }
 
         // Platform accounts: no tenant, super_admin, role-default
@@ -59,7 +62,7 @@ class RoleCredentialsTest extends TestCase
         $this->assertSame('Platform Support', $this->userByPhone('919000000901')->name);
 
         // Every seeded user is active.
-        $this->assertSame(18, User::where('is_active', true)->count());
+        $this->assertSame(51, User::where('is_active', true)->count());
 
         // Viewer: tenant set, role defaults (permissions null).
         $retail = Tenant::where('slug', 'demo-retail')->firstOrFail();
@@ -208,8 +211,8 @@ class RoleCredentialsTest extends TestCase
     {
         (new RoleSeeder())->run();
 
-        $this->assertSame(5, Tenant::count());
-        $this->assertSame(18, User::count());
+        $this->assertSame(16, Tenant::count());
+        $this->assertSame(51, User::count());
         $this->assertSame(1, User::where('phone', '919000000900')->count());
         $this->assertSame(1, User::where('phone', '919000000104')->count());
     }

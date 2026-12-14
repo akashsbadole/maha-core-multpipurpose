@@ -44,7 +44,7 @@ return [
     'run_billing' => 'Generate monthly fees',
     'period' => 'Period (YYYY-MM)',
     'issue_date' => 'Bill date',
-    'billing_done' => 'Created :created bills (:already_billed already billed).',
+    'billing_done' => 'Created :created bills (:already_billed already billed, :skipped skipped).',
     'instalment' => 'Charge instalment',
     'due_date' => 'Due date',
     'description' => 'Description',

@@ -118,7 +118,7 @@
                     </li>
                 </ul>
 
-                <p class="lp-hero-types">{{ __('landing.hero_types_prefix') }} <strong>{{ __('landing.hero_types_retail') }}</strong> <span aria-hidden="true">·</span> {{ __('landing.hero_types_society') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_pharmacy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_clinic') }}</p>
+                <p class="lp-hero-types">{{ __('landing.hero_types_prefix') }} <strong>{{ __('landing.hero_types_retail') }}</strong> <span aria-hidden="true">·</span> {{ __('landing.hero_types_society') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_pharmacy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_clinic') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_coaching') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_gym') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_events') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_tailor') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_salon') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_agri') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_dairy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_transport') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_builder') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_photographer') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_broker') }}</p>
             </div>
 
             <div class="lp-hero-demo" x-data="{ step: 1 }">
@@ -313,7 +313,8 @@
         </div>
     </section>
 
-    {{-- Modules: business-type switcher --}}
+    {{-- Modules: searchable grid; clicking a card opens its details in a popup. Data-driven on purpose: adding a
+         module = one id in $lpModuleIds + its landing.* keys (tab_/tag_/label_/{id}_title/{id}_body/{id}_li_1..5). --}}
     <section class="lp-section lp-section-alt" id="modules">
         <div class="lp-container">
             <div class="lp-section-head lp-reveal" x-intersect.once="$el.classList.add('is-in')">
@@ -322,250 +323,69 @@
                 <p>{{ __('landing.modules_sub') }}</p>
             </div>
 
-            <div class="lp-tabs" x-data="{ tab: 'retail', tabs: ['retail', 'society', 'pharmacy', 'clinic', 'coaching', 'gym', 'events', 'tailor', 'salon', 'agri', 'dairy', 'transport', 'builder', 'photographer', 'broker', 'core'], move(d) { let i = (this.tabs.indexOf(this.tab) + d + this.tabs.length) % this.tabs.length; this.tab = this.tabs[i]; this.$nextTick(() => { const b = document.getElementById('tab-' + this.tab); if (b) b.focus(); }); } }">
-                <div class="lp-tablist" role="tablist" aria-label="{{ __('landing.business_type') }}">
-                    <button type="button" role="tab" id="tab-retail" aria-controls="panel-retail" :aria-selected="(tab === 'retail').toString()" :tabindex="tab === 'retail' ? 0 : -1" @click="tab = 'retail'" @keydown.arrow-right="tab = 'retail'; move(1)" @keydown.arrow-left="tab = 'retail'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{{ __('landing.tab_retail') }}</button>
-                    <button type="button" role="tab" id="tab-society" aria-controls="panel-society" :aria-selected="(tab === 'society').toString()" :tabindex="tab === 'society' ? 0 : -1" @click="tab = 'society'" @keydown.arrow-right="tab = 'society'; move(1)" @keydown.arrow-left="tab = 'society'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{{ __('landing.tab_society') }}</button>
-                    <button type="button" role="tab" id="tab-pharmacy" aria-controls="panel-pharmacy" :aria-selected="(tab === 'pharmacy').toString()" :tabindex="tab === 'pharmacy' ? 0 : -1" @click="tab = 'pharmacy'" @keydown.arrow-right="tab = 'pharmacy'; move(1)" @keydown.arrow-left="tab = 'pharmacy'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{{ __('landing.tab_pharmacy') }}</button>
-                    <button type="button" role="tab" id="tab-clinic" aria-controls="panel-clinic" :aria-selected="(tab === 'clinic').toString()" :tabindex="tab === 'clinic' ? 0 : -1" @click="tab = 'clinic'" @keydown.arrow-right="tab = 'clinic'; move(1)" @keydown.arrow-left="tab = 'clinic'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{{ __('landing.tab_clinic') }}</button>
-                    <button type="button" role="tab" id="tab-coaching" aria-controls="panel-coaching" :aria-selected="(tab === 'coaching').toString()" :tabindex="tab === 'coaching' ? 0 : -1" @click="tab = 'coaching'" @keydown.arrow-right="tab = 'coaching'; move(1)" @keydown.arrow-left="tab = 'coaching'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'gym'">{ {'landing.tab_coaching' } }</button>
-<button type="button" role="tab" id="tab-gym" aria-controls="panel-gym" :aria-selected="(tab === 'gym').toString()" :tabindex="tab === 'gym' ? 0 : -1" @click="tab = 'gym'" @keydown.arrow-right="tab = 'gym'; move(1)" @keydown.arrow-left="tab = 'gym'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'events'">{ {'landing.tab_gym' } }</button>
-<button type="button" role="tab" id="tab-events" aria-controls="panel-events" :aria-selected="(tab === 'events').toString()" :tabindex="tab === 'events' ? 0 : -1" @click="tab = 'events'" @keydown.arrow-right="tab = 'events'; move(1)" @keydown.arrow-left="tab = 'events'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'tailor'">{ {'landing.tab_events' } }</button>
-<button type="button" role="tab" id="tab-tailor" aria-controls="panel-tailor" :aria-selected="(tab === 'tailor').toString()" :tabindex="tab === 'tailor' ? 0 : -1" @click="tab = 'tailor'" @keydown.arrow-right="tab = 'tailor'; move(1)" @keydown.arrow-left="tab = 'tailor'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'salon'">{ {'landing.tab_tailor' } }</button>
-<button type="button" role="tab" id="tab-salon" aria-controls="panel-salon" :aria-selected="(tab === 'salon').toString()" :tabindex="tab === 'salon' ? 0 : -1" @click="tab = 'salon'" @keydown.arrow-right="tab = 'salon'; move(1)" @keydown.arrow-left="tab = 'salon'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'agri'">{ {'landing.tab_salon' } }</button>
-<button type="button" role="tab" id="tab-agri" aria-controls="panel-agri" :aria-selected="(tab === 'agri').toString()" :tabindex="tab === 'agri' ? 0 : -1" @click="tab = 'agri'" @keydown.arrow-right="tab = 'agri'; move(1)" @keydown.arrow-left="tab = 'agri'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'dairy'">{ {'landing.tab_agri' } }</button>
-<button type="button" role="tab" id="tab-dairy" aria-controls="panel-dairy" :aria-selected="(tab === 'dairy').toString()" :tabindex="tab === 'dairy' ? 0 : -1" @click="tab = 'dairy'" @keydown.arrow-right="tab = 'dairy'; move(1)" @keydown.arrow-left="tab = 'dairy'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'transport'">{ {'landing.tab_dairy' } }</button>
-<button type="button" role="tab" id="tab-transport" aria-controls="panel-transport" :aria-selected="(tab === 'transport').toString()" :tabindex="tab === 'transport' ? 0 : -1" @click="tab = 'transport'" @keydown.arrow-right="tab = 'transport'; move(1)" @keydown.arrow-left="tab = 'transport'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'builder'">{ {'landing.tab_transport' } }</button>
-<button type="button" role="tab" id="tab-builder" aria-controls="panel-builder" :aria-selected="(tab === 'builder').toString()" :tabindex="tab === 'builder' ? 0 : -1" @click="tab = 'builder'" @keydown.arrow-right="tab = 'builder'; move(1)" @keydown.arrow-left="tab = 'builder'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'photographer'">{ {'landing.tab_builder' } }</button>
-<button type="button" role="tab" id="tab-photographer" aria-controls="panel-photographer" :aria-selected="(tab === 'photographer').toString()" :tabindex="tab === 'photographer' ? 0 : -1" @click="tab = 'photographer'" @keydown.arrow-right="tab = 'photographer'; move(1)" @keydown.arrow-left="tab = 'photographer'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'broker'">{ {'landing.tab_photographer' } }</button>
-<button type="button" role="tab" id="tab-broker" aria-controls="panel-broker" :aria-selected="(tab === 'broker').toString()" :tabindex="tab === 'broker' ? 0 : -1" @click="tab = 'broker'" @keydown.arrow-right="tab = 'broker'; move(1)" @keydown.arrow-left="tab = 'broker'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{ {'landing.tab_broker' } }</button>
-<button type="button" role="tab" id="tab-core" aria-controls="panel-core" :aria-selected="(tab === 'core').toString()" :tabindex="tab === 'core' ? 0 : -1" @click="tab = 'core'" @keydown.arrow-right="tab = 'core'; move(1)" @keydown.arrow-left="tab = 'core'; move(-1)" @keydown.home.prevent="tab = 'retail'" @keydown.end.prevent="tab = 'core'">{{ __('landing.tab_core') }}</button>
+            @php
+                $lpModuleIds = ['retail', 'society', 'pharmacy', 'clinic', 'coaching', 'gym', 'events', 'tailor', 'salon', 'agri', 'dairy', 'transport', 'builder', 'photographer', 'broker', 'core'];
+                $lpModuleTabs = collect($lpModuleIds)->map(function ($id) {
+                    $local = mb_strtolower(__('landing.tab_'.$id).' '.__('landing.tag_'.$id).' '.__('landing.label_'.$id).' '.__('landing.'.$id.'_title'));
+                    $english = mb_strtolower(__('landing.tab_'.$id, [], 'en').' '.__('landing.tag_'.$id, [], 'en').' '.__('landing.label_'.$id, [], 'en').' '.__('landing.'.$id.'_title', [], 'en'));
+                    return ['id' => $id, 'search' => trim($local.' '.$english)];
+                })->values()->all();
+            @endphp
+
+            <div class="lp-tabs" x-data="{ tab: 'retail', open: false, q: '', tabs: @js($lpModuleTabs), showing: @js(__('landing.modules_showing')),
+                isVisible(id) { const t = this.tabs.find(t => t.id === id); const q = this.q.trim().toLowerCase(); return !q || (t && t.search.includes(q)); },
+                visibleTabs() { return this.tabs.filter(t => this.isVisible(t.id)); },
+                countText() { return this.showing.replace(':count', this.visibleTabs().length).replace(':total', this.tabs.length); },
+                openModule(id) { this.tab = id; this.open = true; this.$nextTick(() => { if (this.$refs.moduleClose) this.$refs.moduleClose.focus(); }); },
+                closeModule() { if (!this.open) return; this.open = false; this.$nextTick(() => { const b = document.getElementById('module-' + this.tab); if (b) b.focus(); }); },
+                trapTab(e) { const f = Array.from(this.$refs.moduleDialog.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex=-1])')).filter(el => el.offsetParent !== null); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } },
+                move(d, fromId) { const v = this.visibleTabs(); const i = v.findIndex(t => t.id === fromId); if (i < 0 || !v.length) return; const b = document.getElementById('module-' + v[(i + d + v.length) % v.length].id); if (b) b.focus(); },
+                jump(toEnd) { const v = this.visibleTabs(); if (!v.length) return; const b = document.getElementById('module-' + (toEnd ? v[v.length - 1].id : v[0].id)); if (b) b.focus(); }
+            }">
+                <div class="lp-module-search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" :value="q" @input="q = $event.target.value" placeholder="{{ __('landing.modules_search_placeholder') }}" aria-label="{{ __('landing.modules_search_placeholder') }}" autocomplete="off">
+                    <button type="button" class="lp-module-search-clear" x-show="q" x-cloak @click="q = ''" aria-label="{{ __('landing.modules_search_clear') }}">&times;</button>
+                </div>
+                <p class="lp-module-meta" x-text="countText()" aria-live="polite"></p>
+
+                <div class="lp-module-grid" role="group" aria-label="{{ __('landing.business_type') }}">
+                    @foreach ($lpModuleIds as $lpModuleId)
+                        <button type="button" class="lp-module-card" id="module-{{ $lpModuleId }}" aria-haspopup="dialog" :class="tab === '{{ $lpModuleId }}' && 'is-selected'" @click="openModule('{{ $lpModuleId }}')" @keydown.arrow-right.prevent="move(1, '{{ $lpModuleId }}')" @keydown.arrow-left.prevent="move(-1, '{{ $lpModuleId }}')" @keydown.home.prevent="jump(false)" @keydown.end.prevent="jump(true)" x-show="isVisible('{{ $lpModuleId }}')">
+                            <span class="lp-module-tag">{{ __('landing.tag_'.$lpModuleId) }}</span>
+                            <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_'.$lpModuleId) }}</span>
+                            <strong class="lp-module-card-title">{{ __('landing.'.$lpModuleId.'_title') }}</strong>
+                            <span class="lp-module-card-body">{{ __('landing.'.$lpModuleId.'_body') }}</span>
+                        </button>
+                    @endforeach
                 </div>
 
-                <div class="lp-tabpanels">
-                    <article class="lp-panel" role="tabpanel" id="panel-retail" aria-labelledby="tab-retail" tabindex="0" x-show="tab === 'retail'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_retail') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_retail') }}</span>
-                        <h3>{{ __('landing.retail_title') }}</h3>
-                        <p>{{ __('landing.retail_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.retail_li_1') }}</li>
-                            <li>{{ __('landing.retail_li_2') }}</li>
-                            <li>{{ __('landing.retail_li_3') }}</li>
-                            <li>{{ __('landing.retail_li_4') }}</li>
-                            <li>{{ __('landing.retail_li_5') }}</li>
-                        </ul>
-                    </article>
+                <p class="lp-module-empty" x-show="visibleTabs().length === 0" x-cloak>{{ __('landing.modules_no_results') }}</p>
 
-                    <article class="lp-panel" role="tabpanel" id="panel-society" aria-labelledby="tab-society" tabindex="0" x-show="tab === 'society'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_society') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_society') }}</span>
-                        <h3>{{ __('landing.society_title') }}</h3>
-                        <p>{{ __('landing.society_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.society_li_1') }}</li>
-                            <li>{{ __('landing.society_li_2') }}</li>
-                            <li>{{ __('landing.society_li_3') }}</li>
-                            <li>{{ __('landing.society_li_4') }}</li>
-                            <li>{{ __('landing.society_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-pharmacy" aria-labelledby="tab-pharmacy" tabindex="0" x-show="tab === 'pharmacy'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_pharmacy') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_pharmacy') }}</span>
-                        <h3>{{ __('landing.pharmacy_title') }}</h3>
-                        <p>{{ __('landing.pharmacy_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.pharmacy_li_1') }}</li>
-                            <li>{{ __('landing.pharmacy_li_2') }}</li>
-                            <li>{{ __('landing.pharmacy_li_3') }}</li>
-                            <li>{{ __('landing.pharmacy_li_4') }}</li>
-                            <li>{{ __('landing.pharmacy_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-clinic" aria-labelledby="tab-clinic" tabindex="0" x-show="tab === 'clinic'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_clinic') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_clinic') }}</span>
-                        <h3>{{ __('landing.clinic_title') }}</h3>
-                        <p>{{ __('landing.clinic_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.clinic_li_1') }}</li>
-                            <li>{{ __('landing.clinic_li_2') }}</li>
-                            <li>{{ __('landing.clinic_li_3') }}</li>
-                            <li>{{ __('landing.clinic_li_4') }}</li>
-                            <li>{{ __('landing.clinic_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                                        <article class="lp-panel" role="tabpanel" id="panel-coaching" aria-labelledby="tab-coaching" tabindex="0" x-show="tab === 'coaching'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_coaching') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_coaching') }}</span>
-                        <h3>{{ __('landing.coaching_title') }}</h3>
-                        <p>{{ __('landing.coaching_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.coaching_li_1') }}</li>
-                            <li>{{ __('landing.coaching_li_2') }}</li>
-                            <li>{{ __('landing.coaching_li_3') }}</li>
-                            <li>{{ __('landing.coaching_li_4') }}</li>
-                            <li>{{ __('landing.coaching_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-gym" aria-labelledby="tab-gym" tabindex="0" x-show="tab === 'gym'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_gym') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_gym') }}</span>
-                        <h3>{{ __('landing.gym_title') }}</h3>
-                        <p>{{ __('landing.gym_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.gym_li_1') }}</li>
-                            <li>{{ __('landing.gym_li_2') }}</li>
-                            <li>{{ __('landing.gym_li_3') }}</li>
-                            <li>{{ __('landing.gym_li_4') }}</li>
-                            <li>{{ __('landing.gym_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-events" aria-labelledby="tab-events" tabindex="0" x-show="tab === 'events'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_events') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_events') }}</span>
-                        <h3>{{ __('landing.events_title') }}</h3>
-                        <p>{{ __('landing.events_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.events_li_1') }}</li>
-                            <li>{{ __('landing.events_li_2') }}</li>
-                            <li>{{ __('landing.events_li_3') }}</li>
-                            <li>{{ __('landing.events_li_4') }}</li>
-                            <li>{{ __('landing.events_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-tailor" aria-labelledby="tab-tailor" tabindex="0" x-show="tab === 'tailor'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_tailor') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_tailor') }}</span>
-                        <h3>{{ __('landing.tailor_title') }}</h3>
-                        <p>{{ __('landing.tailor_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.tailor_li_1') }}</li>
-                            <li>{{ __('landing.tailor_li_2') }}</li>
-                            <li>{{ __('landing.tailor_li_3') }}</li>
-                            <li>{{ __('landing.tailor_li_4') }}</li>
-                            <li>{{ __('landing.tailor_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-salon" aria-labelledby="tab-salon" tabindex="0" x-show="tab === 'salon'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_salon') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_salon') }}</span>
-                        <h3>{{ __('landing.salon_title') }}</h3>
-                        <p>{{ __('landing.salon_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.salon_li_1') }}</li>
-                            <li>{{ __('landing.salon_li_2') }}</li>
-                            <li>{{ __('landing.salon_li_3') }}</li>
-                            <li>{{ __('landing.salon_li_4') }}</li>
-                            <li>{{ __('landing.salon_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-agri" aria-labelledby="tab-agri" tabindex="0" x-show="tab === 'agri'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_agri') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_agri') }}</span>
-                        <h3>{{ __('landing.agri_title') }}</h3>
-                        <p>{{ __('landing.agri_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.agri_li_1') }}</li>
-                            <li>{{ __('landing.agri_li_2') }}</li>
-                            <li>{{ __('landing.agri_li_3') }}</li>
-                            <li>{{ __('landing.agri_li_4') }}</li>
-                            <li>{{ __('landing.agri_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-dairy" aria-labelledby="tab-dairy" tabindex="0" x-show="tab === 'dairy'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_dairy') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_dairy') }}</span>
-                        <h3>{{ __('landing.dairy_title') }}</h3>
-                        <p>{{ __('landing.dairy_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.dairy_li_1') }}</li>
-                            <li>{{ __('landing.dairy_li_2') }}</li>
-                            <li>{{ __('landing.dairy_li_3') }}</li>
-                            <li>{{ __('landing.dairy_li_4') }}</li>
-                            <li>{{ __('landing.dairy_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-transport" aria-labelledby="tab-transport" tabindex="0" x-show="tab === 'transport'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_transport') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_transport') }}</span>
-                        <h3>{{ __('landing.transport_title') }}</h3>
-                        <p>{{ __('landing.transport_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.transport_li_1') }}</li>
-                            <li>{{ __('landing.transport_li_2') }}</li>
-                            <li>{{ __('landing.transport_li_3') }}</li>
-                            <li>{{ __('landing.transport_li_4') }}</li>
-                            <li>{{ __('landing.transport_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-builder" aria-labelledby="tab-builder" tabindex="0" x-show="tab === 'builder'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_builder') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_builder') }}</span>
-                        <h3>{{ __('landing.builder_title') }}</h3>
-                        <p>{{ __('landing.builder_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.builder_li_1') }}</li>
-                            <li>{{ __('landing.builder_li_2') }}</li>
-                            <li>{{ __('landing.builder_li_3') }}</li>
-                            <li>{{ __('landing.builder_li_4') }}</li>
-                            <li>{{ __('landing.builder_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-photographer" aria-labelledby="tab-photographer" tabindex="0" x-show="tab === 'photographer'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_photographer') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_photographer') }}</span>
-                        <h3>{{ __('landing.photographer_title') }}</h3>
-                        <p>{{ __('landing.photographer_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.photographer_li_1') }}</li>
-                            <li>{{ __('landing.photographer_li_2') }}</li>
-                            <li>{{ __('landing.photographer_li_3') }}</li>
-                            <li>{{ __('landing.photographer_li_4') }}</li>
-                            <li>{{ __('landing.photographer_li_5') }}</li>
-                        </ul>
-                    </article>
-
-                    <article class="lp-panel" role="tabpanel" id="panel-broker" aria-labelledby="tab-broker" tabindex="0" x-show="tab === 'broker'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_broker') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_broker') }}</span>
-                        <h3>{{ __('landing.broker_title') }}</h3>
-                        <p>{{ __('landing.broker_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.broker_li_1') }}</li>
-                            <li>{{ __('landing.broker_li_2') }}</li>
-                            <li>{{ __('landing.broker_li_3') }}</li>
-                            <li>{{ __('landing.broker_li_4') }}</li>
-                            <li>{{ __('landing.broker_li_5') }}</li>
-                        </ul>
-                    </article>
-
-<article class="lp-panel" role="tabpanel" id="panel-core" aria-labelledby="tab-core" tabindex="0" x-show="tab === 'core'" x-cloak>
-                        <span class="lp-module-tag">{{ __('landing.tag_core') }}</span>
-                        <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_core') }}</span>
-                        <h3>{{ __('landing.core_title') }}</h3>
-                        <p>{{ __('landing.core_body') }}</p>
-                        <ul>
-                            <li>{{ __('landing.core_li_1') }}</li>
-                            <li>{{ __('landing.core_li_2') }}</li>
-                            <li>{{ __('landing.core_li_3') }}</li>
-                            <li>{{ __('landing.core_li_4') }}</li>
-                            <li>{{ __('landing.core_li_5') }}</li>
-                        </ul>
-                    </article>
+                <div class="lp-modal" x-show="open" x-cloak x-effect="document.body.style.overflow = open ? 'hidden' : ''" @keydown.escape.window="closeModule()"
+                    x-transition:enter="lp-modal-enter-active" x-transition:enter-start="lp-modal-enter-from" x-transition:enter-end="lp-modal-enter-to"
+                    x-transition:leave="lp-modal-leave-active" x-transition:leave-start="lp-modal-leave-from" x-transition:leave-end="lp-modal-leave-to">
+                    <div class="lp-modal-backdrop" @click="closeModule()" aria-hidden="true"></div>
+                    <div class="lp-modal-dialog" role="dialog" aria-modal="true" :aria-labelledby="'module-dialog-title-' + tab" x-ref="moduleDialog" @keydown.tab="trapTab($event)"
+                        x-transition:enter="lp-modal-dialog-enter-active" x-transition:enter-start="lp-modal-dialog-enter-from" x-transition:enter-end="lp-modal-dialog-enter-to"
+                        x-transition:leave="lp-modal-dialog-leave-active" x-transition:leave-start="lp-modal-dialog-leave-from" x-transition:leave-end="lp-modal-dialog-leave-to">
+                        <button type="button" class="lp-modal-close" x-ref="moduleClose" @click="closeModule()" aria-label="{{ __('landing.modules_close') }}">&times;</button>
+                        <div class="lp-tabpanels">
+                    @foreach ($lpModuleIds as $lpModuleId)
+                        <article class="lp-panel" id="panel-{{ $lpModuleId }}" tabindex="0" x-show="tab === '{{ $lpModuleId }}'" x-cloak>
+                            <span class="lp-module-tag">{{ __('landing.tag_'.$lpModuleId) }}</span>
+                            <span class="lp-module-label" lang="{{ $labelLang }}">{{ __('landing.label_'.$lpModuleId) }}</span>
+                            <h3 id="module-dialog-title-{{ $lpModuleId }}">{{ __('landing.'.$lpModuleId.'_title') }}</h3>
+                            <p>{{ __('landing.'.$lpModuleId.'_body') }}</p>
+                            <ul>
+                                @for ($lpLi = 1; $lpLi <= 5; $lpLi++)
+                                    <li>{{ __('landing.'.$lpModuleId.'_li_'.$lpLi) }}</li>
+                                @endfor
+                            </ul>
+                        </article>
+                    @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

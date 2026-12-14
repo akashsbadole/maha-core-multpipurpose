@@ -41,18 +41,24 @@ class MembershipService
                 ];
             }
 
+            // Referral discount: 10% off the plan price when the referrer is an active member.
+            // Computed before creation so it is applied inside the invoice transaction,
+            // before any party advance is matched against the gross total.
+            $discount = 0;
+            if ($referredBy && $referredBy->id !== $party->id) {
+                $discount = app(GymFeatureService::class)->referralDiscountPaise($referredBy, (int) $plan->price_paise);
+                $grossPaise = \App\Support\InvoiceCalculator::calculate($lines)['total_paise'];
+                $discount = min($discount, $grossPaise);
+            }
+
             $invoice = $this->invoices->create($party, [
                 'issue_date' => today()->toDateString(),
                 'lines' => $lines,
-            ]);
-
-            // Referral discount: 10% off the plan price when the referrer is an active member.
-            if ($referredBy && $referredBy->id !== $party->id) {
-                $discount = app(GymFeatureService::class)->referralDiscountPaise($referredBy, (int) $plan->price_paise);
-                if ($discount > 0 && $discount <= $invoice->duePaise()) {
-                    $invoice = $this->invoices->applyAdjustment($invoice, -$discount, 'discount', __('gym.referral_discount'));
-                }
-            }
+            ] + ($discount > 0 ? [
+                'adjustment_paise' => -$discount,
+                'adjustment_reason' => 'discount',
+                'adjustment_notes' => __('gym.referral_discount'),
+            ] : []));
 
             $membership = Membership::create([
                 'party_id' => $party->id,
@@ -175,7 +181,7 @@ class MembershipService
     private function collect(Party $party, $invoice, string|int|float $collectRupees, string $method): void
     {
         $amount = Money::toPaise($collectRupees);
-        if ($amount <= 0) {
+        if ($amount <= 0 || $invoice->duePaise() <= 0) {
             return;
         }
         $this->payments->record($party, min($amount, $invoice->duePaise()), [

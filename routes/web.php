@@ -130,6 +130,36 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::post('/staff/{user}/password', [\App\Http\Controllers\StaffController::class, 'resetPassword'])->name('staff.password');
         Route::delete('/staff/{user}', [\App\Http\Controllers\StaffController::class, 'destroy'])->name('staff.destroy');
     });
+
+    Route::middleware('permission:support.use')->group(function () {
+        Route::get('/support', [\App\Http\Controllers\SupportController::class, 'index'])->name('support.index');
+        Route::get('/support/create', [\App\Http\Controllers\SupportController::class, 'create'])->name('support.create');
+        Route::post('/support', [\App\Http\Controllers\SupportController::class, 'store'])->name('support.store');
+        Route::get('/support/{id}', [\App\Http\Controllers\SupportController::class, 'show'])->name('support.show');
+        Route::post('/support/{id}/reply', [\App\Http\Controllers\SupportController::class, 'reply'])->name('support.replies.store');
+        Route::post('/support/{id}/close', [\App\Http\Controllers\SupportController::class, 'close'])->name('support.close');
+        Route::post('/support/{id}/reopen', [\App\Http\Controllers\SupportController::class, 'reopen'])->name('support.reopen');
+    });
+
+    // Catalogue: any signed-in tenant user can view; writes need catalogue.manage.
+    Route::get('/catalogue', [\App\Catalogue\Http\Controllers\EntryController::class, 'index'])->name('catalogue.entries.index');
+    Route::get('/catalogue/enquiries', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'index'])->name('catalogue.enquiries.index');
+    Route::get('/catalogue/enquiries/{enquiry}', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'show'])->name('catalogue.enquiries.show');
+
+    Route::middleware('permission:catalogue.manage')->group(function () {
+        Route::get('/catalogue/create', [\App\Catalogue\Http\Controllers\EntryController::class, 'create'])->name('catalogue.entries.create');
+        Route::post('/catalogue', [\App\Catalogue\Http\Controllers\EntryController::class, 'store'])->name('catalogue.entries.store');
+        Route::get('/catalogue/{entry}/edit', [\App\Catalogue\Http\Controllers\EntryController::class, 'edit'])->name('catalogue.entries.edit');
+        Route::put('/catalogue/{entry}', [\App\Catalogue\Http\Controllers\EntryController::class, 'update'])->name('catalogue.entries.update');
+        Route::delete('/catalogue/{entry}', [\App\Catalogue\Http\Controllers\EntryController::class, 'destroy'])->name('catalogue.entries.destroy');
+        Route::post('/catalogue/{entry}/toggle-active', [\App\Catalogue\Http\Controllers\EntryController::class, 'toggleActive'])->name('catalogue.entries.toggle-active');
+        Route::post('/catalogue/publish-toggle', [\App\Catalogue\Http\Controllers\EntryController::class, 'publish'])->name('catalogue.publish');
+
+        Route::get('/catalogue/enquiries-create', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'create'])->name('catalogue.enquiries.create');
+        Route::post('/catalogue/enquiries', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'store'])->name('catalogue.enquiries.store');
+        Route::put('/catalogue/enquiries/{enquiry}/status', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'updateStatus'])->name('catalogue.enquiries.status');
+        Route::post('/catalogue/enquiries/{enquiry}/convert', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'convert'])->name('catalogue.enquiries.convert');
+    });
 });
 
 // PDFs: staff download / share from inside the app...
@@ -146,3 +176,8 @@ Route::middleware(['signed', 'throttle:60,1'])->prefix('s')->group(function () {
     Route::get('/statement/{party}', [\App\Http\Controllers\PublicShareController::class, 'statement'])->name('share.statement');
     Route::get('/doc/{kind}/{id}', [\App\Http\Controllers\PublicShareController::class, 'document'])->name('share.doc');
 });
+
+// Public business catalogues (no login; only for published tenants).
+Route::get('/catalog/{slug}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'show'])->name('catalogue.public.show');
+Route::post('/catalog/{slug}/enquiries', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'store'])->middleware('throttle:10,1')->name('catalogue.public.store');
+Route::get('/catalog/{slug}/photo/{entry}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'photo'])->name('catalogue.public.photo');

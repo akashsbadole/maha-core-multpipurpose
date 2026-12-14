@@ -6,6 +6,8 @@ return [
     'nav_dashboard' => 'Dashboard',
     'nav_users' => 'Users',
     'nav_tenants' => 'Tenants',
+    'nav_support' => 'Support',
+    'nav_errors' => 'Errors',
     'view_landing' => 'View landing',
     'lang_to_en' => 'Switch language to English',
     'lang_to_mr' => 'Switch language to Marathi',

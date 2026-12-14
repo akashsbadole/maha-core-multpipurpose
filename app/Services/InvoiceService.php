@@ -24,14 +24,30 @@ class InvoiceService
     }
 
     /**
-     * @param  array{issue_date:string, due_date?:?string, notes?:?string, lines:array, tax_inclusive?:bool}  $data
+     * Optional signed `adjustment_paise` (discount/loyalty/scholarship at
+     * creation) is applied inside this transaction, before any party advance
+     * is matched, so a discount is never lost because the advance already
+     * settled the gross total. The resulting total must stay >= 0.
+     *
+     * @param  array{issue_date:string, due_date?:?string, notes?:?string, lines:array, tax_inclusive?:bool, adjustment_paise?:int, adjustment_reason?:?string, adjustment_notes?:?string}  $data
      */
     public function create(Party $party, array $data): Invoice
     {
         $tenant = $this->tenants->get() ?? throw new InvalidArgumentException('No active tenant.');
         $calc = InvoiceCalculator::calculate($data['lines'], (bool) ($data['tax_inclusive'] ?? false));
 
-        return DB::transaction(function () use ($party, $data, $tenant, $calc) {
+        $adjustmentPaise = (int) ($data['adjustment_paise'] ?? 0);
+        $adjustmentReason = $data['adjustment_reason'] ?? null;
+        if ($adjustmentPaise !== 0) {
+            if (! in_array($adjustmentReason, InvoiceAdjustment::REASONS, true)) {
+                throw new InvalidArgumentException('Unknown adjustment reason.');
+            }
+            if ($calc['total_paise'] + $adjustmentPaise < 0) {
+                throw new InvalidArgumentException('Adjustment would reduce the total below zero.');
+            }
+        }
+
+        return DB::transaction(function () use ($party, $data, $tenant, $calc, $adjustmentPaise, $adjustmentReason) {
             $issued = \Illuminate\Support\Carbon::parse($data['issue_date']);
 
             $invoice = Invoice::create([
@@ -41,7 +57,7 @@ class InvoiceService
                 'due_date' => $data['due_date'] ?? null,
                 'subtotal_paise' => $calc['subtotal_paise'],
                 'tax_paise' => $calc['tax_paise'],
-                'total_paise' => $calc['total_paise'],
+                'total_paise' => $calc['total_paise'] + $adjustmentPaise,
                 'paid_paise' => 0,
                 'status' => Invoice::STATUS_UNPAID,
                 'notes' => $data['notes'] ?? null,
@@ -49,6 +65,16 @@ class InvoiceService
             ]);
 
             $invoice->items()->createMany($calc['lines']);
+
+            if ($adjustmentPaise !== 0) {
+                InvoiceAdjustment::create([
+                    'invoice_id' => $invoice->id,
+                    'amount_paise' => $adjustmentPaise,
+                    'reason' => $adjustmentReason,
+                    'notes' => $data['adjustment_notes'] ?? null,
+                    'created_by' => $data['adjustment_created_by'] ?? null,
+                ]);
+            }
 
             $this->applyAdvance($party, $invoice);
 

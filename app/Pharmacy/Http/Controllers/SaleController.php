@@ -56,6 +56,7 @@ class SaleController extends Controller
         $data = $request->validate([
             'party_id' => ['nullable', 'integer', Rule::exists('parties', 'id')->where('tenant_id', $tenantId)],
             'payment_mode' => ['required', Rule::in(['cash', 'upi', 'credit'])],
+            'due_date' => ['nullable', 'date'],
             'lines' => ['required', 'array', 'min:1', 'max:60'],
             'lines.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('tenant_id', $tenantId)],
             'lines.*.qty' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -71,6 +72,7 @@ class SaleController extends Controller
                 filled($data['party_id'] ?? null) ? Party::findOrFail($data['party_id']) : null,
                 array_values($data['lines']),
                 $data['payment_mode'],
+                $data['due_date'] ?? null,
             );
         } catch (InsufficientStock $e) {
             throw ValidationException::withMessages(['lines' => __('pharmacy.insufficient_stock', ['product' => $e->productName, 'available' => $e->available])]);

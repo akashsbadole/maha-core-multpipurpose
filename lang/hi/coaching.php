@@ -44,7 +44,7 @@ return [
     'run_billing' => 'मासिक फीस बिल बनाएँ',
     'period' => 'अवधि (YYYY-MM)',
     'issue_date' => 'बिल तिथि',
-    'billing_done' => ':created बिल बने (:already_billed पहले से)।',
+    'billing_done' => ':created बिल बने (:already_billed पहले से, :skipped छोड़े गए)।',
     'instalment' => 'किस्त बिल करें',
     'due_date' => 'देय तिथि',
     'description' => 'विवरण',

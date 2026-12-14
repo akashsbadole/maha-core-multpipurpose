@@ -24,14 +24,14 @@ class BillingService
      * re-runnable safely: already-billed guardians are skipped and a unique
      * index backs that up.
      *
-     * @return array{created:int, already_billed:int, total_paise:int}
+     * @return array{created:int, already_billed:int, skipped:int, total_paise:int}
      */
     public function generateMonthly(string $period, ?string $issueDate = null): array
     {
         $issueDate ??= CarbonImmutable::createFromFormat('Y-m-d', $period . '-01')->toDateString();
 
         return DB::transaction(function () use ($period, $issueDate) {
-            $result = ['created' => 0, 'already_billed' => 0, 'total_paise' => 0];
+            $result = ['created' => 0, 'already_billed' => 0, 'skipped' => 0, 'total_paise' => 0];
             $billed = CoachingBill::where('period', $period)->pluck('party_id')->flip();
 
             $enrollments = Enrollment::activeForPeriod($period)
@@ -42,6 +42,7 @@ class BillingService
 
             foreach ($byParty as $partyId => $group) {
                 if ($partyId === null || $partyId === '') {
+                    $result['skipped']++;
                     continue;
                 }
                 if ($billed->has((int) $partyId)) {
@@ -75,22 +76,22 @@ class BillingService
                     }
                 }
                 if ($lines === []) {
+                    $result['skipped']++;
                     continue;
                 }
+
+                $grossPaise = \App\Support\InvoiceCalculator::calculate($lines)['total_paise'];
+                $scholarshipPaise = min($discountPaise, $grossPaise);
 
                 $invoice = $this->invoices->create($party, [
                     'issue_date' => $issueDate,
                     'due_date' => $dueDate,
                     'notes' => $period,
                     'lines' => $lines,
-                ]);
-
-                if ($discountPaise > 0) {
-                    $discountDue = min($discountPaise, $invoice->duePaise());
-                    if ($discountDue > 0) {
-                        $invoice = $this->invoices->applyAdjustment($invoice, -$discountDue, 'scholarship');
-                    }
-                }
+                ] + ($scholarshipPaise > 0 ? [
+                    'adjustment_paise' => -$scholarshipPaise,
+                    'adjustment_reason' => 'scholarship',
+                ] : []));
 
                 CoachingBill::create(['party_id' => $party->id, 'period' => $period, 'invoice_id' => $invoice->id]);
                 $result['created']++;

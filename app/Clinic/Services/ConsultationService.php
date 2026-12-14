@@ -62,7 +62,10 @@ class ConsultationService
                 $invoiceId = $invoice->id;
 
                 if ($payMode !== 'unpaid') {
-                    $this->payments->record($party, $feePaise, ['method' => $payMode, 'paid_on' => $today], $invoice->id);
+                    $due = $invoice->fresh()->duePaise();
+                    if ($due > 0) {
+                        $this->payments->record($party, $due, ['method' => $payMode, 'paid_on' => $today], $invoice->id);
+                    }
                 }
             }
 

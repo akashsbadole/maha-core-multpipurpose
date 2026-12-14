@@ -47,6 +47,8 @@ class DashboardController extends Controller
                 ->get(),
             'recent_tenants' => Tenant::latest()->limit(5)->get(),
             'recent_users' => User::with('tenant')->latest()->limit(5)->get(),
+            'open_tickets' => \Illuminate\Support\Facades\Schema::hasTable('support_tickets') ? app(\App\Services\SupportService::class)->adminOpenCount() : 0,
+            'unresolved_errors' => \Illuminate\Support\Facades\Schema::hasTable('error_issues') ? \App\Models\ErrorIssue::unresolved()->count() : 0,
         ]);
 
         return view('admin.dashboard', $data);

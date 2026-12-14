@@ -41,7 +41,7 @@ class SaleService
      *
      * @throws InsufficientStock
      */
-    public function sell(?Party $party, array $lines, string $mode): Invoice
+    public function sell(?Party $party, array $lines, string $mode, ?string $dueDate = null): Invoice
     {
         if ($lines === []) {
             throw new InvalidArgumentException('At least one line is required.');
@@ -53,7 +53,7 @@ class SaleService
             throw new InvalidArgumentException('Unknown payment mode.');
         }
 
-        return DB::transaction(function () use ($party, $lines, $mode) {
+        return DB::transaction(function () use ($party, $lines, $mode, $dueDate) {
             $today = today()->toDateString();
             $named = $party !== null;
             $party ??= $this->walkIn();
@@ -103,7 +103,7 @@ class SaleService
 
             $invoice = $this->invoices->create($party, [
                 'issue_date' => $today,
-                'due_date' => null,
+                'due_date' => $mode === 'credit' ? $dueDate : null,
                 'lines' => $invoiceLines,
                 'tax_inclusive' => true,
             ]);
@@ -120,7 +120,10 @@ class SaleService
             }
 
             if ($mode !== 'credit') {
-                $this->payments->record($party, $invoice->total_paise, ['method' => $mode, 'paid_on' => $today], $invoice->id);
+                $due = $invoice->fresh()->duePaise();
+                if ($due > 0) {
+                    $this->payments->record($party, $due, ['method' => $mode, 'paid_on' => $today], $invoice->id);
+                }
             }
 
             return $invoice->fresh();

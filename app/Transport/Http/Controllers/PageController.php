@@ -77,7 +77,7 @@ class PageController extends Controller
         ]);
 
         try {
-            $invoice = $billing->billLrs((int) $data['party_id'], $data['lr_ids'], $data['issue_date']);
+            $invoice = $billing->billLrs((int) $data['party_id'], $data['lr_ids'], $data['issue_date'], $data['collect_rupees'] ?? null, $data['method'] ?? null);
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

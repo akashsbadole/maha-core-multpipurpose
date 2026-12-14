@@ -180,6 +180,18 @@
                     <span>{{ __('settings.title') }}</span>
                 </a>
             @endif
+            @php
+                $supportUnread = \Illuminate\Support\Facades\Schema::hasTable('support_tickets') && isset($tenant->id) ? app(\App\Services\SupportService::class)->tenantUnreadCount((int) $tenant->id) : 0;
+                $catalogNew = \Illuminate\Support\Facades\Schema::hasTable('catalogue_enquiries') && isset($tenant->id) ? \App\Catalogue\Models\Enquiry::where('status', 'new')->count() : 0;
+            @endphp
+            <a class="app-side-link" href="{{ route('catalogue.entries.index') }}" @if (request()->routeIs('catalogue.*')) aria-current="page" @endif>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>{{ __('catalogue.title') }}@if (($catalogNew ?? 0) > 0) ({{ $catalogNew }})@endif</span>
+            </a>
+            <a class="app-side-link" href="{{ route('support.index') }}" @if (request()->routeIs('support.*')) aria-current="page" @endif>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>{{ __('support.title') }}@if (($supportUnread ?? 0) > 0) ({{ $supportUnread }})@endif</span>
+            </a>
             <a class="app-side-link" href="{{ route('account.password.edit') }}" @if (request()->routeIs('account.password.edit')) aria-current="page" @endif>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span>{{ __('settings.change_password') }}</span>

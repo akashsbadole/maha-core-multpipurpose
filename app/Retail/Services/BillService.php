@@ -54,7 +54,11 @@ class BillService
             ]);
 
             if ($receivedPaise > 0) {
-                $this->payments->record($party, $receivedPaise, ['method' => $method, 'paid_on' => $today], $invoice->id);
+                $due = $invoice->fresh()->duePaise();
+                $record = min($receivedPaise, $due);
+                if ($record > 0) {
+                    $this->payments->record($party, $record, ['method' => $method, 'paid_on' => $today], $invoice->id);
+                }
             }
 
             return $invoice->fresh();

@@ -61,6 +61,7 @@ return [
     'commission_pct' => 'कमीशन (%)',
     'commission_amount' => 'संपत्ति न हो तो कमीशन राशि (₹)',
     'commission_amount_required' => 'कमीशन राशि डालें (संपत्ति चुनी नहीं)।',
+    'deal_already_closed' => 'यह लीड पहले से बंद है।',
     'commission_payer' => 'कमीशन कौन देगा',
     'due_on' => 'देय तिथि',
     'commission_due' => 'कमीशन बाकी',

@@ -46,6 +46,16 @@
         <div class="adm-stat-value">{{ $inactive_users }}</div>
         <div class="adm-stat-sub">{{ __('admin.super_admins') }}: <strong>{{ $super_admins }}</strong></div>
     </div>
+    <div class="card adm-stat">
+        <div class="adm-stat-label">{{ __('support.open_tickets') }}</div>
+        <div class="adm-stat-value">{{ $open_tickets ?? 0 }}</div>
+        <div class="adm-stat-sub"><a href="{{ route('admin.support.index') }}">{{ __('admin.nav_support') }} →</a></div>
+    </div>
+    <div class="card adm-stat">
+        <div class="adm-stat-label">{{ __('support.errors_unresolved') }}</div>
+        <div class="adm-stat-value">{{ $unresolved_errors ?? 0 }}</div>
+        <div class="adm-stat-sub"><a href="{{ route('admin.errors.index') }}">{{ __('admin.nav_errors') }} →</a></div>
+    </div>
 </div>
 
 <div class="adm-grid-2">

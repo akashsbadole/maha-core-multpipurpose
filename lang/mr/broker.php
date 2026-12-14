@@ -61,6 +61,7 @@ return [
     'commission_pct' => 'कमिशन (%)',
     'commission_amount' => 'प्रॉपर्टी नसल्यास कमिशन रक्कम (₹)',
     'commission_amount_required' => 'कमिशन रक्कम घाला (प्रॉपर्टी निवडलेली नाही).',
+    'deal_already_closed' => 'हा लीड आधीच बंद आहे.',
     'commission_payer' => 'कमिशन कोण देईल',
     'due_on' => 'देय तारीख',
     'commission_due' => 'कमिशन बाकी',

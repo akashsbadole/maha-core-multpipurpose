@@ -21,6 +21,12 @@ class DealService
     public function close(Lead $lead, ?Property $property, Party $party, string|int|float $commissionPct, ?string $dueOn = null, ?string $manualAmountRupees = null): Deal
     {
         return DB::transaction(function () use ($lead, $property, $party, $commissionPct, $dueOn, $manualAmountRupees) {
+            $lockedLead = Lead::whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+            if ($lockedLead->stage === 'closed') {
+                throw new InvalidArgumentException(__('broker.deal_already_closed'));
+            }
+            $lead = $lockedLead;
+
             $pct = (float) $commissionPct;
             if ($property !== null) {
                 $amount = (int) round($property->price_paise * $pct / 100);

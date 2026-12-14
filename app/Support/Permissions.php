@@ -27,6 +27,8 @@ final class Permissions
                 'pdf.share' => 'Share PDF / bill',
                 'reports.summary' => 'View summary report',
                 'settings.manage' => 'Manage business settings',
+                'support.use' => 'Use support center',
+                'catalogue.manage' => 'Manage catalogue',
                 'staff.manage' => 'Manage staff logins',
             ],
             'Modules' => [
@@ -80,7 +82,7 @@ final class Permissions
                 self::tenantModuleKeys(),
                 ['settings.manage', 'staff.manage', 'reports.summary']
             )),
-            'viewer' => ['parties.view', 'invoices.view', 'payments.view'],
+            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'support.use'],
             default => [],
         };
     }

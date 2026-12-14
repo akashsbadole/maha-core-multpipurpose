@@ -44,6 +44,20 @@ class QuoteService
     {
         return DB::transaction(function () use ($quote, $issueDate) {
             $locked = Quote::whereKey($quote->getKey())->lockForUpdate()->with(['booking.party', 'lines'])->firstOrFail();
+
+            // Retry/second accept: the booking already has its invoice — return it
+            // instead of throwing or creating a duplicate.
+            if ($locked->booking->invoice_id !== null) {
+                $existing = Invoice::whereKey($locked->booking->invoice_id)->first();
+                if ($existing !== null) {
+                    if ($locked->status !== 'accepted') {
+                        $locked->update(['status' => 'accepted']);
+                    }
+
+                    return $existing;
+                }
+            }
+
             if ($locked->status === 'accepted') {
                 throw new InvalidArgumentException(__('events.quote_already_accepted'));
             }

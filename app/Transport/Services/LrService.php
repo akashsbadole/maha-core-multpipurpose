@@ -111,10 +111,13 @@ class LrService
                 $locked->invoice_id = $invoice->id;
 
                 if ($collectPaise > 0) {
-                    $this->payments->record($party, $collectPaise, [
-                        'method' => $method ?? 'cash',
-                        'paid_on' => $locked->delivered_on->toDateString(),
-                    ], $invoice->id);
+                    $record = min($collectPaise, $invoice->fresh()->duePaise());
+                    if ($record > 0) {
+                        $this->payments->record($party, $record, [
+                            'method' => $method ?? 'cash',
+                            'paid_on' => $locked->delivered_on->toDateString(),
+                        ], $invoice->id);
+                    }
                 }
             }
 

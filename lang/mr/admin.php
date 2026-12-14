@@ -6,6 +6,8 @@ return [
     'nav_dashboard' => 'डॅशबोर्ड',
     'nav_users' => 'वापरकर्ते',
     'nav_tenants' => 'व्यवसाय',
+    'nav_support' => 'मदत',
+    'nav_errors' => 'त्रुटी',
     'view_landing' => 'लँडिंग पान पहा',
     'lang_to_en' => 'इंग्रजीत भाषा बदला',
     'lang_to_mr' => 'मराठीत भाषा बदला',

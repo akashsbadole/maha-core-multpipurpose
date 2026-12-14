@@ -156,24 +156,26 @@ class AppointmentService
                     'gst_rate' => number_format((float) $l->gst_rate, 2, '.', ''),
                 ])->all();
 
-                $invoice = $this->invoices->create($appointment->party, [
-                    'issue_date' => today()->toDateString(),
-                    'lines' => $lines,
-                ]);
-
+                $loyaltyPaise = 0;
                 if ($redeemPoints > 0) {
                     $available = $this->loyalty->availableFor($appointment->party);
                     if ($redeemPoints > $available) {
                         throw new InvalidArgumentException(__('salon.loyalty_insufficient'));
                     }
-                    $value = min(
+                    $grossPaise = \App\Support\InvoiceCalculator::calculate($lines)['total_paise'];
+                    $loyaltyPaise = min(
                         Loyalty::valuePaise($redeemPoints, (int) $this->settings->current()->redeem_paise_per_point),
-                        $invoice->duePaise(),
+                        $grossPaise,
                     );
-                    if ($value > 0) {
-                        $invoice = $this->invoices->applyAdjustment($invoice, -$value, 'loyalty');
-                    }
                 }
+
+                $invoice = $this->invoices->create($appointment->party, [
+                    'issue_date' => today()->toDateString(),
+                    'lines' => $lines,
+                ] + ($loyaltyPaise > 0 ? [
+                    'adjustment_paise' => -$loyaltyPaise,
+                    'adjustment_reason' => 'loyalty',
+                ] : []));
 
                 foreach (['cash' => $cashRupees, 'upi' => $upiRupees] as $method => $rupees) {
                     $amount = Money::toPaise($rupees);

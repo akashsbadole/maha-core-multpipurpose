@@ -33,7 +33,7 @@ class TailorRemainingTest extends TestCase
         $this->assertSame(16.5, (float) $fabric->fresh()->qty_meters);
         $this->assertSame('rental', $order->order_type);
         $this->assertSame(500000, $order->deposit_paise);
-        $this->assertSame('2026-12-16', $order->trial_on->toDateString() === '2026-12-16' ? '2026-12-16' : $order->trial_on->toDateString());
+        $this->assertSame(today()->addDays(3)->toDateString(), $order->trial_on->toDateString());
 
         $this->expectException(\InvalidArgumentException::class);
         $svc->create([

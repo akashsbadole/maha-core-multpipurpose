@@ -61,6 +61,7 @@ return [
     'commission_pct' => 'Commission (%)',
     'commission_amount' => 'Commission amount if no property (₹)',
     'commission_amount_required' => 'Enter a commission amount (no property selected).',
+    'deal_already_closed' => 'This lead is already closed.',
     'commission_payer' => 'Who pays commission',
     'due_on' => 'Due on',
     'commission_due' => 'Commission due',

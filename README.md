@@ -323,3 +323,19 @@ and auto-WhatsApp beyond the existing `payment_reminder` template. Run `php arti
 ## Adding a vertical module
 Create a model using `BelongsToTenant`, a migration with `tenant_id`, and link to `parties` / `invoices`.
 Example: housing society = `flats` (belongs to a party) + a monthly job that creates maintenance invoices.
+
+## Support center, error tracker, catalogue (`2026_12_21_000001` + `2026_12_21_000002`)
+Run `php artisan migrate`. Tenant users raise threaded **support tickets** to the platform admin
+(`support.use`, all roles incl. viewer; admin replies, internal notes, open/answered/closed, unread badges
+for both sides). Production exceptions are captured into grouped **error issues** in the admin panel
+(Sentry-style fingerprint grouping, `occurrences`, resolve/ignore, regression reopen; PII scrubbed —
+keys like password/phone/token and 10-digit numbers are masked before storage; `errors:prune` keeps
+resolved issues 90 days via the scheduler). Hook is the `reportable()` callback in `bootstrap/app.php`,
+enabled by default only in `production` (`ERROR_TRACKER_ENABLED` overrides).
+Every business type also gets a **catalogue**: product/service entries (`profile_name`, `company_name`
+defaulting to the business name, optional external `url`, description, price in paise, private-disk photo)
+published at the permanent public link `/catalog/{slug}`. Customers submit enquiries from that page
+(`catalogue_entry_id`, name, mobile, message); staff can also log enquiries/messages/calls manually.
+Enquiries flow `new → contacted → follow_up → converted/closed` with follow-up due lists, a WhatsApp
+reply link, and one-tap conversion to a `Party` via `PartyResolver`. Managing entries needs
+`catalogue.manage` (owner/staff; viewer read-only; convert also needs `parties.create`).

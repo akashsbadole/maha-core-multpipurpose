@@ -44,7 +44,7 @@ return [
     'run_billing' => 'महिना फी बिले तयार करा',
     'period' => 'कालावधी (YYYY-MM)',
     'issue_date' => 'बिल तारीख',
-    'billing_done' => ':created बिले तयार (:already_billed आधीच झाली).',
+    'billing_done' => ':created बिले तयार (:already_billed आधीच झाली, :skipped वगळली).',
     'instalment' => 'हप्ता बिल करा',
     'due_date' => 'देय तारीख',
     'description' => 'तपशील',

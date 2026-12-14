@@ -67,6 +67,7 @@ class RunningBillService
 
             $invoice = $this->invoices->create($client, [
                 'issue_date' => $issueDate,
+                'due_date' => $locked->milestone->due_on?->toDateString(),
                 'lines' => [[
                     'description' => $locked->milestone->label . ' — ' . __('builder.running_bill'),
                     'qty' => 1,
