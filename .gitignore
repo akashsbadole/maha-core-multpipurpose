@@ -22,3 +22,9 @@ yarn-error.log
 /.vscode
 /.zed
 CREDENTIALS.md
+test-results/
+playwright-report/
+tests/e2e/.auth/
+database/e2e.sqlite
+/blob-report/
+playwright/.cache/

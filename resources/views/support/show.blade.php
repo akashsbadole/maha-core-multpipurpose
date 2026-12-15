@@ -18,9 +18,9 @@
 <textarea id="body" name="body" rows="4" required placeholder="{{ __('support.reply_placeholder') }}"></textarea>
 <div class="actions">
     <button class="btn">{{ __('support.reply') }}</button>
-    <form method="post" action="{{ route('support.close', $ticket->id) }}" style="display:inline">@csrf<button class="btn secondary">{{ __('support.close') }}</button></form>
 </div>
 </form>
+<form method="post" action="{{ route('support.close', $ticket->id) }}" style="display:inline">@csrf<button class="btn secondary">{{ __('support.close') }}</button></form>
 @else
 <div class="actions">
     <form method="post" action="{{ route('support.reopen', $ticket->id) }}">@csrf<button class="btn secondary">{{ __('support.reopen') }}</button></form>
