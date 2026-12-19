@@ -71,14 +71,14 @@ class InvoiceThemeTest extends TestCase
     {
         $defaults = InvoiceThemeConfig::defaults('composition');
         $this->assertArrayHasKey('document_type', $defaults);
-        $this->assertSame('Bill of Supply (GST Composition Scheme)', $defaults['document_type']);
+        $this->assertSame('Tax Invoice', $defaults['document_type']);
         $this->assertSame('₹', $defaults['currency_symbol']);
         $this->assertSame('Total Value (No GST Charged Separately)', $defaults['total_value_label']);
     }
 
     public function test_theme_config_get_uses_tenant_override(): void
     {
-        $this->assertSame('Bill of Supply (GST Composition Scheme)', InvoiceThemeConfig::get($this->tenant, 'composition', 'document_type'));
+        $this->assertSame('Tax Invoice', InvoiceThemeConfig::get($this->tenant, 'composition', 'document_type'));
 
         $this->tenant->update(['invoice_theme_config' => [
             'composition' => ['document_type' => 'Custom Bill Type'],
@@ -94,9 +94,9 @@ class InvoiceThemeTest extends TestCase
     {
         $resp = $this->actingAs($this->owner)->get(route('invoices.show', $this->invoice));
         $resp->assertOk();
-        $resp->assertSee('Bill of Supply (GST Composition Scheme)')
+        $resp->assertSee('Tax Invoice')
             ->assertSee('GSTIN:')
-            ->assertSee('Composition Taxable Person, Not Eligible to Collect Tax on Supplies')
+            ->assertDontSee('Composition Taxable Person, Not Eligible to Collect Tax on Supplies')
             ->assertSee('Billed To')
             ->assertSee('Minal Lengure')
             ->assertSee('Total Value (No GST Charged Separately)')

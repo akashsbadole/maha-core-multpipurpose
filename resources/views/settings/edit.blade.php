@@ -66,6 +66,7 @@
 
 <form class="card" method="post" action="{{ route('settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
+    <input type="hidden" name="theme_only" value="1">
     <div class="row">
         <div style="min-width:260px">
             <label for="terms_title">{{ __('settings.terms_title') }}</label>

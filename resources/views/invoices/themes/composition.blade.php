@@ -1,8 +1,8 @@
-{{-- {-- Bill of Supply (GST Composition Scheme) theme — configurable labels, print/PDF parity. --}
-{-- All visible text is driven by InvoiceThemeConfig (tenant-overridable). Data comes from $invoice/$tenant. --} --}}
+{{-- Composition theme — configurable labels, print/PDF parity. --}}
+{{-- All visible text is driven by InvoiceThemeConfig (tenant-overridable). Data comes from $invoice/$tenant. --}}
 <style>
     @page { size: A4; margin: 10mm 10mm 12mm 10mm; }
-    .inv-composition { font-family: 'Radio Canada Big', mukta, sans-serif; color: #1B1B1E; font-size: 13px; line-height: 20px; }
+    .inv-composition { font-family: 'Radio Canada Big', mukta, sans-serif; color: #1B1B1E; font-size: 11px; line-height: 16px; }
     .inv-composition * { box-sizing: border-box; }
     .inv-composition .page { padding: 8px; background: #FBF8FC; }
     .inv-composition .doc-wrap { max-width: none; margin: 0; background: #FFFFFF; border: 1px solid #C5C6CF; border-radius: 6px; overflow: hidden; }
@@ -10,11 +10,11 @@
 
     .inv-composition .top-bar { border-bottom: 1px solid #C5C6CF; }
     .inv-composition .top-bar-inner { background: #1B2D4F; color: #FFFFFF; padding: 6px 12px; }
-    .inv-composition .doc-type { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 700; text-transform: uppercase; }
-    .inv-composition .doc-gstin { font-family: 'Red Hat Mono', mukta, monospace; font-size: 13px; line-height: 18px; font-weight: 500; }
+    .inv-composition .doc-type { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 700; text-transform: uppercase; }
+    .inv-composition .doc-gstin { font-family: 'Red Hat Mono', mukta, monospace; font-size: 11px; line-height: 15px; font-weight: 500; }
 
     .inv-composition .composition-banner { background: #FFEDE3; color: #4D2600; padding: 3px 12px; border-bottom: 1px solid #C5C6CF; text-align: center; }
-    .inv-composition .composition-text { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; text-transform: uppercase; margin: 0; }
+    .inv-composition .composition-text { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 600; text-transform: uppercase; margin: 0; }
 
     .inv-composition .branding { padding: 10px 12px; }
     .inv-composition .brand-row { display: table; width: 100%; }
@@ -23,45 +23,45 @@
     .inv-composition .brand-mark { width: 64px; height: 64px; border-radius: 6px; background: #FFEDE3; border: 1px solid #D97707; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin: 0 auto; }
     .inv-composition .brand-mark svg { width: 48px; height: 48px; }
     .inv-composition .brand-info { display: flex; flex-direction: column; gap: 3px; }
-    .inv-composition .brand-name { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 24px; line-height: 32px; letter-spacing: -0.2px; font-weight: 700; color: #031839; margin: 0; }
-    .inv-composition .brand-sub { font-size: 12px; line-height: 18px; font-weight: 400; color: #44474E; margin: 0; }
-    .inv-composition .brand-loc { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0; }
+    .inv-composition .brand-name { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 18px; line-height: 24px; letter-spacing: -0.2px; font-weight: 700; color: #031839; margin: 0; }
+    .inv-composition .brand-sub { font-size: 10px; line-height: 14px; font-weight: 400; color: #44474E; margin: 0; }
+    .inv-composition .brand-loc { font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; margin: 0; }
     .inv-composition .brand-contact { text-align: right; }
-    .inv-composition .contact-line { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
-    .inv-composition .contact-label { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-composition .contact-value { font-family: 'Red Hat Mono', mukta, monospace; font-size: 13px; line-height: 18px; font-weight: 500; }
+    .inv-composition .contact-line { font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
+    .inv-composition .contact-label { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
+    .inv-composition .contact-value { font-family: 'Red Hat Mono', mukta, monospace; font-size: 11px; line-height: 15px; font-weight: 500; }
 
     .inv-composition .info-section { border-bottom: 1px solid #C5C6CF; padding: 0 12px; }
     .inv-composition .info-table { width: 100%; }
     .inv-composition .info-card { border-bottom: 1px solid #C5C6CF; padding: 8px 0; vertical-align: top; }
-    .inv-composition .info-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 6px 0; }
-    .inv-composition .info-name { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 15px; line-height: 20px; font-weight: 600; color: #1B1B1E; margin: 0 0 3px 0; }
-    .inv-composition .info-text { font-size: 13px; line-height: 18px; font-weight: 400; color: #44474E; margin: 0 0 3px 0; }
+    .inv-composition .info-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 6px 0; }
+    .inv-composition .info-name { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 12px; line-height: 16px; font-weight: 600; color: #1B1B1E; margin: 0 0 3px 0; }
+    .inv-composition .info-text { font-size: 11px; line-height: 15px; font-weight: 400; color: #44474E; margin: 0 0 3px 0; }
     .inv-composition .info-row { display: flex; align-items: baseline; gap: 6px; margin: 0 0 3px 0; }
-    .inv-composition .info-label { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-composition .info-value { font-size: 13px; line-height: 18px; font-weight: 400; color: #1B1B1E; }
-    .inv-composition .info-value.mono { font-family: 'Red Hat Mono', mukta, monospace; font-size: 13px; line-height: 18px; font-weight: 500; }
+    .inv-composition .info-label { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
+    .inv-composition .info-value { font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; }
+    .inv-composition .info-value.mono { font-family: 'Red Hat Mono', mukta, monospace; font-size: 11px; line-height: 15px; font-weight: 500; }
 
     .inv-composition .table-section { border-bottom: 1px solid #C5C6CF; padding: 0 12px; }
     .inv-composition table.items { width: 100%; border-collapse: collapse; text-align: left; }
     .inv-composition table.items thead { background: #1B2D4F; color: #FFFFFF; }
-    .inv-composition table.items th { padding: 6px 10px; border-bottom: 1px solid #C5C6CF; font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; }
+    .inv-composition table.items th { padding: 6px 10px; border-bottom: 1px solid #C5C6CF; font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 12px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; }
     .inv-composition table.items th.r { text-align: right; }
     .inv-composition table.items tbody { background: #FFFFFF; }
-    .inv-composition table.items td { padding: 8px 10px; border-bottom: 1px solid #C5C6CF; font-size: 13px; line-height: 18px; font-weight: 400; color: #1B1B1E; }
+    .inv-composition table.items td { padding: 8px 10px; border-bottom: 1px solid #C5C6CF; font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; }
     .inv-composition table.items td.r { text-align: right; }
     .inv-composition table.items tr:nth-child(even) td { background: #F5F3F6; }
-    .inv-composition table.items td.item-desc { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
+    .inv-composition table.items td.item-desc { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
     .inv-composition table.items tr.total-row td { background: #FFFFFF; }
-    .inv-composition table.items td.total-label { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
-    .inv-composition table.items td.total-amount { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; color: #031839; }
+    .inv-composition table.items td.total-label { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
+    .inv-composition table.items td.total-amount { font-family: 'Radio Canada Big', mukta, sans-serif; font-size: 11px; line-height: 15px; font-weight: 500; color: #031839; }
 
     .inv-composition .summary-section { border-bottom: 1px solid #C5C6CF; padding: 0 12px; }
     .inv-composition .summary-table { width: 100%; border-collapse: collapse; }
-    .inv-composition .summary-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 6px 0; }
+    .inv-composition .summary-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 6px 0; }
     .inv-composition .summary-body { margin-bottom: 8px; }
-    .inv-composition .summary-text { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
-    .inv-composition .summary-text.muted { color: #44474E; font-size: 12px; line-height: 18px; }
+    .inv-composition .summary-text { font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
+    .inv-composition .summary-text.muted { color: #44474E; font-size: 10px; line-height: 14px; }
     .inv-composition .summary-totals { width: auto; border-collapse: collapse; }
     @if (! ($pdf ?? false))
     .inv-composition .summary-totals { float: right; }
@@ -69,20 +69,20 @@
     .inv-composition .summary-totals tr { display: table-row; }
     .inv-composition .summary-totals td { padding: 3px 0; }
     .inv-composition .summary-totals tr.total-row td { border-top: 1px solid #C5C6CF; padding-top: 6px; }
-    .inv-composition .summary-totals td.label { font-size: 13px; line-height: 20px; font-weight: 400; color: #44474E; text-align: right; }
-    .inv-composition .summary-totals td.label.primary { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; }
-    .inv-composition .summary-totals td.value { font-family: 'Red Hat Mono', mukta, monospace; font-size: 13px; line-height: 18px; font-weight: 500; color: #1B1B1E; text-align: right; }
+    .inv-composition .summary-totals td.label { font-size: 11px; line-height: 15px; font-weight: 400; color: #44474E; text-align: right; }
+    .inv-composition .summary-totals td.label.primary { font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; color: #031839; }
+    .inv-composition .summary-totals td.value { font-family: 'Red Hat Mono', mukta, monospace; font-size: 11px; line-height: 15px; font-weight: 500; color: #1B1B1E; text-align: right; }
     .inv-composition .summary-totals td.value.primary { color: #031839; }
 
     .inv-composition .footer-section { padding: 0 12px; }
     .inv-composition .footer-table { width: 100%; border-collapse: collapse; }
     .inv-composition .footer-col { border-bottom: 1px solid #C5C6CF; padding: 8px 0; vertical-align: top; }
-    .inv-composition .footer-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 4px 0; }
-    .inv-composition .footer-terms { font-size: 12px; line-height: 18px; font-weight: 400; color: #44474E; margin: 0; }
+    .inv-composition .footer-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 700; color: #031839; text-transform: uppercase; margin: 0 0 4px 0; }
+    .inv-composition .footer-terms { font-size: 10px; line-height: 14px; font-weight: 400; color: #44474E; margin: 0; }
     .inv-composition .signatory { padding: 8px 0; text-align: center; }
-    .inv-composition .signatory-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 4px 0; }
+    .inv-composition .signatory-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 4px 0; }
     .inv-composition .signatory-line { width: 100%; border-top: 1px solid #C5C6CF; padding-top: 6px; }
-    .inv-composition .signatory-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
+    .inv-composition .signatory-label { font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
     .inv-composition .footer-branding { width: 100%; border-collapse: collapse; }
     .inv-composition .footer-branding td { padding: 8px 12px; text-align: center; }
     .inv-composition .footer-branding .signatory-label { text-align: center; }
@@ -95,14 +95,16 @@
             <table class="top-bar"><tr><td class="top-bar-inner">
                 <table><tr>
                     <td style="padding-right:12px"><span class="doc-type">{{ $labels['document_type'] }}</span></td>
-                    <td style="text-align:right"><span class="doc-gstin">{{ $labels['gstin_label'] }} {{ $invoice->supplier_gstin ?? $tenant?->gstin ?? '—' }}</span></td>
+                    <td style="text-align:right;color:white;"><span class="doc-gstin">{{ $labels['gstin_label'] }} {{ $invoice->supplier_gstin ?? $tenant?->gstin ?? '—' }}</span></td>
                 </tr></table>
             </td></tr></table>
 
-            {{-- Mandatory Composition Legend --}}
-            <div class="composition-banner">
-                <p class="composition-text">{{ $labels['composition_banner'] }}</p>
-            </div>
+            {{-- Optional Composition Legend (hidden unless configured) --}}
+            @if (filled($labels['composition_banner'] ?? null))
+                <div class="composition-banner">
+                    <p class="composition-text">{{ $labels['composition_banner'] }}</p>
+                </div>
+            @endif
 
             {{-- Business Branding & Bill Meta --}}
             <div class="branding">

@@ -42,11 +42,11 @@ class SettingsController extends Controller
     public function update(Request $request, TenantContext $tenants): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required_without:terms_body', 'string', 'max:120'],
+            'name' => ['required_unless:theme_only,1', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
-            'invoice_prefix' => ['required_without:terms_body', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
+            'invoice_prefix' => ['required_unless:theme_only,1', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
             'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
             'clear_logo' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],

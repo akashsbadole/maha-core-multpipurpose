@@ -49,12 +49,12 @@
     <label for="theme">{{ __('messages.invoice_theme') }}</label>
     <select id="theme" name="theme">
         @foreach (['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'] as $t)
-            <option value="{{ $t }}" @selected(old('theme', 'default') === $t)>{{ __('messages.invoice_theme_' . $t) }}</option>
+            <option value="{{ $t }}" @selected(old('theme', $defaultTheme) === $t)>{{ __('messages.invoice_theme_' . $t) }}</option>
         @endforeach
     </select>
 
     @php
-        $showDetailedDefault = in_array(old('theme', 'default'), ['driving-school', 'composition'], true);
+        $showDetailedDefault = in_array(old('theme', $defaultTheme), ['driving-school', 'composition'], true);
     @endphp
     <label id="detailed-toggle-label" for="show_detailed_columns" style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;{{ $showDetailedDefault ? '' : 'display:none' }}">
         <input id="show_detailed_columns" type="checkbox" name="show_detailed_columns" value="1" style="width:auto" @checked(old('show_detailed_columns', $showDetailedDefault ? '1' : ''))>

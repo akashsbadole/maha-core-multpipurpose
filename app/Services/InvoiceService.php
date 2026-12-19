@@ -83,7 +83,7 @@ class InvoiceService
                 'notes' => $data['notes'] ?? null,
                 'tax_inclusive' => (bool) ($data['tax_inclusive'] ?? false),
                 'reverse_charge' => (bool) ($data['reverse_charge'] ?? false),
-                'theme' => $data['theme'] ?? 'composition',
+                'theme' => $data['theme'] ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'composition'),
             ] + $this->invoiceSnapshot($tenant, $party, $taxContext));
 
             $invoice->items()->createMany($calc['lines']);

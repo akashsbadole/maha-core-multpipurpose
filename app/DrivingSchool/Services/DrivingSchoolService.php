@@ -70,6 +70,7 @@ class DrivingSchoolService
                     'due_date' => $data['due_date'] ?: null,
                     'place_of_supply_code' => $data['place_of_supply_code'] ?: $party->state_code,
                     'notes' => __('driving_school.package_invoice_note', ['course' => $course->name]),
+                    'theme' => 'driving-school',
                     'lines' => [[
                         'description' => $course->name,
                         'hsn_sac_code' => $course->sac_code,

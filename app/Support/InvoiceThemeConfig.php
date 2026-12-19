@@ -54,11 +54,11 @@ final class InvoiceThemeConfig
         'hide_footer_branding',
     ];
 
-    /** Composition Bill of Supply label defaults (design tokens). */
+    /** Composition theme label defaults (design tokens). */
     public const COMPOSITION_DEFAULTS = [
-        'document_type' => 'Bill of Supply (GST Composition Scheme)',
+        'document_type' => 'Tax Invoice',
         'gstin_label' => 'GSTIN:',
-        'composition_banner' => 'Composition Taxable Person, Not Eligible to Collect Tax on Supplies',
+        'composition_banner' => '',
         'business_subtitle' => 'Motor Driving Training & Licensing Assistance',
         'bill_no_label' => 'Bill No.:',
         'date_label' => 'Date:',

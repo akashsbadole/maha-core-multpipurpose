@@ -48,6 +48,7 @@ class InvoiceController extends Controller
             ? Gstin::stateCode((string) $tenant->gstin)
             : null;
         $selectedParty = $selected ? Party::find($selected) : null;
+        $defaultTheme = $tenant?->business_type === 'driving_school' ? 'driving-school' : 'default';
 
         return view('invoices.create', [
             'parties' => Party::orderBy('name')->get(['id', 'name', 'state_code', 'gstin']),
@@ -56,6 +57,7 @@ class InvoiceController extends Controller
             'gstRegistered' => filled($tenant?->gstin),
             'defaultPlaceOfSupply' => $selectedParty?->state_code
                 ?: (filled($selectedParty?->gstin) ? Gstin::stateCode((string) $selectedParty->gstin) : $supplierState),
+            'defaultTheme' => $defaultTheme,
         ]);
     }
 
@@ -104,12 +106,15 @@ class InvoiceController extends Controller
 
         $invoice->load(['items', 'party']);
 
+        $defaultTheme = $invoice->theme ?? ($tenants->get()?->business_type === 'driving_school' ? 'driving-school' : 'default');
+
         return view('invoices.edit', [
             'invoice' => $invoice,
             'parties' => Party::orderBy('name')->get(['id', 'name', 'state_code', 'gstin']),
             'selected' => $invoice->party_id,
             'states' => IndianStates::all(),
             'gstRegistered' => filled($tenants->get()?->gstin),
+            'defaultTheme' => $defaultTheme,
         ]);
     }
 

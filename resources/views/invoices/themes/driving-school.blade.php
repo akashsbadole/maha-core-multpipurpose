@@ -1,274 +1,307 @@
-{-- Driving school invoice theme (Sunshine Driving School design) --}
+{{-- Driving school invoice theme — table-based layout for screen, print and PDF parity. --}}
+@if (! ($pdf ?? false))
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap');
+    @font-face {
+        font-family: 'mukta';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('{{ asset('fonts/Mukta-Regular.ttf') }}') format('truetype');
+    }
+    @font-face {
+        font-family: 'mukta';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('{{ asset('fonts/Mukta-Bold.ttf') }}') format('truetype');
+    }
+</style>
+@endif
+<style>
     @page { margin: 12mm 12mm 14mm 12mm; }
-    .inv-driving { font-family: mukta, sans-serif; color: #1B1B1E; }
-    .inv-driving .page { padding: 12px 10px; box-sizing: border-box; }
-    .inv-driving .doc-wrap { max-width: none; margin: 0; background: #FBF8FC; border: 1px solid #C5C6CF; border-radius: 6px; overflow: hidden; }
+    .inv-driving { font-family: mukta, 'Mukta', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; color: #1B1B1E; font-size: 12px; line-height: 18px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .inv-driving * { box-sizing: border-box; }
+    .inv-driving table { width: 100%; border-collapse: collapse; }
+    .inv-driving th,
+    .inv-driving td { border: 0; padding: 0; background: transparent; text-align: left; vertical-align: top; white-space: normal; color: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; text-transform: none; }
+    .inv-driving tbody tr:hover { background: transparent; }
 
-    .inv-driving .top-bar { border-bottom: 1px solid #C5C6CF; }
-    .inv-driving .top-bar-inner { background: #1B2D4F; color: #FFFFFF; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .inv-driving .page { padding: 12px 10px; }
+    .inv-driving .doc-wrap { background: #FBF8FC; border: 1px solid #C5C6CF; border-radius: 6px; overflow: hidden; }
+
+    .inv-driving .top-bar { background: #1B2D4F; border-bottom: 1px solid #C5C6CF; }
+    .inv-driving .top-bar-inner { background: #1B2D4F; color: #FFFFFF; padding: 6px 14px; vertical-align: middle; border-bottom: 1px solid #C5C6CF; }
     .inv-driving .doc-type { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 700; text-transform: uppercase; }
-    .inv-driving .doc-number { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; }
+    .inv-driving .doc-number { font-size: 13px; line-height: 18px; font-weight: 500; text-align: right; }
 
-    .inv-driving .branding { padding: 12px; display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 768px) { .inv-driving .branding { grid-template-columns: 7fr 5fr; } }
-    .inv-driving .brand-mark { width: 64px; height: 64px; border-radius: 6px; background: #FFEDE3; border: 1px solid #D97707; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .inv-driving .brand-mark svg { width: 48px; height: 48px; }
-    .inv-driving .brand-info { display: flex; flex-direction: column; gap: 4px; }
-    .inv-driving .brand-name { font-family: mukta, sans-serif; font-size: 24px; line-height: 32px; letter-spacing: -0.2px; font-weight: 700; color: #031839; margin: 0; }
-    .inv-driving .brand-sub { font-size: 12px; line-height: 18px; letter-spacing: 0; font-weight: 400; color: #44474E; margin: 0; }
-    .inv-driving .brand-contact { display: grid; grid-template-columns: 1fr; gap: 4px; text-align: right; }
-    @media (min-width: 768px) { .inv-driving .brand-contact { text-align: right; } }
-    .inv-driving .contact-line { font-size: 13px; line-height: 20px; letter-spacing: 0; font-weight: 400; color: #1B1B1E; margin: 0; }
+    .inv-driving .branding { padding: 0; }
+    .inv-driving .brand-left { width: 58%; vertical-align: middle; padding: 12px 6px 12px 14px; }
+    .inv-driving .brand-right { width: 42%; vertical-align: middle; padding: 12px 14px 12px 6px; text-align: right; }
+    .inv-driving .brand-mark-cell { width: 76px; vertical-align: middle; }
+    .inv-driving .brand-info-cell { vertical-align: middle; }
+    .inv-driving .brand-mark { width: 64px; height: 64px; }
+    .inv-driving .brand-mark svg { width: 64px; height: 64px; display: block; margin: 0 auto; }
+    .inv-driving .brand-mark-img { display: block; width: 64px; height: 64px; border-radius: 6px; border: 1px solid #D97707; object-fit: cover; margin: 0 auto; background: #FFFFFF; }
+    .inv-driving .brand-name { font-size: 24px; line-height: 32px; letter-spacing: -0.2px; font-weight: 700; color: #031839; margin: 0; }
+    .inv-driving .brand-sub { font-size: 12px; line-height: 18px; font-weight: 400; color: #44474E; margin: 0; }
+    .inv-driving .contact-line { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0; text-align: right; }
     .inv-driving .contact-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-driving .contact-value { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; }
+    .inv-driving .contact-value { font-size: 13px; line-height: 18px; font-weight: 500; }
 
-    .inv-driving .meta-section { border-bottom: 1px solid #C5C6CF; display: grid; grid-template-columns: 1fr; gap: 0; }
-    @media (min-width: 768px) { .inv-driving .meta-section { grid-template-columns: 1fr 1fr; } }
-    .inv-driving .meta-card { border-right: 1px solid #C5C6CF; border-bottom: 1px solid #C5C6CF; display: flex; flex-direction: column; padding: 10px; }
-    @media (min-width: 768px) { .inv-driving .meta-card { border-bottom: none; } }
-    .inv-driving .meta-card:last-child { border-right: none; }
-    .inv-driving .meta-header { background: #1B2D4F; color: #FFFFFF; padding: 6px 14px; }
-    .inv-driving .meta-title { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 700; margin: 0; }
-    .inv-driving .meta-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .inv-driving .meta-row { display: grid; grid-template-columns: 4fr 8fr; gap: 8px; align-items: baseline; }
-    .inv-driving .meta-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-driving .meta-value { font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 400; color: #1B1B1E; }
-    .inv-driving .meta-value.mono { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; }
-    .inv-driving .meta-value.title { font-family: mukta, sans-serif; font-size: 15px; line-height: 20px; letter-spacing: 0; font-weight: 600; }
+    .inv-driving .meta-header { width: 50%; vertical-align: middle; background: #1B2D4F; color: #FFFFFF; padding: 6px 14px; }
+    .inv-driving .meta-header-left { border-right: 1px solid #C5C6CF; }
+    .inv-driving .meta-title { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 700; color: #FFFFFF; margin: 0; text-transform: none; }
+    .inv-driving .meta-body { width: 50%; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid #C5C6CF; }
+    .inv-driving .meta-body-left { border-right: 1px solid #C5C6CF; }
+    .inv-driving .meta-row td { padding: 3px 0; vertical-align: top; }
+    .inv-driving .meta-label { width: 31%; padding-right: 8px; font-size: 12px; line-height: 16px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
+    .inv-driving .meta-value { font-size: 13px; line-height: 18px; font-weight: 400; color: #1B1B1E; }
+    .inv-driving .meta-value.mono { font-weight: 500; }
+    .inv-driving .meta-value.title { font-size: 15px; line-height: 20px; font-weight: 600; }
 
     .inv-driving .table-section { border-bottom: 1px solid #C5C6CF; }
     .inv-driving table.items { width: 100%; border-collapse: collapse; text-align: left; }
-    .inv-driving table.items thead { background: #1B2D4F; color: #FFFFFF; }
-    .inv-driving table.items th { padding: 6px 12px; border-bottom: 1px solid #C5C6CF; font-size: 11px; line-height: 13px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; }
-    .inv-driving table.items th.r { text-align: right; }
-    .inv-driving table.items tbody { background: #FFFFFF; }
-    .inv-driving table.items td { padding: 8px 12px; border-bottom: 1px solid #C5C6CF; font-size: 12px; line-height: 16px; letter-spacing: 0; font-weight: 400; color: #1B1B1E; }
+    .inv-driving table.items th { padding: 6px 6px; border-bottom: 1px solid #C5C6CF; background: #1B2D4F; color: #FFFFFF; font-size: 10px; line-height: 14px; letter-spacing: 0.3px; font-weight: 700; text-transform: uppercase; vertical-align: middle; }
+    .inv-driving table.items td { padding: 7px 6px; border-bottom: 1px solid #C5C6CF; font-size: 11px; line-height: 15px; font-weight: 400; color: #1B1B1E; vertical-align: top; }
+    .inv-driving table.items th.r,
     .inv-driving table.items td.r { text-align: right; }
-    .inv-driving table.items tr:nth-child(even) td { background: #F5F3F6; }
-    .inv-driving table.items tr.total-row td { background: #FFFFFF; }
-    .inv-driving table.items td.item-desc { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
-    .inv-driving table.items td.total-label { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
-    .inv-driving table.items td.total-amount { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; color: #031839; }
+    .inv-driving table.items tbody tr:nth-child(even) td { background: #F5F3F6; }
+    .inv-driving table.items tbody tr.total-row td { background: #FFFFFF; font-weight: 600; }
+    .inv-driving table.items td.item-desc { font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; }
+    .inv-driving table.items td.total-label { font-size: 11px; line-height: 15px; font-weight: 600; }
+    .inv-driving table.items td.total-amount { color: #031839; font-weight: 500; }
 
-    .inv-driving .summary-section { border-bottom: 1px solid #C5C6CF; }
-    @if (! ($pdf ?? false))
-    .inv-driving .summary-totals { float: right; }
-    @endif
-    .inv-driving .summary-card { border-right: 1px solid #C5C6CF; border-bottom: 1px solid #C5C6CF; display: flex; flex-direction: column; padding: 10px; }
-    @media (min-width: 768px) { .inv-driving .summary-card { border-bottom: none; } }
-    .inv-driving .summary-card:last-child { border-right: none; }
-    .inv-driving .summary-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .inv-driving .summary-row { display: flex; align-items: center; justify-content: space-between; }
-    .inv-driving .summary-total-row { border-top: 1px solid #C5C6CF; padding-top: 6px; margin-top: 3px; }
-    .inv-driving .summary-label { font-size: 13px; line-height: 20px; letter-spacing: 0; font-weight: 400; color: #44474E; }
-    .inv-driving .summary-label.primary { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; }
-    .inv-driving .summary-value { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; color: #1B1B1E; }
-    .inv-driving .summary-value.primary { color: #031839; }
+    .inv-driving .summary-wrap { padding: 8px 14px; border-bottom: 1px solid #C5C6CF; }
+    .inv-driving .summary-spacer { width: 42%; }
+    .inv-driving .summary-content { width: 58%; vertical-align: top; }
+    .inv-driving .summary-totals td { padding: 3px 0; vertical-align: baseline; }
+    .inv-driving .summary-totals td.label { text-align: right; padding-right: 16px; font-size: 12px; line-height: 17px; font-weight: 400; color: #44474E; }
+    .inv-driving .summary-totals td.label.primary { font-size: 12px; line-height: 17px; letter-spacing: 0.1px; font-weight: 600; color: #031839; }
+    .inv-driving .summary-totals td.value { text-align: right; font-size: 12px; line-height: 17px; font-weight: 500; color: #1B1B1E; white-space: nowrap; }
+    .inv-driving .summary-totals td.value.primary { color: #031839; }
+    .inv-driving .summary-totals tr.total-row td { border-top: 1px solid #C5C6CF; padding-top: 6px; }
+    .inv-driving .summary-words td { padding-bottom: 5px; }
 
-    .inv-driving .footer-section { display: grid; grid-template-columns: 1fr; gap: 0; }
-    @media (min-width: 768px) { .inv-driving .footer-section { grid-template-columns: 5fr 3fr 4fr; } }
-    .inv-driving .footer-col { border-right: 1px solid #C5C6CF; border-bottom: 1px solid #C5C6CF; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    @media (min-width: 768px) { .inv-driving .footer-col { border-bottom: none; } }
-    .inv-driving .footer-col:last-child { border-right: none; }
-    .inv-driving .footer-title { font-family: mukta, sans-serif; font-size: 15px; line-height: 20px; letter-spacing: 0; font-weight: 600; color: #031839; margin: 0; }
-    .inv-driving .terms-list { list-style: decimal; list-style-position: inside; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .inv-driving .terms-list li { font-size: 12px; line-height: 18px; letter-spacing: 0; font-weight: 400; color: #44474E; }
-    .inv-driving .course-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 18px; letter-spacing: 0; font-weight: 400; color: #1B1B1E; }
-    .inv-driving .course-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-driving .signatory { padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-    .inv-driving .signatory-title { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0; }
-    .inv-driving .stamp { width: 80px; height: 80px; border-radius: 50%; border: 2px solid #1B2D4F; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
-    .inv-driving .stamp-text { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #031839; text-align: center; line-height: 1.3; }
-    .inv-driving .signatory-line { width: 100%; border-top: 1px solid #C5C6CF; padding-top: 8px; }
-    .inv-driving .signatory-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
-    .inv-driving .no-print { margin-top: 14px; text-align: center; }
-    .inv-driving .no-print .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #031839; color: #FFFFFF; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .inv-driving .no-print .btn.secondary { background: transparent; color: #031839; border: 1px solid #C5C6CF; }
+    .inv-driving .footer-col-terms,
+    .inv-driving .footer-col-course,
+    .inv-driving .footer-col-signatory { padding: 10px 12px; vertical-align: top; }
+    .inv-driving .footer-col-terms { width: 42%; border-right: 1px solid #C5C6CF; }
+    .inv-driving .footer-col-course { width: 26%; border-right: 1px solid #C5C6CF; }
+    .inv-driving .footer-col-signatory { width: 32%; text-align: center; }
+    .inv-driving .footer-title { font-size: 14px; line-height: 19px; font-weight: 600; color: #031839; margin: 0 0 8px 0; text-transform: none; }
+    .inv-driving .terms-list { list-style: decimal; list-style-position: outside; margin: 0; padding: 0 0 0 18px; }
+    .inv-driving .terms-list li { font-size: 12px; line-height: 17px; font-weight: 400; color: #44474E; margin: 0 0 4px 0; }
+    .inv-driving .course-table td { padding: 3px 0; font-size: 12px; line-height: 17px; }
+    .inv-driving .course-label { font-size: 12px; line-height: 16px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; }
+    .inv-driving .course-value { text-align: right; color: #1B1B1E; }
+    .inv-driving .signatory-title { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 10px 0; }
+    .inv-driving .stamp { width: 84px; margin: 0 auto; }
+    .inv-driving .stamp svg { display: block; width: 84px; height: 84px; margin: 0 auto; }
+    .inv-driving .signatory-rule { width: 100%; border-collapse: collapse; margin: 14px 0 8px 0; }
+    .inv-driving .signatory-rule td { border-bottom: 1px solid #C5C6CF; height: 1px; line-height: 1px; font-size: 1px; padding: 0; }
+    .inv-driving .signatory-label { font-size: 12px; line-height: 16px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
+    .inv-driving .footer-branding { width: 100%; border-collapse: collapse; }
+    .inv-driving .footer-branding td { padding: 8px 14px; border-top: 1px solid #C5C6CF; text-align: center; }
+    .inv-driving .powered-by { font-size: 11px; line-height: 15px; letter-spacing: 0.2px; font-weight: 500; color: #44474E; margin: 0; text-align: center; }
+    .inv-driving .powered-by a { color: #44474E; text-decoration: none; }
 </style>
 
-<div class="inv-driving no-print">
-    <button class="btn" onclick="window.print()">{{ __('messages.print') }}</button>
-    <a class="btn secondary" href="{{ route('invoices.pdf', $invoice) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }}</a>
-</div>
+@php
+    $hasLogo = filled($tenant->logo ?? null);
+    $logoSrc = null;
+    if ($hasLogo) {
+        if (($pdf ?? false) && filled($logoPath ?? null) && is_file($logoPath)) {
+            $logoSrc = $logoPath;
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($tenant->logo)) {
+            $logoSrc = ($pdf ?? false)
+                ? 'data:'.\Illuminate\Support\Facades\Storage::disk('public')->mimeType($tenant->logo).';base64,'.base64_encode(\Illuminate\Support\Facades\Storage::disk('public')->get($tenant->logo))
+                : \Illuminate\Support\Facades\Storage::url($tenant->logo);
+        } else {
+            $logoSrc = \Illuminate\Support\Facades\Storage::url($tenant->logo);
+        }
+    }
+@endphp
 
 <div class="inv-driving">
     <div class="page">
         <div class="doc-wrap">
             <!-- Document Top Bar -->
-            <header class="top-bar">
-                <div class="top-bar-inner">
-                    <span class="doc-type">Tax Invoice / Fee Receipt</span>
-                    <span class="doc-number">{{ $invoice->number }}</span>
-                </div>
-            </header>
+            <table class="top-bar"><tr>
+                <td class="top-bar-inner doc-type">Tax Invoice / Fee Receipt</td>
+                <td class="top-bar-inner doc-number">{{ $invoice->number }}</td>
+            </tr></table>
 
             <!-- School Branding & Address -->
-            <div class="branding">
-                <div class="flex items-center gap-16">
-                    <div class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="28" r="14" stroke="#D97707" stroke-width="3"></circle>
-                            <path d="M12 44C20 36 44 36 52 44" stroke="#031839" stroke-width="3.5" stroke-linecap="round"></path>
-                            <path d="M32 14V28M18 28H46" stroke="#031839" stroke-width="2.5" stroke-linecap="round"></path>
-                            <circle cx="32" cy="28" r="4" fill="#031839"></circle>
-                        </svg>
-                    </div>
-                    <div class="brand-info">
-                        <h1 class="brand-name">{{ $invoice->supplier_name ?? $tenant->name }}</h1>
-                        <p class="brand-sub">Motor Driving Training &amp; Licensing Assistance</p>
-                    </div>
-                </div>
-                <div class="brand-contact">
-                    <p class="contact-line"><span class="contact-label">Address: </span>{{ $invoice->supplier_address ?? $tenant->address }}</p>
-                    <p class="contact-line"><span class="contact-label">Phone: </span><span class="mono">{{ $invoice->supplier_phone ?? $tenant->phone }}</span></p>
-                    <p class="contact-line"><span class="contact-label">E-Mail: </span>{{ $tenant->email ?? '—' }}</p>
-                </div>
-            </div>
+            <table class="branding"><tr>
+                <td class="brand-left">
+                    <table><tr>
+                        <td class="brand-mark-cell">
+                            @if ($hasLogo)
+                                <img src="{{ $logoSrc }}" class="brand-mark-img" alt="Logo" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:6px;border:1px solid #D97707;object-fit:cover;margin:0 auto;background:#FFFFFF;">
+                            @else
+                                <div class="brand-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="6" fill="#FFEDE3" stroke="#D97707" stroke-width="1.5"></rect>
+                                        <circle cx="32" cy="28" r="14" stroke="#D97707" stroke-width="3"></circle>
+                                        <path d="M12 44C20 36 44 36 52 44" stroke="#031839" stroke-width="3.5" stroke-linecap="round"></path>
+                                        <path d="M32 14V28M18 28H46" stroke="#031839" stroke-width="2.5" stroke-linecap="round"></path>
+                                        <circle cx="32" cy="28" r="4" fill="#031839"></circle>
+                                    </svg>
+                                </div>
+                            @endif
+                        </td>
+                        <td class="brand-info-cell">
+                            <h1 class="brand-name">{{ $invoice->supplier_name ?? $tenant->name }}</h1>
+                            <p class="brand-sub">Motor Driving Training &amp; Licensing Assistance</p>
+                        </td>
+                    </tr></table>
+                </td>
+                <td class="brand-right">
+                    <p class="contact-line"><span class="contact-label">Address: </span><span class="contact-value">{{ $invoice->supplier_address ?? $tenant->address }}</span></p>
+                    <p class="contact-line"><span class="contact-label">Phone: </span><span class="contact-value">{{ $invoice->supplier_phone ?? $tenant->phone }}</span></p>
+                    <p class="contact-line"><span class="contact-label">E-Mail: </span><span class="contact-value">{{ $tenant->email ?? '—' }}</span></p>
+                </td>
+            </tr></table>
 
             <!-- Bill To & Invoice Metadata -->
-            <section class="meta-section">
-                <article class="meta-card">
-                    <header class="meta-header">
-                        <h2 class="meta-title">Bill To</h2>
-                    </header>
-                    <div class="meta-body">
-                        <div class="meta-row">
-                            <span class="meta-label">Name</span>
-                            <span class="meta-value title">{{ $invoice->recipient_name ?? $invoice->party->name }}</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Phone</span>
-                            <span class="meta-value mono">{{ $invoice->recipient_phone ?? $invoice->party->phone }}</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Address</span>
-                            <span class="meta-value">{{ $invoice->recipient_address ?? $invoice->party->address }}</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">State</span>
-                            <span class="meta-value">{{ \App\Support\IndianStates::all()[$invoice->party->state_code ?? ''] ?? '—' }}</span>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="meta-card">
-                    <header class="meta-header">
-                        <h2 class="meta-title">Invoice Details</h2>
-                    </header>
-                    <div class="meta-body">
-                        <div class="meta-row">
-                            <span class="meta-label">Document No.</span>
-                            <span class="meta-value mono">{{ $invoice->number }}</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Invoice Date</span>
-                            <span class="meta-value mono">{{ $invoice->issue_date->format('d/m/Y') }}</span>
-                        </div>
-                        @if ($invoice->due_date)
-                        <div class="meta-row">
-                            <span class="meta-label">Due Date</span>
-                            <span class="meta-value mono">{{ $invoice->due_date->format('d/m/Y') }}</span>
-                        </div>
-                        @endif
-                        <div class="meta-row">
-                            <span class="meta-label">Place of Supply</span>
-                            <span class="meta-value">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code] ?? '—' }} ({{ $invoice->place_of_supply_code ?? '—' }})</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Supply Type</span>
-                            <span class="meta-value">{{ ucfirst($invoice->supply_type ?? 'intra_state') }} {{ $invoice->reverse_charge ? '· Reverse Charge' : '' }}</span>
-                        </div>
-                    </div>
-                </article>
-            </section>
+            <table class="meta-section">
+                <tr>
+                    <td class="meta-header meta-header-left"><h2 class="meta-title">Bill To</h2></td>
+                    <td class="meta-header"><h2 class="meta-title">Invoice Details</h2></td>
+                </tr>
+                <tr>
+                    <td class="meta-body meta-body-left">
+                        <table class="meta-rows">
+                            <tr class="meta-row">
+                                <td class="meta-label">Name</td>
+                                <td class="meta-value title">{{ $invoice->recipient_name ?? $invoice->party->name }}</td>
+                            </tr>
+                            <tr class="meta-row">
+                                <td class="meta-label">Phone</td>
+                                <td class="meta-value mono">{{ $invoice->recipient_phone ?? $invoice->party->phone }}</td>
+                            </tr>
+                            <tr class="meta-row">
+                                <td class="meta-label">Address</td>
+                                <td class="meta-value">{{ $invoice->recipient_address ?? $invoice->party->address }}</td>
+                            </tr>
+                            <tr class="meta-row">
+                                <td class="meta-label">State</td>
+                                <td class="meta-value">{{ \App\Support\IndianStates::all()[$invoice->party->state_code ?? ''] ?? '—' }}</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td class="meta-body">
+                        <table class="meta-rows">
+                            <tr class="meta-row">
+                                <td class="meta-label">Document No.</td>
+                                <td class="meta-value mono">{{ $invoice->number }}</td>
+                            </tr>
+                            <tr class="meta-row">
+                                <td class="meta-label">Invoice Date</td>
+                                <td class="meta-value mono">{{ $invoice->issue_date->format('d/m/Y') }}</td>
+                            </tr>
+                            @if ($invoice->due_date)
+                            <tr class="meta-row">
+                                <td class="meta-label">Due Date</td>
+                                <td class="meta-value mono">{{ $invoice->due_date->format('d/m/Y') }}</td>
+                            </tr>
+                            @endif
+                            <tr class="meta-row">
+                                <td class="meta-label">Place of Supply</td>
+                                <td class="meta-value">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code] ?? '—' }} ({{ $invoice->place_of_supply_code ?? '—' }})</td>
+                            </tr>
+                            <tr class="meta-row">
+                                <td class="meta-label">Supply Type</td>
+                                <td class="meta-value">{{ ucfirst($invoice->supply_type ?? 'intra_state') }} {{ $invoice->reverse_charge ? '· Reverse Charge' : '' }}</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
 
             <!-- Line Items Table -->
-            <section class="table-section">
-                <div class="table-scroll">
-                    <table class="items">
-                        <caption class="visually-hidden">{{ __('messages.invoice_line_items') }}</caption>
-                        <thead>
+            <table class="table-section"><tr><td>
+                <table class="items" aria-label="{{ __('messages.invoice_line_items') }}">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:4%">#</th>
+                            <th scope="col">{{ __('messages.item_description') }}</th>
+                            <th scope="col">{{ __('messages.hsn_sac') }}</th>
+                            <th scope="col" class="r">{{ __('messages.qty') }}</th>
+                            <th scope="col" class="r">{{ __('messages.unit') }}</th>
+                            <th scope="col" class="r">{{ __('messages.mrp') }}</th>
+                            <th scope="col" class="r">{{ __('messages.rate') }}</th>
+                            <th scope="col" class="r">{{ __('messages.cgst') }}</th>
+                            <th scope="col" class="r">{{ __('messages.sgst') }}</th>
+                            <th scope="col" class="r">{{ __('messages.net_amount') }}</th>
+                            <th scope="col" class="r">{{ __('messages.unit_price') }}</th>
+                            <th scope="col" class="r">{{ __('messages.total_amount') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php
+                            $itemIndex = 0;
+                        @endphp
+                        @foreach ($invoice->items as $item)
+                            @php $itemIndex++; @endphp
                             <tr>
-                                <th scope="col" style="width:4%">#</th>
-                                <th scope="col">{{ __('messages.item_description') }}</th>
-                                <th scope="col">{{ __('messages.hsn_sac') }}</th>
-                                <th scope="col" class="r">{{ __('messages.qty') }}</th>
-                                <th scope="col" class="r">{{ __('messages.unit') }}</th>
-                                <th scope="col" class="r">{{ __('messages.mrp') }}</th>
-                                <th scope="col" class="r">{{ __('messages.rate') }}</th>
-                                <th scope="col" class="r">{{ __('messages.cgst') }}</th>
-                                <th scope="col" class="r">{{ __('messages.sgst') }}</th>
-                                <th scope="col" class="r">{{ __('messages.net_amount') }}</th>
-                                <th scope="col" class="r">{{ __('messages.unit_price') }}</th>
-                                <th scope="col" class="r">{{ __('messages.total_amount') }}</th>
+                                <td class="r">{{ $itemIndex }}</td>
+                                <td class="item-desc">{{ $item->description }}</td>
+                                <td>{{ $item->hsn_sac_code ?? '—' }}</td>
+                                <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
+                                <td class="r">{{ $item->unit ?? 'Nos' }}</td>
+                                <td class="r">@inr1((int) ($item->mrp_paise ?? $item->rate_paise))</td>
+                                <td class="r">@inr1($item->rate_paise)</td>
+                                <td class="r">@inr1($item->cgst_paise)</td>
+                                <td class="r">@inr1($item->sgst_paise)</td>
+                                <td class="r">@inr1($item->amount_paise)</td>
+                                <td class="r">@inr1($item->rate_paise)</td>
+                                <td class="r">@inr1($item->amount_paise + $item->tax_paise)</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @php
-                                $itemIndex = 0;
-                            @endphp
-                            @foreach ($invoice->items as $item)
-                                @php $itemIndex++; @endphp
+                        @endforeach
+                        @if ($invoice->creditNotes->isNotEmpty())
+                            @foreach ($invoice->creditNotes as $note)
                                 <tr>
-                                    <td class="r">{{ $itemIndex }}</td>
-                                    <td class="item-desc">{{ $item->description }}</td>
-                                    <td>{{ $item->hsn_sac_code ?? '—' }}</td>
-                                    <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
-                                    <td class="r">{{ $item->unit ?? 'Nos' }}</td>
-                                     <td class="r">@inr1((int) ($item->mrp_paise ?? $item->rate_paise))</td>
-                                     <td class="r">@inr1($item->rate_paise)</td>
-                                     <td class="r">@inr1($item->cgst_paise)</td>
-                                     <td class="r">@inr1($item->sgst_paise)</td>
-                                     <td class="r">@inr1($item->amount_paise)</td>
-                                     <td class="r">@inr1($item->rate_paise)</td>
-                                     <td class="r">@inr1($item->amount_paise + $item->tax_paise)</td>
-                                 </tr>
-                             @endforeach
-                             @if ($invoice->creditNotes->isNotEmpty())
-                                 @foreach ($invoice->creditNotes as $note)
-                                     <tr>
-                                         <td class="r"></td>
-                                         <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
-                                         <td></td>
-                                         <td class="r"></td>
-                                         <td class="r"></td>
-                                         <td class="r"></td>
-                                         <td class="r"></td>
-                                         <td class="r"></td>
-                                         <td class="r"></td>
-                                         <td class="r">@inr1(-((int) $note->amount_paise))</td>
-                                         <td class="r"></td>
-                                         <td class="r">@inr1(-((int) $note->amount_paise))</td>
-                                     </tr>
-                                 @endforeach
-                             @endif
-                             <tr class="total-row">
-                                 <td colspan="3" class="total-label">{{ __('messages.total') }}</td>
-                                 <td class="r">{{ rtrim(rtrim((string) $invoice->items->sum('qty'), '0'), '.') }}</td>
-                                 <td class="r"></td>
-                                 <td class="r"></td>
-                                 <td class="r">@inr1($invoice->subtotal_paise)</td>
-                                 <td class="r">@inr1($invoice->cgst_paise)</td>
-                                 <td class="r">@inr1($invoice->sgst_paise)</td>
-                                 <td class="r">@inr1($invoice->subtotal_paise)</td>
-                                 <td class="r"></td>
-                                 <td class="r total-amount">@inr1($invoice->total_paise)</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                                    <td class="r"></td>
+                                    <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
+                                    <td></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r">@inr1(-((int) $note->amount_paise))</td>
+                                    <td class="r"></td>
+                                    <td class="r">@inr1(-((int) $note->amount_paise))</td>
+                                </tr>
+                            @endforeach
+                        @endif
+                        <tr class="total-row">
+                            <td colspan="3" class="total-label">{{ __('messages.total') }}</td>
+                            <td class="r">{{ rtrim(rtrim((string) $invoice->items->sum('qty'), '0'), '.') }}</td>
+                            <td class="r"></td>
+                            <td class="r"></td>
+                            <td class="r">@inr1($invoice->subtotal_paise)</td>
+                            <td class="r">@inr1($invoice->cgst_paise)</td>
+                            <td class="r">@inr1($invoice->sgst_paise)</td>
+                            <td class="r">@inr1($invoice->subtotal_paise)</td>
+                            <td class="r"></td>
+                            <td class="r total-amount">@inr1($invoice->total_paise)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td></tr></table>
 
             <!-- Amount in Words, Payment Mode & Amounts Summary -->
-            <section class="summary-section">
-                <table style="width:100%;border-collapse:collapse">
-                    <tr>
-                        <td style="width:100%;text-align:right;border:0;padding:0">
-                            <table class="summary-totals" style="width:auto">
-                                <tr>
-                                    <td class="label primary" colspan="2">Amount in Words {{ $invoice->amountInWords ?? 'Four Thousand Rupees Only' }}</td>
+            <table class="summary-section"><tr>
+                <td class="summary-wrap">
+                    <table class="summary-layout"><tr>
+                        <td class="summary-spacer"></td>
+                        <td class="summary-content">
+                            <table class="summary-totals">
+                                <tr class="summary-words">
+                                    <td class="label primary" colspan="2">Amount in Words {{ $amountInWords ?? \App\Support\Money::inWords((int) $invoice->total_paise) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="label">Payment Mode</td>
@@ -296,53 +329,84 @@
                                 @endif
                             </table>
                         </td>
-                    </tr>
-                </table>
-            </section>
+                    </tr></table>
+                </td>
+            </tr></table>
 
             <!-- Footer: Terms & Conditions, Course Details, Signatory -->
-            <footer class="footer-section">
-                <div class="footer-col">
-                    <h3 class="footer-title">{{ $labels['terms_title'] ?? 'Terms &amp; Conditions' }}</h3>
+            <table class="footer-section"><tr>
+                <td class="footer-col-terms">
+                    <h3 class="footer-title">{{ $labels['terms_title'] ?? 'Terms & Conditions' }}</h3>
                     @php
-                        $terms = $labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.';
-                        $terms = preg_split('/(?<=[.!?])\s+/', trim($terms)) ?: [];
+                        $rawTerms = trim((string) ($labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.'));
+                        $terms = preg_split('/\R+/', $rawTerms) ?: [];
+                        if (count($terms) <= 1) {
+                            $terms = preg_split('/(?<!\d)(?<=[.!?])\s+/', $rawTerms) ?: [];
+                        }
+                        $terms = array_values(array_filter(array_map(
+                            fn (string $term) => trim(preg_replace('/^\s*\d+[.)]\s*/', '', $term)),
+                            $terms
+                        ), fn (string $term) => $term !== ''));
                     @endphp
                     <ol class="terms-list">
                         @foreach ($terms as $term)
                             <li>{{ $term }}</li>
                         @endforeach
                     </ol>
-                </div>
-                <div class="footer-col">
+                </td>
+                <td class="footer-col-course">
                     <h3 class="footer-title">Course Schedule</h3>
-                    <div class="course-row">
-                        <span class="course-label">Vehicle</span>
-                        <span>Swift</span>
-                    </div>
-                    <div class="course-row">
-                        <span class="course-label">Duration</span>
-                        <span>30 Days</span>
-                    </div>
-                    <div class="course-row">
-                        <span class="course-label">Theory</span>
-                        <span>4 Sessions</span>
-                    </div>
-                    <div class="course-row">
-                        <span class="course-label">Practical</span>
-                        <span>22 On-Road</span>
-                    </div>
-                </div>
-                <div class="footer-col signatory">
+                    <table class="course-table">
+                        <tr>
+                            <td class="course-label">Vehicle</td>
+                            <td class="course-value">Swift</td>
+                        </tr>
+                        <tr>
+                            <td class="course-label">Duration</td>
+                            <td class="course-value">30 Days</td>
+                        </tr>
+                        <tr>
+                            <td class="course-label">Theory</td>
+                            <td class="course-value">4 Sessions</td>
+                        </tr>
+                        <tr>
+                            <td class="course-label">Practical</td>
+                            <td class="course-value">22 On-Road</td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="footer-col-signatory">
                     <p class="signatory-title">For {{ $invoice->supplier_name ?? $tenant->name }}</p>
+                    @php
+                        $stampSchool = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) ($invoice->supplier_name ?? $tenant->name)), 0, 10));
+                        $stampState = (string) (\App\Support\IndianStates::all()[$invoice->place_of_supply_code ?? ''] ?? 'NAGPUR');
+                        if (mb_strlen($stampState) > 16) {
+                            $stampState = mb_substr($stampState, 0, 15);
+                        }
+                        $stampStateSize = mb_strlen($stampState) > 12 ? 8.5 : (mb_strlen($stampState) > 10 ? 9.5 : 10);
+                    @endphp
                     <div class="stamp" aria-label="Official School Stamp">
-                        <span class="stamp-text">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) ($invoice->supplier_name ?? $tenant->name)), 0, 10)) }}</span>
-                        <span class="stamp-text">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code ?? ''] ?? 'NAGPUR' }}</span>
+                        <svg viewBox="0 0 100 100" width="84" height="84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ $stampSchool }} {{ $stampState }}">
+                            <circle cx="50" cy="50" r="46" fill="none" stroke="#1B2D4F" stroke-width="2.5"></circle>
+                            <text x="50" y="46" text-anchor="middle" font-family="mukta" font-size="10" font-weight="bold" fill="#031839">{{ $stampSchool }}</text>
+                            <text x="50" y="61" text-anchor="middle" font-family="mukta" font-size="{{ $stampStateSize }}" font-weight="bold" fill="#031839">{{ $stampState }}</text>
+                        </svg>
                     </div>
-                    <div class="signatory-line"></div>
+                    <table class="signatory-rule"><tr><td>&nbsp;</td></tr></table>
                     <p class="signatory-label">{{ $labels['signatory_label'] ?? 'Authorised Signatory' }}</p>
-                </div>
-            </footer>
+                </td>
+            </tr></table>
+
+            <!-- Powered by branding -->
+            @if ((($labels['hide_footer_branding'] ?? 'false') !== 'true'))
+                <table class="footer-branding"><tr><td>
+                    @if ($pdf ?? false)
+                        <p class="powered-by">Powered by appixen.com</p>
+                    @else
+                        <p class="powered-by"><a href="https://appixen.com" target="_blank" rel="noopener noreferrer">Powered by appixen.com</a></p>
+                    @endif
+                </td></tr></table>
+            @endif
         </div>
     </div>
 </div>
