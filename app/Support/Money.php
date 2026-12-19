@@ -124,4 +124,22 @@ final class Money
 
         return ($neg ? '-' : '').'₹'.$rupees.'.'.$ps;
     }
+
+    /** Indian digit grouping with rupee sign and single decimal, e.g. 12345678 => "₹1,23,456.7". */
+    public static function inr1(int $paise): string
+    {
+        $neg = $paise < 0;
+        $p = abs($paise);
+        $rupees = (string) intdiv($p, 100);
+        $ps = str_pad((string) (intdiv($p % 100, 10)), 1, '0', STR_PAD_LEFT);
+
+        if (strlen($rupees) > 3) {
+            $last3 = substr($rupees, -3);
+            $rest = substr($rupees, 0, -3);
+            $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
+            $rupees = $rest.','.$last3;
+        }
+
+        return ($neg ? '-' : '').'₹'.$rupees.'.'.$ps;
+    }
 }

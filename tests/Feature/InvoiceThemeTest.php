@@ -269,6 +269,6 @@ class InvoiceThemeTest extends TestCase
         $resp->assertOk();
         $resp->assertSee('क्रेडिट नोट: CN/')
             ->assertSee('Overcharged')
-            ->assertSee('-₹1,000.00');
+            ->assertSee('-₹1,000.0');
     }
 }

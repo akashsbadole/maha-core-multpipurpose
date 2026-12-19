@@ -35,6 +35,16 @@ class SupportTest extends TestCase
         $this->assertSame('-₹1,500.00', Money::inr(-150000));
     }
 
+    public function test_indian_grouping_single_decimal(): void
+    {
+        $this->assertSame('₹0.0', Money::inr1(0));
+        $this->assertSame('₹999.9', Money::inr1(99999));
+        $this->assertSame('₹1,000.0', Money::inr1(100000));
+        $this->assertSame('₹1,23,456.7', Money::inr1(12345678));
+        $this->assertSame('₹1,23,45,678.0', Money::inr1(1234567800));
+        $this->assertSame('-₹1,500.0', Money::inr1(-150000));
+    }
+
     public function test_phone_normalisation(): void
     {
         $this->assertSame('919876543210', Phone::normalize('98765 43210'));

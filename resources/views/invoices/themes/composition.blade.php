@@ -63,6 +63,9 @@
     .inv-composition .summary-text { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
     .inv-composition .summary-text.muted { color: #44474E; font-size: 12px; line-height: 18px; }
     .inv-composition .summary-totals { width: auto; border-collapse: collapse; }
+    @if (! ($pdf ?? false))
+    .inv-composition .summary-totals { float: right; }
+    @endif
     .inv-composition .summary-totals tr { display: table-row; }
     .inv-composition .summary-totals td { padding: 3px 0; }
     .inv-composition .summary-totals tr.total-row td { border-top: 1px solid #C5C6CF; padding-top: 6px; }
@@ -191,13 +194,13 @@
                                 <td class="r">{{ $item->hsn_sac_code ?? '—' }}</td>
                                 <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
                                 <td class="r">{{ $item->unit ?? 'Nos' }}</td>
-                                <td class="r">@inr((int) ($item->mrp_paise ?? $item->rate_paise))</td>
-                                <td class="r">@inr($item->rate_paise)</td>
-                                <td class="r">@inr($item->cgst_paise)</td>
-                                <td class="r">@inr($item->sgst_paise)</td>
-                                <td class="r">@inr($item->amount_paise)</td>
-                                <td class="r">@inr($item->rate_paise)</td>
-                                <td class="r">@inr($item->amount_paise + $item->tax_paise)</td>
+                                <td class="r">@inr1((int) ($item->mrp_paise ?? $item->rate_paise))</td>
+                                <td class="r">@inr1($item->rate_paise)</td>
+                                <td class="r">@inr1($item->cgst_paise)</td>
+                                <td class="r">@inr1($item->sgst_paise)</td>
+                                <td class="r">@inr1($item->amount_paise)</td>
+                                <td class="r">@inr1($item->rate_paise)</td>
+                                <td class="r">@inr1($item->amount_paise + $item->tax_paise)</td>
                             </tr>
                         @endforeach
                         @if ($invoice->creditNotes->isNotEmpty())
@@ -212,9 +215,9 @@
                                     <td class="r"></td>
                                     <td class="r"></td>
                                     <td class="r"></td>
-                                    <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                    <td class="r">@inr1(-((int) $note->amount_paise))</td>
                                     <td class="r"></td>
-                                    <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                    <td class="r">@inr1(-((int) $note->amount_paise))</td>
                                 </tr>
                             @endforeach
                         @endif
@@ -222,12 +225,12 @@
                             <td colspan="4" class="total-label">{{ $labels['total_value_label'] }}</td>
                             <td class="r"></td>
                             <td class="r"></td>
-                            <td class="r">@inr($invoice->subtotal_paise)</td>
-                            <td class="r">@inr($invoice->cgst_paise)</td>
-                            <td class="r">@inr($invoice->sgst_paise)</td>
-                            <td class="r">@inr($invoice->subtotal_paise)</td>
+                            <td class="r">@inr1($invoice->subtotal_paise)</td>
+                            <td class="r">@inr1($invoice->cgst_paise)</td>
+                            <td class="r">@inr1($invoice->sgst_paise)</td>
+                            <td class="r">@inr1($invoice->subtotal_paise)</td>
                             <td class="r"></td>
-                            <td class="r total-amount">@inr($invoice->total_paise)</td>
+                            <td class="r total-amount">@inr1($invoice->total_paise)</td>
                         </tr>
                     </tbody>
                 </table>

@@ -31,7 +31,7 @@
             ? $labels['amount_in_words']
             : \App\Support\Money::inWords((int) $invoice->total_paise);
     @endphp
-    @include('invoices.themes.' . $theme, ['invoice' => $invoice, 'tenant' => $tenant ?? null, 'labels' => $labels, 'amountInWords' => $amountInWords])
+    @include('invoices.themes.' . $theme, ['invoice' => $invoice, 'tenant' => $tenant ?? null, 'labels' => $labels, 'amountInWords' => $amountInWords, 'pdf' => false])
 </div>
 
 @if ($invoice->status !== 'void')

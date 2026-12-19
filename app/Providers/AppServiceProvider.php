@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Pdf\PdfRenderer;
 use App\Tenancy\TenantContext;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
@@ -12,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
-        $this->app->singleton(\App\Services\Pdf\PdfRenderer::class, fn () => new \App\Services\Pdf\PdfRenderer(storage_path('app/mpdf'), resource_path('fonts')));
+        $this->app->singleton(PdfRenderer::class, fn () => new PdfRenderer(storage_path('app/mpdf'), resource_path('fonts')));
     }
 
     public function boot(): void
@@ -22,5 +23,8 @@ class AppServiceProvider extends ServiceProvider
 
         // @inr($paise) => ₹1,23,456.00
         Blade::directive('inr', fn (string $expression) => "<?php echo e(\\App\\Support\\Money::inr((int) ({$expression}))); ?>");
+
+        // @inr1($paise) => ₹1,23,456.0
+        Blade::directive('inr1', fn (string $expression) => "<?php echo e(\\App\\Support\\Money::inr1((int) ({$expression}))); ?>");
     }
 }

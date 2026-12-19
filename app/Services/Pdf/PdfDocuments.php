@@ -48,6 +48,7 @@ class PdfDocuments
                     'labels' => $labels,
                     'amountInWords' => $amountInWords,
                     'logoPath' => $logoPath,
+                    'pdf' => true,
                 ])->render();
             } else {
                 $html = view('pdf.invoice', [

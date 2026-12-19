@@ -52,8 +52,10 @@
     .inv-driving table.items td.total-label { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #1B1B1E; }
     .inv-driving table.items td.total-amount { font-family: mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 500; color: #031839; }
 
-    .inv-driving .summary-section { border-bottom: 1px solid #C5C6CF; display: grid; grid-template-columns: 1fr; gap: 0; }
-    @media (min-width: 768px) { .inv-driving .summary-section { grid-template-columns: 1fr 1fr; } }
+    .inv-driving .summary-section { border-bottom: 1px solid #C5C6CF; }
+    @if (! ($pdf ?? false))
+    .inv-driving .summary-totals { float: right; }
+    @endif
     .inv-driving .summary-card { border-right: 1px solid #C5C6CF; border-bottom: 1px solid #C5C6CF; display: flex; flex-direction: column; padding: 10px; }
     @media (min-width: 768px) { .inv-driving .summary-card { border-bottom: none; } }
     .inv-driving .summary-card:last-child { border-right: none; }
@@ -215,44 +217,44 @@
                                     <td>{{ $item->hsn_sac_code ?? '—' }}</td>
                                     <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
                                     <td class="r">{{ $item->unit ?? 'Nos' }}</td>
-                                    <td class="r">@inr((int) ($item->mrp_paise ?? $item->rate_paise))</td>
-                                    <td class="r">@inr($item->rate_paise)</td>
-                                    <td class="r">@inr($item->cgst_paise)</td>
-                                    <td class="r">@inr($item->sgst_paise)</td>
-                                    <td class="r">@inr($item->amount_paise)</td>
-                                    <td class="r">@inr($item->rate_paise)</td>
-                                    <td class="r">@inr($item->amount_paise + $item->tax_paise)</td>
-                                </tr>
-                            @endforeach
-                            @if ($invoice->creditNotes->isNotEmpty())
-                                @foreach ($invoice->creditNotes as $note)
-                                    <tr>
-                                        <td class="r"></td>
-                                        <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
-                                        <td></td>
-                                        <td class="r"></td>
-                                        <td class="r"></td>
-                                        <td class="r"></td>
-                                        <td class="r"></td>
-                                        <td class="r"></td>
-                                        <td class="r"></td>
-                                        <td class="r">@inr(-((int) $note->amount_paise))</td>
-                                        <td class="r"></td>
-                                        <td class="r">@inr(-((int) $note->amount_paise))</td>
-                                    </tr>
-                                @endforeach
-                            @endif
-                            <tr class="total-row">
-                                <td colspan="3" class="total-label">{{ __('messages.total') }}</td>
-                                <td class="r">{{ rtrim(rtrim((string) $invoice->items->sum('qty'), '0'), '.') }}</td>
-                                <td class="r"></td>
-                                <td class="r"></td>
-                                <td class="r">@inr($invoice->subtotal_paise)</td>
-                                <td class="r">@inr($invoice->cgst_paise)</td>
-                                <td class="r">@inr($invoice->sgst_paise)</td>
-                                <td class="r">@inr($invoice->subtotal_paise)</td>
-                                <td class="r"></td>
-                                <td class="r total-amount">@inr($invoice->total_paise)</td>
+                                     <td class="r">@inr1((int) ($item->mrp_paise ?? $item->rate_paise))</td>
+                                     <td class="r">@inr1($item->rate_paise)</td>
+                                     <td class="r">@inr1($item->cgst_paise)</td>
+                                     <td class="r">@inr1($item->sgst_paise)</td>
+                                     <td class="r">@inr1($item->amount_paise)</td>
+                                     <td class="r">@inr1($item->rate_paise)</td>
+                                     <td class="r">@inr1($item->amount_paise + $item->tax_paise)</td>
+                                 </tr>
+                             @endforeach
+                             @if ($invoice->creditNotes->isNotEmpty())
+                                 @foreach ($invoice->creditNotes as $note)
+                                     <tr>
+                                         <td class="r"></td>
+                                         <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
+                                         <td></td>
+                                         <td class="r"></td>
+                                         <td class="r"></td>
+                                         <td class="r"></td>
+                                         <td class="r"></td>
+                                         <td class="r"></td>
+                                         <td class="r"></td>
+                                         <td class="r">@inr1(-((int) $note->amount_paise))</td>
+                                         <td class="r"></td>
+                                         <td class="r">@inr1(-((int) $note->amount_paise))</td>
+                                     </tr>
+                                 @endforeach
+                             @endif
+                             <tr class="total-row">
+                                 <td colspan="3" class="total-label">{{ __('messages.total') }}</td>
+                                 <td class="r">{{ rtrim(rtrim((string) $invoice->items->sum('qty'), '0'), '.') }}</td>
+                                 <td class="r"></td>
+                                 <td class="r"></td>
+                                 <td class="r">@inr1($invoice->subtotal_paise)</td>
+                                 <td class="r">@inr1($invoice->cgst_paise)</td>
+                                 <td class="r">@inr1($invoice->sgst_paise)</td>
+                                 <td class="r">@inr1($invoice->subtotal_paise)</td>
+                                 <td class="r"></td>
+                                 <td class="r total-amount">@inr1($invoice->total_paise)</td>
                             </tr>
                         </tbody>
                     </table>
