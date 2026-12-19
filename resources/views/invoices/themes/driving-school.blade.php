@@ -403,7 +403,7 @@
                     @if ($pdf ?? false)
                         <p class="powered-by">Powered by appixen.com</p>
                     @else
-                        <p class="powered-by"><a href="https://appixen.com" target="_blank" rel="noopener noreferrer">Powered by appixen.com</a></p>
+                        <p class="powered-by"><a href="https://appixen.com" class="no-underline" target="_blank" rel="noopener noreferrer">Powered by appixen.com</a></p>
                     @endif
                 </td></tr></table>
             @endif
