@@ -78,7 +78,7 @@ class InvoiceService
                 'notes' => $data['notes'] ?? null,
                 'tax_inclusive' => (bool) ($data['tax_inclusive'] ?? false),
                 'reverse_charge' => (bool) ($data['reverse_charge'] ?? false),
-                'theme' => $data['theme'] ?? 'default',
+                'theme' => $data['theme'] ?? 'composition',
             ] + $this->invoiceSnapshot($tenant, $party, $taxContext));
 
             $invoice->items()->createMany($calc['lines']);
@@ -258,7 +258,7 @@ class InvoiceService
             $locked->reverse_charge = (bool) ($data['reverse_charge'] ?? $locked->reverse_charge);
             if (array_key_exists('theme', $data)) {
                 $theme = $data['theme'];
-                if (! in_array($theme, ['default', 'minimal', 'colorful', 'modern'], true)) {
+                if (! in_array($theme, ['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'], true)) {
                     throw new InvalidArgumentException('Unknown invoice theme.');
                 }
                 $locked->theme = $theme;

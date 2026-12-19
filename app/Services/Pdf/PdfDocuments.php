@@ -7,7 +7,10 @@ use App\Models\Invoice;
 use App\Models\Party;
 use App\Models\Tenant;
 use App\Services\LedgerService;
+use App\Support\InvoiceThemeConfig;
+use App\Support\Money;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Schema;
 
 /** Builds the printable bill and account statement PDFs. */
 class PdfDocuments
@@ -15,8 +18,7 @@ class PdfDocuments
     public function __construct(
         private readonly PdfRenderer $renderer,
         private readonly LedgerService $ledger,
-    ) {
-    }
+    ) {}
 
     public function invoice(Invoice $invoice, Tenant $tenant, string $locale): string
     {
@@ -25,15 +27,32 @@ class PdfDocuments
 
         try {
             $invoice->loadMissing(['items', 'party']);
-            if (\Illuminate\Support\Facades\Schema::hasTable('invoice_adjustments')) {
+            if (Schema::hasTable('invoice_adjustments')) {
                 $invoice->loadMissing('adjustments');
             }
 
-            $html = view('pdf.invoice', [
-                'tenant' => $tenant,
-                'invoice' => $invoice,
-                'theme' => $invoice->theme ?? 'default',
-            ])->render();
+            $theme = $invoice->theme ?? 'composition';
+            $bladeThemes = ['composition', 'driving-school'];
+
+            if (in_array($theme, $bladeThemes, true)) {
+                $labels = InvoiceThemeConfig::all($tenant, $theme);
+                $amountInWords = filled($labels['amount_in_words'] ?? null)
+                    ? $labels['amount_in_words']
+                    : Money::inWords((int) $invoice->total_paise);
+
+                $html = view('invoices.themes.'.$theme, [
+                    'tenant' => $tenant,
+                    'invoice' => $invoice,
+                    'labels' => $labels,
+                    'amountInWords' => $amountInWords,
+                ])->render();
+            } else {
+                $html = view('pdf.invoice', [
+                    'tenant' => $tenant,
+                    'invoice' => $invoice,
+                    'theme' => $theme,
+                ])->render();
+            }
 
             return $this->renderer->render($html);
         } finally {
@@ -81,6 +100,6 @@ class PdfDocuments
 
     public static function invoiceFileName(Invoice $invoice): string
     {
-        return str_replace(['/', '\\'], '-', $invoice->number) . '.pdf';
+        return str_replace(['/', '\\'], '-', $invoice->number).'.pdf';
     }
 }

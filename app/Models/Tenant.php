@@ -14,8 +14,8 @@ class Tenant extends Model
     ];
 
     protected $fillable = [
-        'name', 'slug', 'business_type', 'phone', 'gstin', 'address',
-        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at', 'is_active', 'catalog_published',
+        'name', 'slug', 'business_type', 'phone', 'gstin', 'address', 'logo',
+        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at', 'is_active', 'catalog_published', 'invoice_theme_config',
     ];
 
     protected $hidden = ['whatsapp_token'];
@@ -27,6 +27,7 @@ class Tenant extends Model
             'trial_ends_at' => 'datetime',
             'is_active' => 'boolean',
             'catalog_published' => 'boolean',
+            'invoice_theme_config' => 'array',
         ];
     }
 

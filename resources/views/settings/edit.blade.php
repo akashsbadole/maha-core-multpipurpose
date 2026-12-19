@@ -3,7 +3,7 @@
 @section('content')
 <h1>{{ __('settings.title') }}</h1>
 
-<form class="card" method="post" action="{{ route('settings.update') }}">
+<form class="card" method="post" action="{{ route('settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
     <h2>{{ __('settings.business') }}</h2>
     <label for="name">{{ __('messages.business_name') }}</label>
@@ -33,6 +33,14 @@
     <textarea id="address" name="address" rows="2" maxlength="500" @error('address') aria-invalid="true" aria-describedby="address-error" @enderror>{{ old('address', $biz->address) }}</textarea>
     @error('address')<p id="address-error" class="bad" role="alert">{{ $message }}</p>@enderror
     <p class="muted">{{ __('settings.gst_note') }}</p>
+
+    <label for="logo">{{ __('settings.logo') }}</label>
+    <input id="logo" name="logo" type="file" accept="image/*" @error('logo') aria-invalid="true" aria-describedby="logo-error" @enderror>
+    @error('logo')<p id="logo-error" class="bad" role="alert">{{ $message }}</p>@enderror
+    @if ($biz->logo)
+        <img src="{{ Storage::url($biz->logo) }}" alt="Logo" style="max-height:64px;margin-top:6px;border:1px solid #C5C6CF;border-radius:4px">
+        <label style="display:flex;gap:.5rem;align-items:center;margin-top:6px"><input type="checkbox" name="clear_logo" value="1" style="width:auto"> {{ __('settings.clear_logo') }}</label>
+    @endif
 
     <h2 style="margin-top:1.2rem">{{ __('settings.whatsapp') }}</h2>
     <p class="muted">{{ __('settings.whatsapp_help') }}</p>

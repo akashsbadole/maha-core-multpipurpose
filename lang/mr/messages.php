@@ -188,6 +188,8 @@ return [
     'invoice_theme_minimal' => 'मिनिमल',
     'invoice_theme_colorful' => 'कलरफुल',
     'invoice_theme_modern' => 'मॉडर्न',
+    'invoice_theme_composition' => 'बिल ऑफ सप्लाय (कंपोजिशन)',
+    'invoice_theme_driving-school' => 'ड्रायव्हिंग स्कूल',
     'paid_invoice_edit_hint' => 'या बिलावर रक्कम जमा झाली आहे — फक्त देय तारीख व टिपा बदलता येतील.',
     'due_after_issue' => 'देय तारीख बिलाच्या तारखेनंतर असावी.',
     'payments_title' => 'रक्कम नोंदी',

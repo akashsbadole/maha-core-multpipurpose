@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Tenant;
 use App\Support\Gstin;
+use App\Support\IndianStates;
 use App\Support\Phone;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,8 @@ class SettingsController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
             'invoice_prefix' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'clear_logo' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
             'whatsapp_token' => ['nullable', 'string', 'max:1000'],
             'clear_whatsapp' => ['nullable', 'boolean'],
@@ -54,7 +57,7 @@ class SettingsController extends Controller
         if ($gstin !== null && ! Gstin::isValid($gstin)) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
         }
-        if ($gstin !== null && ! \App\Support\IndianStates::contains(Gstin::stateCode($gstin))) {
+        if ($gstin !== null && ! IndianStates::contains(Gstin::stateCode($gstin))) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
         }
         if ($gstin !== null && blank($data['address'] ?? null)) {
@@ -70,6 +73,12 @@ class SettingsController extends Controller
             'gstin' => $gstin,
             'invoice_prefix' => strtoupper($data['invoice_prefix']),
         ];
+
+        if ($request->boolean('clear_logo')) {
+            $update['logo'] = null;
+        } elseif ($request->hasFile('logo')) {
+            $update['logo'] = $request->file('logo')->store('tenant-logos/'.$biz->id, 'public');
+        }
 
         if ($request->boolean('clear_whatsapp')) {
             $update['whatsapp_phone_number_id'] = null;

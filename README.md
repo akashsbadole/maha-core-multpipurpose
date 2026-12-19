@@ -31,7 +31,7 @@ Overlay replaces: `bootstrap/app.php`, `routes/web.php`, `routes/console.php`, `
 snapshots), and `2026_12_21_000004_create_driving_school_tables` — all run via the same `php artisan migrate`.
 Production caveat: the visits unique index requires no pre-existing duplicate visits per appointment — resolve any duplicates first, or the migration will fail.
 
-Demo data (local/testing only): `php artisan demo:seed` → logins `919000000101` / `RetailOwner@123` for `demo-retail`, `919000001801` / `DrivingOwner@123` for `demo-driving_school`, and `919000000900` / `SuperAdmin@123` for the platform admin. Re-runs are incremental; `php artisan demo:seed --reset` wipes only `demo-*` tenants and reseeds.
+Demo data (local/testing only): `php artisan demo:seed` → logins `919000000101` / `RetailOwner@123` for `demo-retail`, `919000001801` / `DrivingOwner@123` for `demo-driving_school`, and `919000000900` / `SuperAdmin@123` for the platform admin. Re-runs are incremental; `php artisan demo:seed --reset` wipes only `demo-*` tenants and reseeds. Every module receives its own records; `DemoSeederTest` asserts per-module and per-tenant data plus reset cleanup.
 
 ## Settings and staff (core, owner only)
 - **Settings**: business name, phone, address, GSTIN (format + checksum validated offline), invoice number prefix,

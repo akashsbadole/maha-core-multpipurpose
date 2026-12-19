@@ -55,8 +55,8 @@
     </label>
     <label for="theme">{{ __('messages.invoice_theme') }}</label>
     <select id="theme" name="theme">
-        @foreach (['default', 'minimal', 'colorful', 'modern'] as $t)
-            <option value="{{ $t }}" @selected(old('theme', $invoice->theme ?? 'default') === $t)>{{ __('messages.invoice_theme_' . $t) }}</option>
+        @foreach (['composition', 'driving-school', 'default', 'minimal', 'colorful', 'modern'] as $t)
+            <option value="{{ $t }}" @selected(old('theme', $invoice->theme ?? 'composition') === $t)>{{ __('messages.invoice_theme_' . $t) }}</option>
         @endforeach
     </select>
 

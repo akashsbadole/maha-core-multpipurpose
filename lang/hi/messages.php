@@ -188,6 +188,8 @@ return [
     'invoice_theme_minimal' => 'मिनिमल',
     'invoice_theme_colorful' => 'कलरफुल',
     'invoice_theme_modern' => 'मॉडर्न',
+    'invoice_theme_composition' => 'बिल ऑफ सप्लाय (कंपोजिशन)',
+    'invoice_theme_driving-school' => 'ड्राइविंग स्कूल',
     'paid_invoice_edit_hint' => 'इस इनवॉइस पर भुगतान हो चुका है — केवल देय तिथि और टिप्पणियाँ बदली जा सकती हैं।',
     'due_after_issue' => 'देय तिथि इनवॉइस की तिथि के बाद होनी चाहिए।',
     'payments_title' => 'भुगतान',

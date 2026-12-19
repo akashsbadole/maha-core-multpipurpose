@@ -18,8 +18,7 @@ class PdfRenderer
     public function __construct(
         private readonly string $tempDir,
         private readonly string $fontDir,
-    ) {
-    }
+    ) {}
 
     public static function available(): bool
     {
@@ -32,8 +31,8 @@ class PdfRenderer
             mkdir($this->tempDir, 0775, true);
         }
 
-        $fontDirs = (new ConfigVariables())->getDefaults()['fontDir'];
-        $fontData = (new FontVariables())->getDefaults()['fontdata'];
+        $fontDirs = (new ConfigVariables)->getDefaults()['fontDir'];
+        $fontData = (new FontVariables)->getDefaults()['fontdata'];
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
@@ -43,6 +42,11 @@ class PdfRenderer
             'fontDir' => array_merge($fontDirs, [$this->fontDir]),
             'fontdata' => $fontData + [
                 self::FONT => ['R' => 'Mukta-Regular.ttf', 'B' => 'Mukta-Bold.ttf', 'useOTL' => 0xFF, 'useKerning' => true],
+                // Map the web font names used by themes to Mukta so Devanagari (Hindi/Marathi)
+                // shapes correctly in PDF. Mukta covers Marathi, English and the rupee sign.
+                'Radio Canada Big' => ['R' => 'Mukta-Regular.ttf', 'B' => 'Mukta-Bold.ttf', 'useOTL' => 0xFF, 'useKerning' => true],
+                'Red Hat Display' => ['R' => 'Mukta-Regular.ttf', 'B' => 'Mukta-Bold.ttf', 'useOTL' => 0xFF, 'useKerning' => true],
+                'Red Hat Mono' => ['R' => 'Mukta-Regular.ttf', 'B' => 'Mukta-Bold.ttf', 'useOTL' => 0xFF, 'useKerning' => true],
             ],
             'default_font' => self::FONT,
         ]);

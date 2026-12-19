@@ -188,6 +188,8 @@ return [
     'invoice_theme_minimal' => 'Minimal',
     'invoice_theme_colorful' => 'Colorful',
     'invoice_theme_modern' => 'Modern',
+    'invoice_theme_composition' => 'Bill of Supply (Composition)',
+    'invoice_theme_driving-school' => 'Driving School',
     'paid_invoice_edit_hint' => 'This invoice already has payments — only due date and notes can be changed.',
     'due_after_issue' => 'Due date must be after the invoice date.',
     'payments_title' => 'Payments',

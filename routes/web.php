@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoiceThemeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PartyController;
 use App\Http\Controllers\PaymentController;
@@ -120,6 +121,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::middleware('permission:settings.manage')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('/settings/invoice-theme', [InvoiceThemeController::class, 'edit'])->name('invoice-theme.edit');
+        Route::put('/settings/invoice-theme', [InvoiceThemeController::class, 'update'])->name('invoice-theme.update');
     });
 
     Route::middleware('permission:reports.summary')->group(function () {

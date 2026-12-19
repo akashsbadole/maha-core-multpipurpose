@@ -57,6 +57,67 @@ class DemoSeederTest extends TestCase
         'driving_license_milestones',
     ];
 
+    private const MODULE_TABLES_BY_TYPE = [
+        'retail' => ['retail_items', 'promises'],
+        'society' => ['flats', 'charge_heads', 'bill_runs', 'maintenance_bills', 'complaints', 'notices'],
+        'pharmacy' => ['products', 'batches', 'sale_lines', 'refills'],
+        'clinic' => ['patients', 'appointments', 'visits'],
+        'coaching' => [
+            'coaching_teachers', 'coaching_batches', 'coaching_students', 'coaching_enrollments',
+            'coaching_bills', 'coaching_attendance', 'coaching_tests', 'coaching_test_marks',
+            'coaching_lectures', 'coaching_enquiries', 'coaching_notices', 'coaching_homework',
+        ],
+        'gym' => [
+            'gym_plans', 'gym_memberships', 'gym_freezes', 'gym_checkins', 'gym_pt_packs',
+            'gym_classes', 'gym_class_bookings', 'gym_measurements',
+        ],
+        'events' => [
+            'events_resources', 'events_bookings', 'events_quotes', 'events_quote_lines',
+            'events_schedules', 'events_auspicious_dates', 'events_packages',
+            'events_vendor_payments', 'events_checklist_items',
+        ],
+        'tailor' => [
+            'tailor_profiles', 'tailor_workers', 'tailor_orders', 'tailor_order_items',
+            'tailor_settings', 'tailor_fabrics',
+        ],
+        'salon' => [
+            'salon_services', 'salon_staff', 'salon_packages', 'salon_appointments', 'salon_lines',
+            'salon_customer_notes', 'salon_settings', 'salon_job_cards', 'salon_products',
+        ],
+        'agri' => [
+            'agri_seasons', 'agri_profiles', 'agri_products', 'agri_credit_sales',
+            'agri_purchases', 'agri_targets', 'agri_advisories',
+        ],
+        'dairy' => [
+            'dairy_farmers', 'dairy_rate_charts', 'dairy_rate_lines', 'dairy_collections',
+            'dairy_cycles', 'dairy_deductions', 'dairy_commodities', 'dairy_rates',
+            'dairy_slips', 'dairy_share_ledger',
+        ],
+        'transport' => [
+            'transport_vehicles', 'transport_drivers', 'transport_trips', 'transport_lr_sequences',
+            'transport_lrs', 'transport_expenses', 'transport_vehicle_maintenance',
+        ],
+        'builder' => [
+            'builder_projects', 'builder_budgets', 'builder_workers', 'builder_expenses',
+            'builder_attendance', 'builder_stock_entries', 'builder_milestones',
+            'builder_reports', 'builder_boq_items', 'builder_running_bills',
+        ],
+        'photographer' => [
+            'photo_packages', 'photo_crew', 'photo_bookings', 'photo_quotes',
+            'photo_quote_lines', 'photo_assignments', 'photo_deliverables', 'photo_expenses',
+            'photo_gear',
+        ],
+        'broker' => [
+            'broker_leads', 'broker_properties', 'broker_lead_properties', 'broker_visits',
+            'broker_deals', 'broker_rentals',
+        ],
+        'driving_school' => [
+            'driving_courses', 'driving_students', 'driving_enrollments', 'driving_instructors',
+            'driving_vehicles', 'driving_lessons', 'driving_lesson_attendances',
+            'driving_license_milestones',
+        ],
+    ];
+
     public function test_incremental_demo_seed_is_stable_and_ledger_consistent(): void
     {
         $this->seed(DemoModuleSeeder::class);
@@ -92,6 +153,7 @@ class DemoSeederTest extends TestCase
             'phone' => '919999999999',
         ]);
 
+        $oldDemoIds = Tenant::where('slug', 'like', 'demo-%')->pluck('id')->all();
         $before = $this->snapshot();
 
         $this->artisan('demo:seed', ['--reset' => true])->assertExitCode(0);
@@ -100,6 +162,13 @@ class DemoSeederTest extends TestCase
         $this->assertSame(17, Tenant::where('slug', 'like', 'demo-%')->count());
         $this->assertSame($before['users'], $this->snapshot()['users']);
         $this->assertGreaterThan(0, (int) DB::table('invoices')->whereIn('tenant_id', Tenant::where('slug', 'like', 'demo-%')->pluck('id')->all())->count());
+
+        foreach (array_merge(self::MODULE_TABLES, ['invoices', 'payments', 'parties', 'users', 'reminders', 'demo_seed_markers']) as $table) {
+            $this->assertSame(0, DB::table($table)->whereIn('tenant_id', $oldDemoIds)->count(), "Orphan rows left in {$table}.");
+        }
+
+        $this->assertModuleTablesPopulated();
+        $this->assertLedgerConsistent();
     }
 
     private function snapshot(): array
@@ -139,11 +208,31 @@ class DemoSeederTest extends TestCase
 
     private function assertModuleTablesPopulated(): void
     {
-        $tenantIds = Tenant::where('slug', 'like', 'demo-%')->pluck('id')->all();
+        $tenants = Tenant::where('slug', 'like', 'demo-%')->get();
+        $this->assertCount(17, $tenants);
 
         foreach (self::MODULE_TABLES as $table) {
-            $count = DB::table($table)->whereIn('tenant_id', $tenantIds)->count();
+            $count = DB::table($table)->whereIn('tenant_id', $tenants->pluck('id')->all())->count();
             $this->assertGreaterThan(0, $count, "Expected demo rows in {$table}.");
+        }
+
+        foreach ($tenants as $tenant) {
+            foreach (['users', 'parties', 'invoices', 'payments', 'reminders'] as $table) {
+                $count = DB::table($table)->where('tenant_id', $tenant->id)->count();
+                $this->assertGreaterThan(0, $count, "Expected demo {$table} for tenant {$tenant->slug}.");
+            }
+
+            if ($tenant->business_type === 'other') {
+                continue;
+            }
+
+            $tables = self::MODULE_TABLES_BY_TYPE[$tenant->business_type] ?? [];
+            $this->assertNotEmpty($tables, "No module tables defined for business type {$tenant->business_type}.");
+
+            foreach ($tables as $table) {
+                $count = DB::table($table)->where('tenant_id', $tenant->id)->count();
+                $this->assertGreaterThan(0, $count, "Expected demo rows in {$table} for tenant {$tenant->slug}.");
+            }
         }
     }
 }
