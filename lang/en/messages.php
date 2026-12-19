@@ -6,6 +6,7 @@ return [
     'nav_invoices' => 'Invoices',
     'nav_reminders' => 'Reminders',
     'logout' => 'Logout',
+    'profile' => 'Profile',
     'language' => 'Language',
 
     'login' => 'Login',

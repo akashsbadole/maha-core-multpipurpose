@@ -228,6 +228,17 @@
             <span class="app-topbar-tenant">{{ $brandName }}</span>
             <span class="spacer"></span>
             <span class="app-topbar-user">{{ auth()->user()?->name }}</span>
+            <div class="app-topbar-actions">
+                <a href="{{ route('account.password.edit') }}" class="app-topbar-btn">{{ __('messages.profile') }}</a>
+                <select class="app-topbar-select" onchange="location.href=this.options[this.selectedIndex].dataset.url">
+                    @foreach(['en','mr','hi'] as $l)
+                    <option value="{{ $l }}" {{ app()->getLocale() === $l ? 'selected' : '' }} data-url="{{ route('lang.switch', $l) }}">{{ __('messages.language_' . $l) }}</option>
+                    @endforeach
+                </select>
+                <form method="post" action="{{ route('logout') }}">@csrf
+                    <button type="submit" class="app-topbar-btn app-topbar-btn--danger">{{ __('messages.logout') }}</button>
+                </form>
+            </div>
         </header>
         <main id="main-content" tabindex="-1" class="wrap app-main">
             @include('layouts._flash')

@@ -80,6 +80,17 @@
                     <span class="adm-badge adm-badge--role-{{ auth()->user()->role }}">{{ __('admin.role_' . auth()->user()->role) }}</span>
                 @endif
             </p>
+            <div class="adm-topbar-actions">
+                <a href="{{ route('admin.users.show', auth()->user()->id) }}" class="adm-topbar-btn">{{ __('messages.profile') }}</a>
+                <select class="adm-topbar-select" onchange="location.href=this.options[this.selectedIndex].dataset.url">
+                    @foreach(['en','mr','hi'] as $l)
+                    <option value="{{ $l }}" {{ app()->getLocale() === $l ? 'selected' : '' }} data-url="{{ route('lang.switch', $l) }}">{{ __('messages.language_' . $l) }}</option>
+                    @endforeach
+                </select>
+                <form method="post" action="{{ route('admin.logout') }}">@csrf
+                    <button type="submit" class="adm-topbar-btn adm-topbar-btn--danger">{{ __('messages.logout') }}</button>
+                </form>
+            </div>
         </header>
         <main id="main-content" tabindex="-1" class="adm-main">
             @include('layouts._flash')

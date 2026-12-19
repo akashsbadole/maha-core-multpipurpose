@@ -6,6 +6,7 @@ return [
     'nav_invoices' => 'इनवॉइस',
     'nav_reminders' => 'रिमाइंडर',
     'logout' => 'लॉगआउट',
+    'profile' => 'प्रोफ़ाइल',
     'language' => 'भाषा',
 
     'login' => 'लॉगिन',

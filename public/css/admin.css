@@ -33,6 +33,13 @@
     padding:.55rem 1.5rem;display:flex;align-items:center;gap:.8rem;position:sticky;top:0;z-index:40;min-height:58px}
 .adm-topbar-title{font-family:var(--font-display);font-weight:800;color:var(--muted);font-size:.95rem;letter-spacing:-.01em}
 .adm-topbar-user{margin:0 0 0 auto;display:flex;align-items:center;gap:.55rem;font-weight:700}
+.adm-topbar-actions{display:flex;align-items:center;gap:.45rem}
+.adm-topbar-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.32rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:#F2F4F7;color:var(--text);font:inherit;font-weight:600;font-size:.84rem;cursor:pointer;text-decoration:none}
+.adm-topbar-btn:hover{background:#E4E7EC;border-color:var(--line);text-decoration:none}
+.adm-topbar-btn--danger{background:var(--bad-bg);border-color:#FCA5A5;color:#B42318}
+.adm-topbar-btn--danger:hover{background:#FEE2E2;border-color:#F87171}
+.adm-topbar-select{appearance:none;background:#F2F4F7;border:1px solid var(--line-strong);border-radius:8px;padding:.32rem .6rem;font:inherit;font-weight:600;font-size:.84rem;color:var(--text);cursor:pointer}
+.adm-topbar-select:hover{border-color:var(--line)}
 .adm-menu-btn{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;cursor:pointer;
     border:1px solid var(--line-strong);background:#fff;color:var(--text);box-shadow:var(--shadow-sm);flex:none}
 .adm-main{width:100%;max-width:1240px;margin:0 auto;padding:1.7rem 1.6rem 3rem;flex:1}
