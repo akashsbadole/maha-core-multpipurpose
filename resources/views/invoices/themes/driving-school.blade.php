@@ -189,38 +189,69 @@
                         <caption class="visually-hidden">{{ __('messages.invoice_line_items') }}</caption>
                         <thead>
                             <tr>
-                                <th scope="col" style="width:5%">#</th>
+                                <th scope="col" style="width:4%">#</th>
                                 <th scope="col">{{ __('messages.item_description') }}</th>
                                 <th scope="col">{{ __('messages.hsn_sac') }}</th>
                                 <th scope="col" class="r">{{ __('messages.qty') }}</th>
                                 <th scope="col" class="r">{{ __('messages.unit') }}</th>
+                                <th scope="col" class="r">{{ __('messages.mrp') }}</th>
                                 <th scope="col" class="r">{{ __('messages.rate') }}</th>
-                                <th scope="col" class="r">CGST (0%)</th>
-                                <th scope="col" class="r">SGST (0%)</th>
-                                <th scope="col" class="r">{{ __('messages.line_total') }}</th>
+                                <th scope="col" class="r">{{ __('messages.cgst') }}</th>
+                                <th scope="col" class="r">{{ __('messages.sgst') }}</th>
+                                <th scope="col" class="r">{{ __('messages.net_amount') }}</th>
+                                <th scope="col" class="r">{{ __('messages.unit_price') }}</th>
+                                <th scope="col" class="r">{{ __('messages.total_amount') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($invoice->items as $n => $item)
+                            @php
+                                $itemIndex = 0;
+                            @endphp
+                            @foreach ($invoice->items as $item)
+                                @php $itemIndex++; @endphp
                                 <tr>
-                                    <td class="r">{{ $n + 1 }}</td>
+                                    <td class="r">{{ $itemIndex }}</td>
                                     <td class="item-desc">{{ $item->description }}</td>
                                     <td>{{ $item->hsn_sac_code ?? '—' }}</td>
                                     <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
-                                    <td>Course</td>
+                                    <td class="r">{{ $item->unit ?? 'Nos' }}</td>
+                                    <td class="r">@inr((int) ($item->mrp_paise ?? $item->rate_paise))</td>
                                     <td class="r">@inr($item->rate_paise)</td>
                                     <td class="r">@inr($item->cgst_paise)</td>
                                     <td class="r">@inr($item->sgst_paise)</td>
+                                    <td class="r">@inr($item->amount_paise)</td>
+                                    <td class="r">@inr($item->rate_paise)</td>
                                     <td class="r">@inr($item->amount_paise + $item->tax_paise)</td>
                                 </tr>
                             @endforeach
+                            @if ($invoice->creditNotes->isNotEmpty())
+                                @foreach ($invoice->creditNotes as $note)
+                                    <tr>
+                                        <td class="r"></td>
+                                        <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
+                                        <td></td>
+                                        <td class="r"></td>
+                                        <td class="r"></td>
+                                        <td class="r"></td>
+                                        <td class="r"></td>
+                                        <td class="r"></td>
+                                        <td class="r"></td>
+                                        <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                        <td class="r"></td>
+                                        <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                    </tr>
+                                @endforeach
+                            @endif
                             <tr class="total-row">
-                                <td colspan="3" class="total-label">Total</td>
+                                <td colspan="3" class="total-label">{{ __('messages.total') }}</td>
                                 <td class="r">{{ rtrim(rtrim((string) $invoice->items->sum('qty'), '0'), '.') }}</td>
-                                <td></td>
+                                <td class="r"></td>
+                                <td class="r"></td>
                                 <td class="r">@inr($invoice->subtotal_paise)</td>
                                 <td class="r">@inr($invoice->cgst_paise)</td>
                                 <td class="r">@inr($invoice->sgst_paise)</td>
+                                <td class="r">@inr($invoice->subtotal_paise)</td>
+                                <td class="r"></td>
                                 <td class="r total-amount">@inr($invoice->total_paise)</td>
                             </tr>
                         </tbody>
@@ -230,46 +261,41 @@
 
             <!-- Amount in Words, Payment Mode & Amounts Summary -->
             <section class="summary-section">
-                <div class="summary-card">
-                    <div class="summary-body">
-                        <div class="summary-row">
-                            <span class="summary-label primary">Amount in Words</span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-value">{{ $invoice->amountInWords ?? 'Four Thousand Rupees Only' }}</span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-label primary">Payment Mode</span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-value">Cash Payment</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-body">
-                        <div class="summary-row">
-                            <span class="summary-label">Total Course Fee</span>
-                            <span class="summary-value">@inr($invoice->subtotal_paise)</span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-label">Amount Received</span>
-                            <span class="summary-value">@inr($invoice->paid_paise)</span>
-                        </div>
-                        <div class="summary-row summary-total-row">
-                            <span class="summary-label primary">Balance Due</span>
-                            <span class="summary-value primary">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</span>
-                        </div>
-                        @if ($invoice->adjustments->isNotEmpty())
-                            @foreach ($invoice->adjustments as $adj)
-                                <div class="summary-row">
-                                    <span class="summary-label">{{ __('messages.adjustment') }}: {{ $adj->reason }}</span>
-                                    <span class="summary-value">@inr($adj->amount_paise)</span>
-                                </div>
-                            @endforeach
-                        @endif
-                    </div>
-                </div>
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="width:100%;text-align:right;border:0;padding:0">
+                            <table class="summary-totals" style="width:auto">
+                                <tr>
+                                    <td class="label primary" colspan="2">Amount in Words {{ $invoice->amountInWords ?? 'Four Thousand Rupees Only' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Payment Mode</td>
+                                    <td class="value">Cash Payment</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Total Course Fee</td>
+                                    <td class="value">@inr($invoice->subtotal_paise)</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Amount Received</td>
+                                    <td class="value">@inr($invoice->paid_paise)</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td class="label primary">Balance Due</td>
+                                    <td class="value primary">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td>
+                                </tr>
+                                @if ($invoice->adjustments->isNotEmpty())
+                                    @foreach ($invoice->adjustments as $adj)
+                                        <tr>
+                                            <td class="label">{{ __('messages.adjustment') }}: {{ $adj->reason }}</td>
+                                            <td class="value">@inr($adj->amount_paise)</td>
+                                        </tr>
+                                    @endforeach
+                                @endif
+                            </table>
+                        </td>
+                    </tr>
+                </table>
             </section>
 
             <!-- Footer: Terms & Conditions, Course Details, Signatory -->

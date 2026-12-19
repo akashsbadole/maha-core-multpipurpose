@@ -62,11 +62,11 @@
     .inv-composition .summary-body { margin-bottom: 8px; }
     .inv-composition .summary-text { font-size: 13px; line-height: 20px; font-weight: 400; color: #1B1B1E; margin: 0 0 3px 0; }
     .inv-composition .summary-text.muted { color: #44474E; font-size: 12px; line-height: 18px; }
-    .inv-composition .summary-totals { width: 100%; border-collapse: collapse; }
+    .inv-composition .summary-totals { width: auto; border-collapse: collapse; }
     .inv-composition .summary-totals tr { display: table-row; }
     .inv-composition .summary-totals td { padding: 3px 0; }
     .inv-composition .summary-totals tr.total-row td { border-top: 1px solid #C5C6CF; padding-top: 6px; }
-    .inv-composition .summary-totals td.label { font-size: 13px; line-height: 20px; font-weight: 400; color: #44474E; }
+    .inv-composition .summary-totals td.label { font-size: 13px; line-height: 20px; font-weight: 400; color: #44474E; text-align: right; }
     .inv-composition .summary-totals td.label.primary { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; }
     .inv-composition .summary-totals td.value { font-family: 'Red Hat Mono', mukta, monospace; font-size: 13px; line-height: 18px; font-weight: 500; color: #1B1B1E; text-align: right; }
     .inv-composition .summary-totals td.value.primary { color: #031839; }
@@ -160,65 +160,111 @@
 
             {{-- Line Items Table --}}
             <section class="table-section">
-                <table class="items">
+                <div class="table-scroll">
+                    <table class="items">
                     <caption class="visually-hidden">{{ __('messages.invoice_line_items') }}</caption>
                     <thead>
                         <tr>
-                            <th scope="col" style="width:5%">{{ $labels['column_number'] }}</th>
+                            <th scope="col" style="width:4%">{{ $labels['column_number'] }}</th>
                             <th scope="col">{{ $labels['column_description'] }}</th>
                             <th scope="col">{{ $labels['column_sac'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_qty'] }}</th>
+                            <th scope="col" class="r">{{ $labels['column_unit'] }}</th>
+                            <th scope="col" class="r">{{ $labels['column_mrp'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_rate'] }}</th>
+                            <th scope="col" class="r">{{ __('messages.cgst') }}</th>
+                            <th scope="col" class="r">{{ __('messages.sgst') }}</th>
+                            <th scope="col" class="r">{{ $labels['column_net_amount'] }}</th>
+                            <th scope="col" class="r">{{ $labels['column_unit_price'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_amount'] }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($invoice->items as $n => $item)
+                        @php
+                            $itemIndex = 0;
+                        @endphp
+                        @foreach ($invoice->items as $item)
+                            @php $itemIndex++; @endphp
                             <tr>
-                                <td class="r">{{ $n + 1 }}</td>
+                                <td class="r">{{ $itemIndex }}</td>
                                 <td class="item-desc">{{ $item->description }}</td>
                                 <td class="r">{{ $item->hsn_sac_code ?? '—' }}</td>
                                 <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
+                                <td class="r">{{ $item->unit ?? 'Nos' }}</td>
+                                <td class="r">@inr((int) ($item->mrp_paise ?? $item->rate_paise))</td>
+                                <td class="r">@inr($item->rate_paise)</td>
+                                <td class="r">@inr($item->cgst_paise)</td>
+                                <td class="r">@inr($item->sgst_paise)</td>
+                                <td class="r">@inr($item->amount_paise)</td>
                                 <td class="r">@inr($item->rate_paise)</td>
                                 <td class="r">@inr($item->amount_paise + $item->tax_paise)</td>
                             </tr>
                         @endforeach
+                        @if ($invoice->creditNotes->isNotEmpty())
+                            @foreach ($invoice->creditNotes as $note)
+                                <tr>
+                                    <td class="r"></td>
+                                    <td class="item-desc">{{ __('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''] ) }}</td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                    <td class="r"></td>
+                                    <td class="r">@inr(-((int) $note->amount_paise))</td>
+                                </tr>
+                            @endforeach
+                        @endif
                         <tr class="total-row">
                             <td colspan="4" class="total-label">{{ $labels['total_value_label'] }}</td>
+                            <td class="r"></td>
+                            <td class="r"></td>
                             <td class="r">@inr($invoice->subtotal_paise)</td>
+                            <td class="r">@inr($invoice->cgst_paise)</td>
+                            <td class="r">@inr($invoice->sgst_paise)</td>
+                            <td class="r">@inr($invoice->subtotal_paise)</td>
+                            <td class="r"></td>
                             <td class="r total-amount">@inr($invoice->total_paise)</td>
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </section>
 
             {{-- Amount Summary --}}
             <section class="summary-section">
-                <div style="display:table; width:100%; margin-bottom:6px">
-                    <div style="display:table-cell; width:50%; padding-right:8px">
-                        <h2 class="summary-title">{{ $labels['amount_in_words_label'] }}</h2>
-                        <div class="summary-body">
-                            <p class="summary-text">{{ $amountInWords }}</p>
-                            <p class="summary-text muted">{{ $labels['payment_mode_label'] }} {{ $labels['payment_mode_value'] }}</p>
-                        </div>
-                    </div>
-                    <div style="display:table-cell; width:50%; padding-left:8px">
-                        <table class="summary-totals">
-                            <tr>
-                                <td class="label">{{ $labels['total_amount_label'] }}</td>
-                                <td class="value">@inr($invoice->subtotal_paise)</td>
-                            </tr>
-                            <tr>
-                                <td class="label">{{ $labels['received_label'] }}</td>
-                                <td class="value">@inr($invoice->paid_paise)</td>
-                            </tr>
-                            <tr class="total-row">
-                                <td class="label primary">{{ $labels['balance_due_label'] }}</td>
-                                <td class="value primary">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td>
-                            </tr>
-                        </table>
-                    </div>
-                </div>
+                <table style="width:100%;border-collapse:collapse">
+                    <tr>
+                        <td style="width:100%;text-align:right;border:0;padding:0">
+                            <table class="summary-totals" style="width:auto">
+                           
+                                <tr>
+                                    <td class="label">{{ $labels['payment_mode_label'] }}</td>
+                                    <td class="value">{{ $labels['payment_mode_value'] }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{ $labels['total_amount_label'] }}</td>
+                                    <td class="value">@inr($invoice->subtotal_paise)</td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{ $labels['received_label'] }}</td>
+                                    <td class="value">@inr($invoice->paid_paise)</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td class="label primary">{{ $labels['balance_due_label'] }}</td>
+                                    <td class="value primary">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td>
+                                </tr>
+                                     <tr>
+                                    <td class="label primary" >{{ $labels['amount_in_words_label'] }}</td>
+                                    <td class="value primary" style="margin-left:10px ">:- {{ $amountInWords }}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
             </section>
 
             {{-- Footer --}}

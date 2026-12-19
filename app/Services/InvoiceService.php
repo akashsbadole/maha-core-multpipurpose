@@ -7,24 +7,29 @@ use App\Models\InvoiceAdjustment;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceSequence;
 use App\Models\Party;
+use App\Models\PayablePayment;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
+use App\Models\Tenant;
+use App\Pharmacy\Models\Batch;
+use App\Pharmacy\Models\Refill;
+use App\Pharmacy\Models\SaleLine;
 use App\Support\FinancialYear;
 use App\Support\Gstin;
 use App\Support\IndianStates;
 use App\Support\InvoiceCalculator;
+use App\Support\Money;
 use App\Support\PaymentAllocator;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
 class InvoiceService
 {
-    public function __construct(private readonly TenantContext $tenants)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenants) {}
 
     /**
      * Optional signed `adjustment_paise` (discount/loyalty/scholarship at
@@ -60,7 +65,7 @@ class InvoiceService
         }
 
         return DB::transaction(function () use ($party, $data, $tenant, $calc, $adjustmentPaise, $adjustmentReason, $taxContext) {
-            $issued = \Illuminate\Support\Carbon::parse($data['issue_date']);
+            $issued = Carbon::parse($data['issue_date']);
 
             $invoice = Invoice::create([
                 'party_id' => $party->id,
@@ -115,8 +120,8 @@ class InvoiceService
         $allocated = (int) PaymentAllocation::whereHas('payment', fn ($q) => $q->where('party_id', $party->id))->sum('amount_paise');
         $refunded = 0;
         if (Schema::hasTable('payable_payments')) {
-            $refunded = (int) \App\Models\PayablePayment::where('payee_type', Party::class)
-                ->where('payee_id', $party->id)->where('kind', \App\Models\PayablePayment::KIND_REFUND)
+            $refunded = (int) PayablePayment::where('payee_type', Party::class)
+                ->where('payee_id', $party->id)->where('kind', PayablePayment::KIND_REFUND)
                 ->sum('amount_paise');
         }
         $advance = $received - $allocated - $refunded;
@@ -215,7 +220,7 @@ class InvoiceService
             }
 
             if (! empty($data['issue_date'])) {
-                $locked->issue_date = \Illuminate\Support\Carbon::parse($data['issue_date'])->toDateString();
+                $locked->issue_date = Carbon::parse($data['issue_date'])->toDateString();
             }
 
             $taxInclusive = array_key_exists('tax_inclusive', $data)
@@ -234,7 +239,9 @@ class InvoiceService
                 'description' => $item->description,
                 'hsn_sac_code' => $item->hsn_sac_code,
                 'qty' => $item->qty,
-                'rate' => \App\Support\Money::rupees((int) $item->rate_paise),
+                'unit' => $item->unit,
+                'rate' => Money::rupees((int) $item->rate_paise),
+                'mrp_paise' => (int) $item->mrp_paise,
                 'gst_rate' => $item->gst_rate,
             ])->all();
             $this->ensureHsnSac($lines, $tenant);
@@ -277,7 +284,7 @@ class InvoiceService
     /**
      * @return array{place_of_supply_code:?string, supply_type:string, supplier_state_code:?string}
      */
-    private function taxContext(\App\Models\Tenant $tenant, Party $party, ?string $requestedPlace): array
+    private function taxContext(Tenant $tenant, Party $party, ?string $requestedPlace): array
     {
         $supplierState = filled($tenant->gstin) ? Gstin::stateCode((string) $tenant->gstin) : null;
         if ($supplierState !== null && ! IndianStates::contains($supplierState)) {
@@ -309,7 +316,7 @@ class InvoiceService
      *
      * @param  array<int, array<string, mixed>>  $lines
      */
-    private function ensureHsnSac(array $lines, \App\Models\Tenant $tenant): void
+    private function ensureHsnSac(array $lines, Tenant $tenant): void
     {
         if (! filled($tenant->gstin)) {
             return;
@@ -321,7 +328,7 @@ class InvoiceService
         foreach ($lines as $index => $line) {
             if ((float) ($line['gst_rate'] ?? 0) > 0
                 && ! preg_match('/^\d{4}(?:\d{2}){0,2}$/', trim((string) ($line['hsn_sac_code'] ?? '')))) {
-                throw new InvalidArgumentException('Line ' . ($index + 1) . ': ' . __('messages.taxable_code_required'));
+                throw new InvalidArgumentException('Line '.($index + 1).': '.__('messages.taxable_code_required'));
             }
         }
     }
@@ -330,7 +337,7 @@ class InvoiceService
      * @param  array{place_of_supply_code:?string, supply_type:string, supplier_state_code:?string}  $taxContext
      * @return array<string, mixed>
      */
-    private function invoiceSnapshot(\App\Models\Tenant $tenant, Party $party, array $taxContext): array
+    private function invoiceSnapshot(Tenant $tenant, Party $party, array $taxContext): array
     {
         return [
             'supplier_name' => $tenant->name,
@@ -442,23 +449,23 @@ class InvoiceService
      */
     private function restockPharmacy(Invoice $invoice): void
     {
-        if (! class_exists(\App\Pharmacy\Models\SaleLine::class)
+        if (! class_exists(SaleLine::class)
             || ! Schema::hasTable('sale_lines')
             || ! Schema::hasTable('batches')) {
             return;
         }
 
-        $saleLines = \App\Pharmacy\Models\SaleLine::where('invoice_id', $invoice->id)
+        $saleLines = SaleLine::where('invoice_id', $invoice->id)
             ->orderBy('batch_id')
             ->orderBy('id')
             ->get();
 
         foreach ($saleLines as $line) {
-            if (! class_exists(\App\Pharmacy\Models\Batch::class)) {
+            if (! class_exists(Batch::class)) {
                 return;
             }
 
-            $batch = \App\Pharmacy\Models\Batch::whereKey($line->batch_id)->lockForUpdate()->first();
+            $batch = Batch::whereKey($line->batch_id)->lockForUpdate()->first();
 
             if ($batch !== null) {
                 $batch->qty_in_stock = (int) $batch->qty_in_stock + (int) $line->qty;
@@ -466,13 +473,13 @@ class InvoiceService
             }
         }
 
-        if (class_exists(\App\Pharmacy\Models\Refill::class) && Schema::hasTable('refills')) {
+        if (class_exists(Refill::class) && Schema::hasTable('refills')) {
             if (Schema::hasColumn('refills', 'invoice_id')) {
-                \App\Pharmacy\Models\Refill::where('invoice_id', $invoice->id)
+                Refill::where('invoice_id', $invoice->id)
                     ->whereIn('status', ['pending', 'reminded'])
                     ->update(['status' => 'done']);
             } elseif (Schema::hasColumn('refills', 'sale_line_id') && $saleLines->isNotEmpty()) {
-                \App\Pharmacy\Models\Refill::whereIn('sale_line_id', $saleLines->pluck('id'))
+                Refill::whereIn('sale_line_id', $saleLines->pluck('id'))
                     ->whereIn('status', ['pending', 'reminded'])
                     ->update(['status' => 'done']);
             }

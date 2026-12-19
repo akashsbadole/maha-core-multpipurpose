@@ -60,11 +60,19 @@
         @endforeach
     </select>
 
+    @php
+        $showDetailedDefault = in_array(old('theme', $invoice->theme ?? 'composition'), ['driving-school', 'composition'], true);
+    @endphp
+    <label id="detailed-toggle-label" for="show_detailed_columns" style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;{{ $showDetailedDefault ? '' : 'display:none' }}">
+        <input id="show_detailed_columns" type="checkbox" name="show_detailed_columns" value="1" style="width:auto" @checked(old('show_detailed_columns', $showDetailedDefault ? '1' : ''))>
+        {{ __('messages.show_detailed_columns') }}
+    </label>
+
     <div class="table-scroll" style="margin-top:1rem">
         <table id="lines"><caption class="visually-hidden">{{ __('messages.invoice_lines') }}</caption>
             <thead>
             <tr>
-                <th scope="col" style="min-width:180px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.hsn_sac') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
+                <th scope="col" style="min-width:180px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.hsn_sac') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col" class="detailed-col">{{ __('messages.unit') }}</th><th scope="col" class="detailed-col">{{ __('messages.rate') }}</th><th scope="col" class="detailed-col">{{ __('messages.mrp') }}</th>
                 <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.taxable_value') }}</th><th scope="col" class="right">{{ __('messages.tax') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
             </tr>
             </thead>
@@ -93,7 +101,9 @@
         'description' => $item->description,
         'hsn_sac_code' => $item->hsn_sac_code,
         'qty' => rtrim(rtrim((string) $item->qty, '0'), '.'),
+        'unit' => $item->unit,
         'rate' => \App\Support\Money::rupees($item->rate_paise),
+        'mrp_paise' => (int) $item->mrp_paise,
         'gst_rate' => rtrim(rtrim((string) $item->gst_rate, '0'), '.'),
     ])->all();
 @endphp
@@ -115,7 +125,9 @@
             '<td><input id="lines-' + i + '-description" aria-label="' + esc(@json(__('messages.item_description'))) + ' ' + (i + 1) + '" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
             '<td><input id="lines-' + i + '-hsn_sac_code" aria-label="' + esc(@json(__('messages.hsn_sac'))) + ' ' + (i + 1) + '" name="lines[' + i + '][hsn_sac_code]" value="' + esc(v.hsn_sac_code) + '" inputmode="numeric" pattern="\\d{4}(\\d{2}){0,2}" maxlength="8"></td>' +
             '<td><input id="lines-' + i + '-qty" aria-label="' + esc(@json(__('messages.qty'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
-            '<td><input id="lines-' + i + '-rate" aria-label="' + esc(@json(__('messages.rate'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
+            '<td class="detailed-col"><input id="lines-' + i + '-unit" aria-label="' + esc(@json(__('messages.unit'))) + ' ' + (i + 1) + '" name="lines[' + i + '][unit]" value="' + esc(v.unit ?? 'Nos') + '" maxlength="20"></td>' +
+            '<td class="detailed-col"><input id="lines-' + i + '-rate" aria-label="' + esc(@json(__('messages.rate'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
+            '<td class="detailed-col"><input id="lines-' + i + '-mrp_paise" aria-label="' + esc(@json(__('messages.mrp'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][mrp_paise]" type="number" step="0.01" min="0" value="' + esc(v.mrp_paise !== undefined ? (v.mrp_paise / 100).toFixed(2) : '') + '" placeholder="MRP"></td>' +
             '<td><select id="lines-' + i + '-gst_rate" aria-label="' + esc(@json(__('messages.gst_percent'))) + ' ' + (i + 1) + '" name="lines[' + i + '][gst_rate]">' +
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
             '</select></td>' +
@@ -181,6 +193,22 @@
             if (target) target.focus();
         }
     });
+
+    function updateDetailedVisibility() {
+        const theme = document.getElementById('theme').value;
+        const isDetailedTheme = theme === 'driving-school' || theme === 'composition';
+        const label = document.getElementById('detailed-toggle-label');
+        const checkbox = document.getElementById('show_detailed_columns');
+        const detailedCols = document.querySelectorAll('.detailed-col');
+        const show = isDetailedTheme && (checkbox ? checkbox.checked : false);
+        if (label) label.style.display = isDetailedTheme ? 'flex' : 'none';
+        detailedCols.forEach(function (td) { td.style.display = show ? '' : 'none'; });
+    }
+
+    document.getElementById('theme').addEventListener('change', updateDetailedVisibility);
+    const cb = document.getElementById('show_detailed_columns');
+    if (cb) cb.addEventListener('change', updateDetailedVisibility);
+    updateDetailedVisibility();
 
     initial.forEach(addRow);
 })();

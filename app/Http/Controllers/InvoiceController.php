@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Party;
 use App\Services\InvoiceService;
-use App\Support\InvoiceCalculator;
 use App\Support\Gstin;
 use App\Support\IndianStates;
+use App\Support\InvoiceCalculator;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -27,7 +28,7 @@ class InvoiceController extends Controller
             ->when(in_array($status, [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL, Invoice::STATUS_PAID, Invoice::STATUS_VOID], true),
                 fn ($query) => $query->where('invoices.status', $status))
             ->when($q !== '', function ($query) use ($q) {
-                $like = '%' . addcslashes($q, '%_\\') . '%';
+                $like = '%'.addcslashes($q, '%_\\').'%';
                 $query->where(fn ($w) => $w
                     ->where('invoices.number', 'like', $like)
                     ->orWhereHas('party', fn ($p) => $p->where('name', 'like', $like)));
@@ -77,6 +78,8 @@ class InvoiceController extends Controller
             'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
+            'lines.*.mrp_paise' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'lines.*.unit' => ['nullable', 'string', 'max:20'],
         ]);
 
         // An unchecked checkbox is absent from the request; that means false.
@@ -134,6 +137,8 @@ class InvoiceController extends Controller
             'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
+            'lines.*.mrp_paise' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'lines.*.unit' => ['nullable', 'string', 'max:20'],
         ] : [
             'party_id' => ['nullable', 'integer', Rule::exists('parties', 'id')->where('tenant_id', $tenantId)],
             'issue_date' => ['nullable', 'date', 'before_or_equal:today'],
@@ -148,12 +153,14 @@ class InvoiceController extends Controller
             'lines.*.qty' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['nullable', Rule::in(InvoiceCalculator::ALLOWED_GST)],
+            'lines.*.mrp_paise' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'lines.*.unit' => ['nullable', 'string', 'max:20'],
         ];
 
         $data = $request->validate($rules);
 
         if (! $unpaid && filled($data['due_date'] ?? null)
-            && \Illuminate\Support\Carbon::parse($data['due_date'])->lt($invoice->issue_date)) {
+            && Carbon::parse($data['due_date'])->lt($invoice->issue_date)) {
             throw ValidationException::withMessages(['due_date' => __('messages.due_after_issue')]);
         }
 
@@ -174,7 +181,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice): View
     {
-        $invoice->load(['items', 'party']);
+        $invoice->load(['items', 'party', 'creditNotes']);
 
         return view('invoices.show', [
             'invoice' => $invoice,

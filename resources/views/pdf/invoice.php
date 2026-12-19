@@ -1,59 +1,114 @@
 <?php
-/** @var \App\Models\Tenant $tenant @var \App\Models\Invoice $invoice @var string $theme */
-use App\Support\Money;
+/** @var Tenant $tenant @var \App\Models\Invoice $invoice @var string $theme */
+use App\Models\Tenant;
 use App\Support\IndianStates;
-$theme = $theme ?? 'default';
+use App\Support\InvoiceThemeConfig;
+use App\Support\Money;
+use Illuminate\Support\Facades\Storage;
+
+$theme = $theme ?? 'composition';
 $qty = fn ($q) => rtrim(rtrim((string) $q, '0'), '.');
-$base = 'table{width:100%;border-collapse:collapse}th,td{padding:5px 4px;border-bottom:1px solid #ccc;text-align:left;vertical-align:top}th{font-size:8.5pt;color:#555}.r{text-align:right}.muted{color:#667085}.plain td{border:0;padding:2px 4px}.bad{color:#c92a2a}';
-$cssMap = [
-    'default' => 'body{font-family:mukta;font-size:10.5pt;color:#1d2430}h1{font-size:17pt;margin:0}h2{font-size:12pt;margin:0 0 3px}' . $base,
-    'minimal' => 'body{font-family:mukta;font-size:10pt;color:#232323}h1{font-size:16pt;margin:0;text-transform:uppercase;letter-spacing:.5px}h2{font-size:12pt;margin:0 0 3px;border-bottom:2px solid #232323;padding-bottom:8px}table{width:100%;border-collapse:collapse}th{background:#f5f7fa;color:#667085;font-size:9px;text-transform:uppercase;padding:8px 6px;border:1px solid #e2e5e9}td{padding:8px 6px;border:1px solid #e2e5e9}.r{text-align:right}.muted{color:#667085;font-size:9pt}.plain td{border:0;padding:2px 4px}',
-    'colorful' => 'body{font-family:mukta;font-size:10.5pt;color:#1d2430}h1{font-size:17pt;margin:0;color:#2563eb}h2{font-size:12pt;margin:0 0 3px;color:#1d4ed8}table{width:100%;border-collapse:collapse}th{background:#2563eb;color:#fff;font-size:8.5pt;padding:6px 4px}tr:nth-child(even)td{background:#eff6ff}.r{text-align:right}.muted{color:#64748b}.plain td{border:0;padding:2px 4px}',
-    'modern' => 'body{font-family:mukta;font-size:10.5pt;color:#1d2430}h1{font-size:18pt;margin:0}h2{font-size:12pt;margin:0 0 3px}table{width:100%;border-collapse:collapse}th{color:#64748b;font-size:9px;text-transform:uppercase;padding:10px 6px;border-bottom:2px solid #e2e8f0}td{padding:10px 6px;border-bottom:1px solid #f1f5f9}.r{text-align:right}.muted{color:#64748b}.plain td{border:0;padding:2px 4px}',
-];
-$css = $cssMap[$theme] ?? $cssMap['default'];
+$labels = InvoiceThemeConfig::all($tenant ?? null, $theme);
+$amountInWords = filled($labels['amount_in_words'] ?? null)
+    ? $labels['amount_in_words']
+    : Money::inWords((int) $invoice->total_paise);
+$inr = fn (int $paise) => Money::inr($paise);
+$logoPath = filled($tenant->logo) ? Storage::url($tenant->logo) : null;
+$base = 'table{width:100%;border-collapse:collapse}th,td{padding:4px 6px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}th{background:#1B2D4F;color:#fff;font-size:9pt;text-transform:uppercase}.r{text-align:right}.muted{color:#667085;font-size:9pt}.plain td{border:0;padding:2px 4px}.bad{color:#c92a2a}.center{text-align:center}';
+$css = 'body{font-family:mukta,sans-serif;font-size:10pt;color:#1B1B1E}@page{margin:10mm 10mm 12mm 10mm}h1{font-size:17pt;margin:0;color:#031839}h2{font-size:12pt;margin:0 0 3px;color:#031839}.doc-type{font-weight:700;text-transform:uppercase;font-size:13pt;color:#fff}.doc-gstin{font-weight:500;font-size:13pt;color:#fff}.banner{background:#FFEDE3;color:#4D2600;padding:4px 12px;border-bottom:1px solid #C5C6CF;text-align:center;margin:0;font-weight:600;font-size:11pt;text-transform:uppercase}.brand{padding:8px 12px;}.brand-table{width:100%;}.brand-name{font-size:20pt;font-weight:700;color:#031839;margin:0}.brand-sub{font-size:11pt;color:#44474E;margin:2px 0}.brand-loc{font-size:11pt;color:#1B1B1E;margin:2px 0}.contact-label{font-weight:600;color:#44474E;font-size:10pt}.info-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.info-table{width:100%;}.info-card{padding:6px 0;vertical-align:top}.info-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:10pt;margin:0 0 4px 0}.info-name{font-size:12pt;font-weight:600;color:#1B1B1E;margin:0 0 2px 0}.info-text{font-size:10pt;color:#44474E;margin:0 0 2px 0}.info-label{font-weight:600;color:#44474E;font-size:10pt}.summary-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.summary-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:10pt;margin:0 0 6px 0}.summary-text{font-size:10pt;color:#1B1B1E;margin:0 0 2px 0}.summary-muted{color:#44474E;font-size:9pt}.summary-table{width:100%;}.summary-label{font-size:10pt;color:#44474E}.summary-value{font-weight:500;color:#1B1B1E}.summary-primary{font-weight:600;color:#031839}.footer-section{padding:6px 12px}.footer-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:10pt;margin:0 0 4px 0}.footer-terms{font-size:9pt;color:#44474E;margin:0}.signatory-title{font-weight:600;color:#031839;font-size:11pt;margin:0 0 2px 0}.signatory-label{font-weight:600;color:#44474E;font-size:9pt}.signatory-line{width:100%;border-top:1px solid #C5C6CF;padding-top:4px;margin-bottom:2px}';
 ?><!doctype html>
-<html lang="<?= e(app()->getLocale()) ?>"><head><meta charset="utf-8">
-<style><?= $css ?></style></head><body>
+<html lang="<?= e(app()->getLocale()) ?>"><head><meta charset="utf-8"><style><?= $css.$base ?></style></head><body>
+<!-- Document Top Bar -->
 <table class="plain"><tr>
-<td style="width:60%"><h1><?= e($invoice->supplier_name ?? $tenant->name) ?></h1>
-<div class="muted"><?= ($invoice->supplier_address ?? $tenant->address) ? e($invoice->supplier_address ?? $tenant->address) . '<br>' : '' ?><?= ($invoice->supplier_phone ?? $tenant->phone) ? '+' . e($invoice->supplier_phone ?? $tenant->phone) : '' ?><?= ($invoice->supplier_gstin ?? $tenant->gstin) ? '<br>GSTIN: ' . e($invoice->supplier_gstin ?? $tenant->gstin) : '' ?></div></td>
-<td class="r"><h2><?= e(__('messages.tax_invoice')) ?></h2>
-<?= e(__('messages.invoice_no')) ?>: <b><?= e($invoice->number) ?></b><br>
+<td style="width:55%"><h2><?= e(__('messages.tax_invoice')) ?></h2>
+<div class="muted"><?= ($invoice->supplier_address ?? $tenant->address) ? e($invoice->supplier_address ?? $tenant->address).'<br>' : '' ?><?= ($invoice->supplier_phone ?? $tenant->phone) ? '+'.e($invoice->supplier_phone ?? $tenant->phone) : '' ?><?= ($invoice->supplier_gstin ?? $tenant->gstin) ? '<br>GSTIN: '.e($invoice->supplier_gstin ?? $tenant->gstin) : '' ?></div></td>
+<td class="r"><?= e(__('messages.invoice_no')) ?>: <b><?= e($invoice->number) ?></b><br>
 <?= e(__('messages.issue_date')) ?>: <?= e($invoice->issue_date->format('d/m/Y')) ?><br>
-<?php if ($invoice->due_date): ?><?= e(__('messages.due_date')) ?>: <?= e($invoice->due_date->format('d/m/Y')) ?><br><?php endif; ?>
-<?php if ($invoice->status === 'void'): ?><b class="bad"><?= e(__('messages.status_void')) ?></b><?php endif; ?>
+<?php if ($invoice->due_date) { ?><?= e(__('messages.due_date')) ?>: <?= e($invoice->due_date->format('d/m/Y')) ?><br><?php } ?>
+<?php if ($invoice->status === 'void') { ?><b class="bad"><?= e(__('messages.status_void')) ?></b><?php } ?>
 </td></tr></table>
 
-<p><span class="muted"><?= e(__('messages.bill_to')) ?>:</span><br><b><?= e($invoice->recipient_name ?? $invoice->party->name) ?></b>
-<?= ($invoice->recipient_phone ?? $invoice->party->phone) ? '<br>+' . e($invoice->recipient_phone ?? $invoice->party->phone) : '' ?>
-<?= ($invoice->recipient_gstin ?? $invoice->party->gstin) ? '<br>GSTIN: ' . e($invoice->recipient_gstin ?? $invoice->party->gstin) : '' ?>
-<?= ($invoice->recipient_address ?? $invoice->party->address) ? '<br>' . e($invoice->recipient_address ?? $invoice->party->address) : '' ?></p>
-<p class="muted"><?= e(__('messages.place_of_supply')) ?>: <?= e(IndianStates::all()[$invoice->place_of_supply_code] ?? '—') ?> (<?= e($invoice->place_of_supply_code ?? '—') ?>) · <?= e(__('messages.' . $invoice->supply_type)) ?><?= $invoice->reverse_charge ? ' · ' . e(__('messages.reverse_charge')) : '' ?></p>
+<!-- Composition Banner -->
+<p class="banner"><?= e($labels['composition_banner'] ?? __('messages.composition_banner')) ?></p>
 
+<!-- Branding -->
+<table class="brand-table"><tr>
+<td style="width:64px;vertical-align:middle">
+<?php if ($logoPath) { ?><img src="<?= e($logoPath) ?>" style="width:64px;height:64px;border-radius:6px;border:1px solid #D97707;object-fit:cover;display:block;margin:0 auto;" alt="Logo"><?php } else { ?><div style="width:64px;height:64px;border-radius:6px;border:1px solid #D97707;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:10pt;color:#031839;font-weight:600">S</div><?php } ?>
+</td>
+<td style="vertical-align:middle">
+<h1 class="brand-name"><?= e($invoice->supplier_name ?? $tenant?->name) ?></h1>
+<p class="brand-sub"><?= e($labels['business_subtitle'] ?? 'Motor Driving Training &amp; Licensing Assistance') ?></p>
+<p class="brand-loc"><?= e($invoice->supplier_address ?? $tenant?->address) ?></p>
+</td>
+<td style="text-align:right;vertical-align:middle">
+<p><span class="contact-label"><?= e($labels['bill_no_label'] ?? 'Bill No.:') ?></span> <b><?= e($invoice->number) ?></b></p>
+<p><span class="contact-label"><?= e($labels['date_label'] ?? 'Date:') ?></span> <b><?= e($invoice->issue_date->format('d/m/Y')) ?></b></p>
+<p><span class="contact-label"><?= e($labels['phone_label'] ?? 'Phone:') ?></span> <b><?= e($invoice->supplier_phone ?? $tenant?->phone ?? '—') ?></b></p>
+</td>
+</tr></table>
+
+<!-- Recipient & Info -->
+<section class="info-section">
+<table class="info-table"><tr>
+<td class="info-card" style="width:50%">
+<h2 class="info-title"><?= e($labels['billed_to'] ?? 'Billed To') ?></h2>
+<p class="info-name"><?= e($invoice->recipient_name ?? $invoice->party->name) ?></p>
+<p class="info-text"><?= e($invoice->recipient_address ?? $invoice->party->address) ?></p>
+<p><span class="info-label"><?= e($labels['phone_label'] ?? 'Phone:') ?></span> <span><?= e($invoice->recipient_phone ?? $invoice->party->phone ?? '—') ?></span></p>
+</td>
+<td class="info-card" style="width:50%">
+<h2 class="info-title"><?= e($labels['training_details'] ?? 'Training Details') ?></h2>
+<p><span class="info-label"><?= e($labels['place_of_supply_label'] ?? 'Place of Supply:') ?></span> <span><?= e(IndianStates::all()[$invoice->place_of_supply_code] ?? '—') ?> (<?= e($invoice->place_of_supply_code ?? '—') ?>)</span></p>
+</td>
+</tr></table>
+</section>
+
+<!-- Line Items -->
 <table>
-<thead><tr><th>#</th><th><?= e(__('messages.item_description')) ?></th><th><?= e(__('messages.hsn_sac')) ?></th><th class="r"><?= e(__('messages.qty')) ?></th><th class="r"><?= e(__('messages.rate')) ?></th><th class="r"><?= e(__('messages.gst_percent')) ?></th><th class="r"><?= e(__('messages.taxable_value')) ?></th><th class="r"><?= e(__('messages.tax')) ?></th><th class="r"><?= e(__('messages.line_total')) ?></th></tr></thead>
+<thead><tr><th><?= e($labels['column_number'] ?? '#') ?></th><th><?= e($labels['column_description'] ?? __('messages.item_description')) ?></th><th><?= e($labels['column_sac'] ?? __('messages.hsn_sac')) ?></th><th class="r"><?= e($labels['column_qty'] ?? __('messages.qty')) ?></th><th class="r"><?= e($labels['column_unit'] ?? __('messages.unit')) ?></th><th class="r"><?= e($labels['column_mrp'] ?? __('messages.mrp')) ?></th><th class="r"><?= e($labels['column_rate'] ?? __('messages.rate')) ?></th><th class="r"><?= e(__('messages.cgst')) ?></th><th class="r"><?= e(__('messages.sgst')) ?></th><th class="r"><?= e($labels['column_net_amount'] ?? __('messages.net_amount')) ?></th><th class="r"><?= e($labels['column_unit_price'] ?? __('messages.unit_price')) ?></th><th class="r"><?= e($labels['column_amount'] ?? __('messages.total_amount')) ?></th></tr></thead>
 <tbody>
-<?php foreach ($invoice->items as $n => $item): ?>
-<tr><td><?= $n + 1 ?></td><td><?= e($item->description) ?></td><td><?= e($item->hsn_sac_code ?? '—') ?></td><td class="r"><?= e($qty($item->qty)) ?></td><td class="r"><?= e(Money::inr($item->rate_paise)) ?></td><td class="r"><?= e($qty($item->gst_rate)) ?>%</td><td class="r"><?= e(Money::inr($item->amount_paise)) ?></td><td class="r"><?= e(Money::inr($item->tax_paise)) ?></td><td class="r"><?= e(Money::inr($item->amount_paise + $item->tax_paise)) ?></td></tr>
-<?php endforeach; ?>
+<?php $itemIndex = 0;
+foreach ($invoice->items as $item) {
+    $itemIndex++; ?>
+<tr><td class="r"><?= $itemIndex ?></td><td><?= e($item->description) ?></td><td class="r"><?= e($item->hsn_sac_code ?? '—') ?></td><td class="r"><?= e($qty($item->qty)) ?></td><td class="r"><?= e($item->unit ?? 'Nos') ?></td><td class="r"><?= e($inr((int) ($item->mrp_paise ?? $item->rate_paise))) ?></td><td class="r"><?= e($inr($item->rate_paise)) ?></td><td class="r"><?= e($inr($item->cgst_paise)) ?></td><td class="r"><?= e($inr($item->sgst_paise)) ?></td><td class="r"><?= e($inr($item->amount_paise)) ?></td><td class="r"><?= e($inr($item->rate_paise)) ?></td><td class="r"><?= e($inr($item->amount_paise + $item->tax_paise)) ?></td></tr>
+<?php } ?>
+<?php if (! empty($invoice->creditNotes)) {
+    foreach ($invoice->creditNotes as $note) { ?>
+<tr><td></td><td><?= e(__('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''])) ?></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"><?= e($inr(-((int) $note->amount_paise))) ?></td><td class="r"></td><td class="r"><?= e($inr(-((int) $note->amount_paise))) ?></td></tr>
+<?php }
+    } ?>
+<tr class="plain"><td colspan="4" class="r"><b><?= e($labels['total_value_label'] ?? __('messages.total')) ?></b></td><td class="r"></td><td class="r"></td><td class="r"><b><?= e($inr($invoice->subtotal_paise)) ?></b></td><td class="r"><b><?= e($inr($invoice->cgst_paise)) ?></b></td><td class="r"><b><?= e($inr($invoice->sgst_paise)) ?></b></td><td class="r"><b><?= e($inr($invoice->subtotal_paise)) ?></b></td><td class="r"></td><td class="r"><b><?= e($inr($invoice->total_paise)) ?></b></td></tr>
 </tbody></table>
 
-<table style="width:45%;margin-left:55%;margin-top:8px" class="plain">
-<tr><td><?= e(__('messages.subtotal')) ?></td><td class="r"><?= e(Money::inr($invoice->subtotal_paise)) ?></td></tr>
-<?php if (!empty($invoice->adjustments)): foreach ($invoice->adjustments as $adj): ?>
-<tr><td><?= e(__('messages.adjustment')) ?>: <?= e($adj->reason) ?><?= $adj->notes ? ' — ' . e($adj->notes) : '' ?></td><td class="r"><?= e(Money::inr($adj->amount_paise)) ?></td></tr>
-<?php endforeach; endif; ?>
-<?php if ($invoice->tax_paise > 0 && $invoice->supply_type === 'inter_state'): ?>
-<tr><td><?= e(__('messages.igst')) ?></td><td class="r"><?= e(Money::inr($invoice->igst_paise)) ?></td></tr>
-<?php elseif ($invoice->tax_paise > 0): ?>
-<tr><td><?= e(__('messages.cgst')) ?></td><td class="r"><?= e(Money::inr($invoice->cgst_paise)) ?></td></tr>
-<tr><td><?= e(__('messages.sgst')) ?></td><td class="r"><?= e(Money::inr($invoice->sgst_paise)) ?></td></tr>
-<?php endif; ?>
-<tr><td><b><?= e(__('messages.total')) ?></b></td><td class="r"><b><?= e(Money::inr($invoice->total_paise)) ?></b></td></tr>
-<tr><td><?= e(__('messages.paid')) ?></td><td class="r"><?= e(Money::inr($invoice->paid_paise)) ?></td></tr>
-<tr><td><?= e(__('messages.due')) ?></td><td class="r"><?= e(Money::inr($invoice->status === 'void' ? 0 : $invoice->duePaise())) ?></td></tr>
+<!-- Amount Summary -->
+<section class="summary-section">
+<table style="width:100%;border-collapse:collapse">
+<tr><td style="width:100%;text-align:right;border:0;padding:0">
+<table style="width:auto;border-collapse:collapse">
+<tr><td style="text-align:right" colspan="2"><?= e($labels['amount_in_words_label'] ?? 'Amount in Words') ?> <?= e($amountInWords) ?></td></tr>
+<tr><td style="text-align:right" colspan="2"><?= e($labels['payment_mode_label'] ?? 'Payment Mode:') ?> <?= e($labels['payment_mode_value'] ?? 'Cash Payment') ?></td></tr>
+<tr><td style="text-align:right"><?= e($labels['total_amount_label'] ?? 'Total Amount') ?></td><td style="text-align:right"><?= e($inr($invoice->subtotal_paise)) ?></td></tr>
+<tr><td style="text-align:right"><?= e($labels['received_label'] ?? 'Received') ?></td><td style="text-align:right"><?= e($inr($invoice->paid_paise)) ?></td></tr>
+<tr><td style="text-align:right"><?= e($labels['balance_due_label'] ?? 'Balance Due') ?></td><td style="text-align:right"><b><?= e($inr($invoice->status === 'void' ? 0 : $invoice->duePaise())) ?></b></td></tr>
 </table>
-<?php if ($invoice->tax_inclusive): ?><p class="muted"><?= e(__('messages.prices_incl_note')) ?></p><?php endif; ?>
-<?php if ($invoice->notes): ?><p class="muted"><?= e($invoice->notes) ?></p><?php endif; ?>
+</td></tr>
+</table>
+</section>
+
+
+<!-- Footer -->
+<footer class="footer-section">
+<table width="100%"><tr>
+<td style="width:66%;vertical-align:top">
+<h3 class="footer-title"><?= e($labels['terms_title'] ?? 'Terms &amp; Conditions') ?></h3>
+<p class="footer-terms"><?= e($labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.') ?></p>
+</td>
+<td style="width:34%;vertical-align:top;text-align:center">
+<p class="signatory-title"><?= e($labels['signatory_prefix'] ?? 'For') ?> <?= e($invoice->supplier_name ?? $tenant?->name) ?></p>
+<div class="signatory-line"></div>
+<p class="signatory-label"><?= e($labels['signatory_label'] ?? 'Authorised Signatory') ?></p>
+</td>
+</tr></table>
+</footer>
 </body></html>

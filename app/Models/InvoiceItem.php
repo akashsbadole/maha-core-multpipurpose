@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InvoiceItem extends Model
 {
     protected $fillable = [
-        'description', 'hsn_sac_code', 'qty', 'rate_paise', 'gst_rate',
+        'description', 'hsn_sac_code', 'qty', 'unit', 'rate_paise', 'mrp_paise', 'gst_rate',
         'amount_paise', 'tax_paise', 'cgst_paise', 'sgst_paise', 'igst_paise',
     ];
 
@@ -17,6 +17,7 @@ class InvoiceItem extends Model
     {
         return [
             'rate_paise' => 'integer',
+            'mrp_paise' => 'integer',
             'amount_paise' => 'integer',
             'tax_paise' => 'integer',
             'cgst_paise' => 'integer',

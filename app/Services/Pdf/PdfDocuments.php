@@ -26,7 +26,7 @@ class PdfDocuments
         App::setLocale($locale);
 
         try {
-            $invoice->loadMissing(['items', 'party']);
+            $invoice->loadMissing(['items', 'party', 'creditNotes']);
             if (Schema::hasTable('invoice_adjustments')) {
                 $invoice->loadMissing('adjustments');
             }
