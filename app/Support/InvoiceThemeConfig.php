@@ -97,11 +97,13 @@ final class InvoiceThemeConfig
     /** Theme => allowed override keys. */
     private const THEME_KEYS = [
         'composition' => self::COMPOSITION_KEYS,
+        'driving-school' => self::COMPOSITION_KEYS,
     ];
 
     /** Theme => defaults. */
     private const THEME_DEFAULTS = [
         'composition' => self::COMPOSITION_DEFAULTS,
+        'driving-school' => self::COMPOSITION_DEFAULTS,
     ];
 
     /** Return the allowed override keys for a theme. */

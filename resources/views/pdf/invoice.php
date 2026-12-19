@@ -103,7 +103,16 @@ foreach ($invoice->items as $item) {
 <table width="100%"><tr>
 <td style="width:66%;vertical-align:top">
 <h3 class="footer-title"><?= e($labels['terms_title'] ?? 'Terms &amp; Conditions') ?></h3>
-<p class="footer-terms"><?= e($labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.') ?></p>
+<?php
+    $terms = $labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.';
+$termsArr = preg_split('/(?<=[.!?])\s+/', trim($terms)) ?: [];
+$count = count($termsArr);
+?>
+<ol class="terms-list">
+<?php for ($i = 0; $i < $count; $i++) { ?>
+<li><?= e($termsArr[$i]) ?></li>
+<?php } ?>
+</ol>
 </td>
 <td style="width:34%;vertical-align:top;text-align:center">
 <p class="signatory-title"><?= e($labels['signatory_prefix'] ?? 'For') ?> <?= e($invoice->supplier_name ?? $tenant?->name) ?></p>

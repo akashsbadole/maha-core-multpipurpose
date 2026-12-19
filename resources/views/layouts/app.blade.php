@@ -19,6 +19,7 @@
 @endphp
 <div class="app-shell" x-data="{ side: false }">
     <aside class="app-sidebar" :class="side && 'is-open'">
+      <a href="/dashboard">
         <span class="brand-block">
             <span class="brand-mark" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $brandName), 0, 1)) }}</span>
             <span class="brand-stack">
@@ -28,7 +29,7 @@
                 @endif
             </span>
         </span>
-
+    </a>
         <nav class="app-side-nav" aria-label="{{ __('messages.primary_nav') }}">
             <a class="app-side-link" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>

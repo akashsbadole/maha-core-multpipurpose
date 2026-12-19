@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\Tenant;
 use App\Support\Gstin;
 use App\Support\IndianStates;
+use App\Support\InvoiceThemeConfig;
 use App\Support\Phone;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -19,9 +20,17 @@ class SettingsController extends Controller
 {
     public function edit(TenantContext $tenants): View
     {
+        $tenant = Tenant::findOrFail($tenants->id());
+        $termsTitle = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_title');
+        $termsBody = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_body');
+        $signatoryLabel = InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_label');
+
         return view('settings.edit', [
-            'biz' => Tenant::findOrFail($tenants->id()),
+            'biz' => $tenant,
             'hasInvoices' => Invoice::exists(),
+            'termsTitle' => $termsTitle,
+            'termsBody' => $termsBody,
+            'signatoryLabel' => $signatoryLabel,
         ]);
     }
 
@@ -33,16 +42,19 @@ class SettingsController extends Controller
     public function update(Request $request, TenantContext $tenants): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required_without:terms_body', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
-            'invoice_prefix' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
+            'invoice_prefix' => ['required_without:terms_body', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
             'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
             'clear_logo' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
             'whatsapp_token' => ['nullable', 'string', 'max:1000'],
             'clear_whatsapp' => ['nullable', 'boolean'],
+            'terms_title' => ['nullable', 'string', 'max:100'],
+            'terms_body' => ['nullable', 'string', 'max:2000'],
+            'signatory_label' => ['nullable', 'string', 'max:100'],
         ]);
 
         $phone = null;
@@ -66,13 +78,22 @@ class SettingsController extends Controller
 
         $biz = Tenant::findOrFail($tenants->id());
 
-        $update = [
-            'name' => trim($data['name']),
-            'phone' => $phone,
-            'address' => $data['address'] ?? null,
-            'gstin' => $gstin,
-            'invoice_prefix' => strtoupper($data['invoice_prefix']),
-        ];
+        $update = [];
+        if (array_key_exists('name', $data)) {
+            $update['name'] = trim($data['name']);
+        }
+        if (filled($data['phone'] ?? null)) {
+            $update['phone'] = $phone;
+        }
+        if (array_key_exists('address', $data)) {
+            $update['address'] = $data['address'];
+        }
+        if (array_key_exists('gstin', $data)) {
+            $update['gstin'] = $gstin;
+        }
+        if (array_key_exists('invoice_prefix', $data)) {
+            $update['invoice_prefix'] = strtoupper($data['invoice_prefix']);
+        }
 
         if ($request->boolean('clear_logo')) {
             $update['logo'] = null;
@@ -93,6 +114,24 @@ class SettingsController extends Controller
         }
 
         $biz->update($update);
+
+        $themeConfig = $biz->invoice_theme_config ?? [];
+        if (! is_array($themeConfig)) {
+            $themeConfig = [];
+        }
+        if (! isset($themeConfig['driving-school']) || ! is_array($themeConfig['driving-school'])) {
+            $themeConfig['driving-school'] = [];
+        }
+        if (array_key_exists('terms_title', $data) && $data['terms_title'] !== null) {
+            $themeConfig['driving-school']['terms_title'] = $data['terms_title'];
+        }
+        if (array_key_exists('terms_body', $data) && $data['terms_body'] !== null) {
+            $themeConfig['driving-school']['terms_body'] = $data['terms_body'];
+        }
+        if (array_key_exists('signatory_label', $data) && $data['signatory_label'] !== null) {
+            $themeConfig['driving-school']['signatory_label'] = $data['signatory_label'];
+        }
+        $biz->update(['invoice_theme_config' => $themeConfig]);
 
         return redirect()->route('settings.edit')->with('status', __('messages.saved'));
     }

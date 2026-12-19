@@ -179,12 +179,13 @@ class InvoiceController extends Controller
         return redirect()->route('invoices.show', $invoice)->with('status', __('messages.invoice_updated'));
     }
 
-    public function show(Invoice $invoice): View
+    public function show(Invoice $invoice, TenantContext $tenants): View
     {
         $invoice->load(['items', 'party', 'creditNotes']);
 
         return view('invoices.show', [
             'invoice' => $invoice,
+            'tenant' => $tenants->get(),
         ]);
     }
 

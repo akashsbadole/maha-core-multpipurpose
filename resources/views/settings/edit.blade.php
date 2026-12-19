@@ -61,6 +61,31 @@
     <div class="actions"><button class="btn">{{ __('messages.save') }}</button></div>
 </form>
 
+<h2 style="margin-top:1.2rem">{{ __('settings.invoice_theme_title') }}</h2>
+<p class="muted">{{ __('settings.invoice_theme_help') }}</p>
+
+<form class="card" method="post" action="{{ route('settings.update') }}" enctype="multipart/form-data">
+    @csrf @method('PUT')
+    <div class="row">
+        <div style="min-width:260px">
+            <label for="terms_title">{{ __('settings.terms_title') }}</label>
+            <input id="terms_title" name="terms_title" maxlength="100" value="{{ old('terms_title', $termsTitle ?? '') }}" @error('terms_title') aria-invalid="true" @enderror>
+            @error('terms_title')<p class="bad" role="alert">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <label for="terms_body">{{ __('settings.terms_body') }}</label>
+    <textarea id="terms_body" name="terms_body" rows="4" maxlength="2000" @error('terms_body') aria-invalid="true" @enderror>{{ old('terms_body', $termsBody ?? '') }}</textarea>
+    @error('terms_body')<p class="bad" role="alert">{{ $message }}</p>@enderror
+    <div class="row">
+        <div style="min-width:260px">
+            <label for="signatory_label">{{ __('settings.signatory_label') }}</label>
+            <input id="signatory_label" name="signatory_label" maxlength="100" value="{{ old('signatory_label', $signatoryLabel ?? '') }}" @error('signatory_label') aria-invalid="true" @enderror>
+            @error('signatory_label')<p class="bad" role="alert">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <div class="actions"><button class="btn">{{ __('messages.save') }}</button></div>
+</form>
+
 <form class="card" method="post" action="{{ route('account.password') }}">
     @csrf
     <h2>{{ __('settings.change_password') }}</h2>

@@ -303,15 +303,15 @@
             <!-- Footer: Terms & Conditions, Course Details, Signatory -->
             <footer class="footer-section">
                 <div class="footer-col">
-                    <h3 class="footer-title">Terms &amp; Conditions</h3>
+                    <h3 class="footer-title">{{ $labels['terms_title'] ?? 'Terms &amp; Conditions' }}</h3>
+                    @php
+                        $terms = $labels['terms_body'] ?? 'Fees are non-refundable and non-adjustable.';
+                        $terms = preg_split('/(?<=[.!?])\s+/', trim($terms)) ?: [];
+                    @endphp
                     <ol class="terms-list">
-                        <li>Fees are non-refundable and non-adjustable.</li>
-                        <li>The course must be completed within 45 days from the date of admission.</li>
-                        <li>A minimum of 75% of the total fee must be paid on the date of admission.</li>
-                        <li>Please carry original documents for both the Learner&#39;s and Permanent Licence tests.</li>
-                        <li>Candidates must arrive at least 10 minutes before their scheduled session.</li>
-                        <li>If a candidate is late, the missed training session will continue on the next scheduled day.</li>
-                        <li>Permanent licences are delivered by post to your registered address within 60 to 65 days.</li>
+                        @foreach ($terms as $term)
+                            <li>{{ $term }}</li>
+                        @endforeach
                     </ol>
                 </div>
                 <div class="footer-col">
@@ -336,11 +336,11 @@
                 <div class="footer-col signatory">
                     <p class="signatory-title">For {{ $invoice->supplier_name ?? $tenant->name }}</p>
                     <div class="stamp" aria-label="Official School Stamp">
-                        <span class="stamp-text">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) ($invoice->supplier_name ?? $tenant->name)), 0, 10) }}</span>
+                        <span class="stamp-text">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) ($invoice->supplier_name ?? $tenant->name)), 0, 10)) }}</span>
                         <span class="stamp-text">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code ?? ''] ?? 'NAGPUR' }}</span>
                     </div>
                     <div class="signatory-line"></div>
-                    <p class="signatory-label">Authorised Signatory</p>
+                    <p class="signatory-label">{{ $labels['signatory_label'] ?? 'Authorised Signatory' }}</p>
                 </div>
             </footer>
         </div>

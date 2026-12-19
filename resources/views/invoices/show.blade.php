@@ -21,17 +21,17 @@
 
 <div class="card">
     @php
-        $theme = $invoice->theme ?? 'composition';
         $allowedThemes = ['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'];
+        $theme = $invoice->theme ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'composition');
         if (! in_array($theme, $allowedThemes, true)) {
-            $theme = 'default';
+            $theme = $tenant->business_type === 'driving_school' ? 'driving-school' : 'composition';
         }
-        $labels = \App\Support\InvoiceThemeConfig::all($tenant ?? null, $theme);
+        $labels = \App\Support\InvoiceThemeConfig::all($tenant, $theme);
         $amountInWords = filled($labels['amount_in_words'] ?? null)
             ? $labels['amount_in_words']
             : \App\Support\Money::inWords((int) $invoice->total_paise);
     @endphp
-    @include('invoices.themes.' . $theme, ['invoice' => $invoice, 'tenant' => $tenant ?? null, 'labels' => $labels, 'amountInWords' => $amountInWords, 'pdf' => false])
+    @include('invoices.themes.' . $theme, ['invoice' => $invoice, 'tenant' => $tenant, 'labels' => $labels, 'amountInWords' => $amountInWords, 'pdf' => false])
 </div>
 
 @if ($invoice->status !== 'void')
