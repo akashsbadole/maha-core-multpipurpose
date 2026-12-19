@@ -79,8 +79,11 @@ class BookingController extends Controller
     {
         $booking->load(['party', 'resource', 'invoice', 'quote.lines', 'quotes.lines', 'schedules.invoice', 'vendorPayments.vendor', 'checklistItems']);
 
+        $balance = $booking->party ? (int) Party::withBalance()->whereKey($booking->party->id)->value('balance_paise') : 0;
+
         return view('events.bookings.show', [
             'booking' => $booking,
+            'balance' => $balance,
             'packages' => \App\Events\Models\Package::active()->orderBy('name')->get(),
             'parties' => Party::orderBy('name')->get(['id', 'name', 'phone']),
         ]);

@@ -90,8 +90,11 @@ class StudentController extends Controller
     {
         $student->load(['party', 'enrollments.batch', 'testMarks.test']);
 
+        $balance = (int) Party::withBalance()->whereKey($student->party->id)->value('balance_paise');
+
         return view('coaching.students.show', [
             'student' => $student,
+            'balance' => $balance,
             'batches' => Batch::orderBy('name')->get(),
         ]);
     }

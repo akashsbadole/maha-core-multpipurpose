@@ -77,7 +77,12 @@ class MembershipController extends Controller
     {
         $membership->load(['party', 'plan', 'invoice', 'freezes', 'measurements', 'referredBy']);
 
-        return view('gym.memberships.show', ['membership' => $membership]);
+        $balance = (int) Party::withBalance()->whereKey($membership->party->id)->value('balance_paise');
+
+        return view('gym.memberships.show', [
+            'membership' => $membership,
+            'balance' => $balance,
+        ]);
     }
 
     public function renew(Request $request, Membership $membership): RedirectResponse

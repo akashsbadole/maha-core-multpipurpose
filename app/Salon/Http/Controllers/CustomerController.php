@@ -49,8 +49,11 @@ class CustomerController extends Controller
             ->where('party_id', $party->id)->orderByDesc('starts_at')->limit(20)->get();
         $packages = \App\Salon\Models\SalonPackage::where('party_id', $party->id)->orderByDesc('id')->get();
 
+        $balance = (int) Party::withBalance()->whereKey($party->id)->value('balance_paise');
+
         return view('salon.customers.show', [
             'party' => $party,
+            'balance' => $balance,
             'appointments' => $appointments,
             'packages' => $packages,
             'loyaltyPoints' => $this->loyalty->availableFor($party),

@@ -51,8 +51,11 @@ class FlatController extends Controller
     {
         $flat->load('party');
 
+        $balance = $flat->party ? (int) Party::withBalance()->whereKey($flat->party->id)->value('balance_paise') : 0;
+
         return view('society.flats.show', [
             'flat' => $flat,
+            'balance' => $balance,
             'complaints' => $flat->complaints()->latest('id')->get(),
             'bills' => $flat->maintenanceBills()->with('invoice')->orderByDesc('period')->orderByDesc('id')->get(),
             'months' => __('society.months'),

@@ -66,8 +66,11 @@ class BookingController extends Controller
     {
         $booking->load(['party', 'package', 'invoice', 'quotes.lines', 'assignments.crew', 'expenses']);
 
+        $balance = $booking->party ? (int) Party::withBalance()->whereKey($booking->party->id)->value('balance_paise') : 0;
+
         return view('photographer.bookings.show', [
             'booking' => $booking,
+            'balance' => $balance,
             'parties' => $this->parties(),
             'packages' => $this->packages(),
             'crew' => Crew::orderBy('name')->get(),

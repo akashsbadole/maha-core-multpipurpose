@@ -2,8 +2,17 @@
 @section('title', $project->name)
 @section('content')
 <h1>{{ $project->name }}</h1>
-<p class="muted">{{ $project->client?->name }} · {{ __('builder.contract') }} @inr((int)$project->contract_paise) · <strong>{{ __('builder.margin') }} @inr((int)$summary['margin_paise'])</strong></p>
+<p class="muted">{{ $project->client?->name }} · {{ __('builder.contract') }} @inr((int)$project->contract_paise) · <strong>{{ __('builder.margin') }} @inr((int)$summary['margin_paise'])</strong> @if ($project->client && $balance > 0) · {{ __('messages.balance') }} <span class="bad">@inr($balance)</span> @endif</p>
 <p class="muted">{{ __('builder.deferred_notice') }}</p>
+
+        <div class="actions no-print">
+        @if ($project->client && $project->client->phone && $balance > 0)
+            <form method="post" action="{{ route('reminders.store', $project->client) }}" target="_blank" style="display:inline">
+                @csrf
+                <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+            </form>
+        @endif
+        </div>
 
 <div class="card">
 <h2>{{ __('builder.budgets') }} — {{ __('builder.actual') }}</h2>

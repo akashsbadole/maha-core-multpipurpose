@@ -33,6 +33,12 @@
 <div class="actions"><button class="btn secondary">{{ __('events.record_deposit') }}</button></div>
 </form>
 @if ($booking->invoice)<p>{{ __('events.invoice') }}: <a href="{{ route('invoices.show', $booking->invoice) }}">{{ $booking->invoice->number }}</a> · {{ __('events.due') }} <span class="bad">@inr($booking->invoice->duePaise())</span></p>@endif
+@if ($booking->party && $booking->party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $booking->party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 </div>
 
 <div class="card">

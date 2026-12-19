@@ -3,6 +3,12 @@
 @section('content')
 <h1>{{ $invoice->number }}</h1>
 <p class="muted">{{ $invoice->party?->name }} @if ($village) · {{ $village }} @endif · {{ $invoice->issue_date?->format('d/m/Y') }} · {{ __('agri.due') }} <span class="bad">@inr($invoice->duePaise())</span></p>
+@if ($invoice->party && $invoice->party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $invoice->party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 
 <div class="card table-scroll"><table>
 <thead><tr><th scope="col">{{ __('agri.product_name') }}</th><th scope="col" class="right">{{ __('agri.qty') }}</th><th scope="col" class="right">{{ __('agri.rate') }}</th><th scope="col" class="right">{{ __('agri.amount') }}</th></tr></thead>

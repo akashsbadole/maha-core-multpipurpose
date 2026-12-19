@@ -4,6 +4,12 @@
 <h1>{{ $membership->party?->name }}</h1>
 <p class="muted">{{ $membership->plan?->name }} · {{ $membership->start_on?->format('d/m/Y') }} → {{ $membership->end_on?->format('d/m/Y') }} · {{ __('gym.frozen_days_total') }}: {{ $membership->frozen_days_total }}</p>
 @if ($membership->invoice)<p>{{ __('gym.invoice') }}: <a href="{{ route('invoices.show', $membership->invoice) }}">{{ $membership->invoice->number }}</a> · {{ __('gym.due') }} <span class="bad">@inr($membership->invoice->duePaise())</span></p>@endif
+@if ($membership->party && $membership->party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $membership->party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 @if ($membership->trainer_name)<p>{{ __('gym.trainer') }}: {{ $membership->trainer_name }}</p>@endif
 @if ($membership->referredBy)<p>{{ __('gym.referred_by') }}: {{ $membership->referredBy->name }}</p>@endif
 

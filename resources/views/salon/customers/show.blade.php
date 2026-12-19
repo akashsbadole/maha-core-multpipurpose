@@ -2,7 +2,14 @@
 @section('title', $party->name)
 @section('content')
 <h1>{{ $party->name }}</h1>
-<p class="muted">{{ $party->phone ? '+'.$party->phone : '' }} · {{ __('salon.loyalty_points') }}: <strong>{{ $loyaltyPoints }}</strong></p>
+<p class="muted">{{ $party->phone ? '+'.$party->phone : '' }} · {{ __('salon.loyalty_points') }}: <strong>{{ $loyaltyPoints }}</strong> @if ($balance > 0) · {{ __('messages.balance') }} <span class="bad">@inr($balance)</span> @endif</p>
+
+@if ($party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 
 <div class="card">
 <h2>{{ __('salon.notes') }}</h2>

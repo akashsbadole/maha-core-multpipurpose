@@ -62,7 +62,12 @@ class LrController extends Controller
     {
         $lr->load(['consignorParty', 'consigneeParty', 'trip.vehicle', 'trip.driver', 'invoice']);
 
-        return view('transport.lrs.show', ['lr' => $lr]);
+        $balance = $lr->consignorParty ? (int) Party::withBalance()->whereKey($lr->consignorParty->id)->value('balance_paise') : 0;
+
+        return view('transport.lrs.show', [
+            'lr' => $lr,
+            'balance' => $balance,
+        ]);
     }
 
     public function deliver(Request $request, Lr $lr, LrService $service): RedirectResponse

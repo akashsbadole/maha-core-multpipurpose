@@ -2,7 +2,14 @@
 @section('title', $student->name)
 @section('content')
 <h1>{{ $student->name }}</h1>
-<p class="muted">{{ __('coaching.guardian') }}: {{ $student->party?->name }} @if ($student->class_name) · {{ $student->class_name }} @endif</p>
+<p class="muted">{{ __('coaching.guardian') }}: {{ $student->party?->name }} @if ($student->class_name) · {{ $student->class_name }} @endif @if ($student->party && $balance > 0) · {{ __('messages.balance') }} <span class="bad">@inr($balance)</span> @endif</p>
+
+@if ($student->party && $student->party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $student->party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 
 <div class="card">
 <h2>{{ __('coaching.batch') }}</h2>

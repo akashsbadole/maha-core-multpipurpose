@@ -10,6 +10,12 @@
 <strong>{{ __('transport.goods_desc') }}:</strong> {{ $lr->goods_desc }} · {{ __('transport.packages') }} {{ $lr->packages }} · {{ __('transport.weight_kg') }} {{ $lr->weight_kg }}<br>
 <strong>{{ __('transport.freight_amount') }}:</strong> @inr($lr->freight_paise) · {{ __('transport.loading_amount') }} @inr($lr->loading_paise) · {{ __('transport.detention_amount') }} @inr($lr->detention_paise) · <strong>{{ __('transport.total') }} @inr($lr->totalPaise())</strong></p>
 @if ($lr->invoice)<p>{{ __('photographer.invoice_linked') }}: <a href="{{ route('invoices.show', $lr->invoice) }}">{{ $lr->invoice->number }}</a> · {{ __('photographer.due') }} <span class="bad">@inr($lr->invoice->duePaise())</span></p>@endif
+@if ($lr->consignorParty && $lr->consignorParty->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $lr->consignorParty) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 <div class="actions no-print">
 <a class="btn secondary" href="{{ route('transport.lrs.pdf', $lr) }}">{{ __('transport.print_lr') }}</a>
 </div>

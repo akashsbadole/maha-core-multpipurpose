@@ -69,9 +69,13 @@ class ProjectController extends Controller
             $links[$report->id] = $reportService->whatsappLink($report);
         }
 
+        $client = $project->client;
+        $balance = $client ? (int) Party::withBalance()->whereKey($client->id)->value('balance_paise') : 0;
+
         return view('builder.projects.show', [
             'project' => $project,
             'summary' => $summary,
+            'balance' => $balance,
             'parties' => Party::orderBy('name')->get(['id', 'name', 'phone']),
             'workers' => Worker::orderBy('name')->get(),
             'reportLinks' => $links,

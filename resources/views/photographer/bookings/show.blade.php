@@ -34,6 +34,12 @@
 @if ($booking->invoice)
 <p>{{ __('photographer.invoice_linked') }}: <a href="{{ route('invoices.show', $booking->invoice) }}">{{ $booking->invoice->number }}</a> · {{ __('photographer.total') }} @inr($booking->invoice->total_paise) · {{ __('photographer.due') }} <span class="bad">@inr($booking->invoice->duePaise())</span></p>
 @endif
+@if ($booking->party && $booking->party->phone && $balance > 0)
+<form method="post" action="{{ route('reminders.store', $booking->party) }}" target="_blank" style="display:inline">
+    @csrf
+    <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
+</form>
+@endif
 </div>
 
 <div class="card">

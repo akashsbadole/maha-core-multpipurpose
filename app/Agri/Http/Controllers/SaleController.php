@@ -94,9 +94,12 @@ class SaleController extends Controller
         $invoice = Invoice::with(['party', 'items'])->findOrFail($invoice);
         $sale = CreditSale::where('invoice_id', $invoice->id)->with('season')->first();
 
+        $balance = $invoice->party ? (int) Party::withBalance()->whereKey($invoice->party->id)->value('balance_paise') : 0;
+
         return view('agri.sales.show', [
             'invoice' => $invoice,
             'sale' => $sale,
+            'balance' => $balance,
             'village' => $invoice->party
                 ? \App\Agri\Models\FarmerProfile::where('party_id', $invoice->party->id)->value('village')
                 : null,
