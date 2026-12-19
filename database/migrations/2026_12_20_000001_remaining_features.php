@@ -89,7 +89,7 @@ return new class extends Migration
             $table->date('on_date');
             $table->timestamps();
 
-            $table->unique(['tenant_id', 'class_id', 'membership_id', 'on_date']);
+            $table->unique(['tenant_id', 'class_id', 'membership_id', 'on_date'], 'gym_class_bookings_uniq');
         });
 
         Schema::create('gym_measurements', function (Blueprint $table) {

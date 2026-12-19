@@ -66,7 +66,7 @@ return new class extends Migration
             $table->unsignedBigInteger('rate_paise')->default(0);
             $table->timestamps();
 
-            $table->unique(['tenant_id', 'worker_id', 'project_id', 'on_date']);
+            $table->unique(['tenant_id', 'worker_id', 'project_id', 'on_date'], 'builder_attendance_uniq');
         });
 
         Schema::create('builder_stock_entries', function (Blueprint $table) {

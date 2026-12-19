@@ -55,7 +55,7 @@ return new class extends Migration
             $table->unsignedBigInteger('amount_paise')->default(0);
             $table->timestamps();
 
-            $table->unique(['tenant_id', 'farmer_party_id', 'on_date', 'session']);
+            $table->unique(['tenant_id', 'farmer_party_id', 'on_date', 'session'], 'dairy_collections_uniq');
             $table->index(['tenant_id', 'on_date']);
         });
 
