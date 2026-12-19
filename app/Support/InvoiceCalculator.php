@@ -8,7 +8,7 @@ use InvalidArgumentException;
  * Pure invoice maths in integer paise. By default GST is exclusive (added on top of the rate).
  * With $taxInclusive = true the rate is an MRP that already contains GST (medicines, packaged goods):
  * the line total is exactly qty x rate and the tax is carved out of it.
- * Intra-state (Maharashtra) supply: tax is shown split equally as CGST + SGST.
+ * Intra-state supply is split between CGST and SGST; inter-state supply uses IGST.
  */
 final class InvoiceCalculator
 {
@@ -16,19 +16,25 @@ final class InvoiceCalculator
     public const ALLOWED_GST = ['0', '0.25', '3', '5', '12', '18', '28'];
 
     /**
-     * @param  array<int, array{description:mixed, qty:mixed, rate:mixed, gst_rate:mixed}>  $lines
-     * @return array{lines: array<int, array<string, mixed>>, subtotal_paise:int, tax_paise:int, total_paise:int}
+     * @param  array<int, array{description:mixed, qty:mixed, rate:mixed, gst_rate:mixed, hsn_sac_code?:mixed}>  $lines
+     * @return array{lines: array<int, array<string, mixed>>, subtotal_paise:int, tax_paise:int, cgst_paise:int, sgst_paise:int, igst_paise:int, total_paise:int}
      */
-    public static function calculate(array $lines, bool $taxInclusive = false): array
+    public static function calculate(array $lines, bool $taxInclusive = false, string $supplyType = 'intra_state'): array
     {
         if ($lines === []) {
             throw new InvalidArgumentException('At least one line is required.');
+        }
+        if (! in_array($supplyType, ['intra_state', 'inter_state'], true)) {
+            throw new InvalidArgumentException('Unknown GST supply type.');
         }
 
         $allowed = array_map('floatval', self::ALLOWED_GST);
         $out = [];
         $subtotal = 0;
         $tax = 0;
+        $cgstTotal = 0;
+        $sgstTotal = 0;
+        $igstTotal = 0;
 
         foreach (array_values($lines) as $i => $line) {
             $n = $i + 1;
@@ -36,6 +42,7 @@ final class InvoiceCalculator
             $qty = (float) str_replace(',', '', (string) ($line['qty'] ?? 0));
             $ratePaise = Money::toPaise($line['rate'] ?? 0);
             $gst = (float) ($line['gst_rate'] ?? 0);
+            $hsnSacCode = trim((string) ($line['hsn_sac_code'] ?? ''));
 
             if ($description === '') {
                 throw new InvalidArgumentException("Line {$n}: description is required.");
@@ -49,6 +56,9 @@ final class InvoiceCalculator
             if (! in_array($gst, $allowed, true)) {
                 throw new InvalidArgumentException("Line {$n}: unsupported GST rate.");
             }
+            if ($hsnSacCode !== '' && ! preg_match('/^\d{4}(?:\d{2}){0,2}$/', $hsnSacCode)) {
+                throw new InvalidArgumentException("Line {$n}: HSN/SAC code must contain 4, 6, or 8 digits.");
+            }
 
             if ($taxInclusive) {
                 $gross = (int) round($qty * $ratePaise);
@@ -58,24 +68,37 @@ final class InvoiceCalculator
                 $amount = (int) round($qty * $ratePaise);
                 $lineTax = (int) round($amount * $gst / 100);
             }
+            $cgst = $supplyType === 'intra_state' ? intdiv($lineTax, 2) : 0;
+            $sgst = $supplyType === 'intra_state' ? $lineTax - $cgst : 0;
+            $igst = $supplyType === 'inter_state' ? $lineTax : 0;
 
             $out[] = [
                 'description' => $description,
+                'hsn_sac_code' => $hsnSacCode !== '' ? $hsnSacCode : null,
                 'qty' => round($qty, 3),
                 'rate_paise' => $ratePaise,
                 'gst_rate' => number_format($gst, 2, '.', ''),
                 'amount_paise' => $amount,
                 'tax_paise' => $lineTax,
+                'cgst_paise' => $cgst,
+                'sgst_paise' => $sgst,
+                'igst_paise' => $igst,
             ];
 
             $subtotal += $amount;
             $tax += $lineTax;
+            $cgstTotal += $cgst;
+            $sgstTotal += $sgst;
+            $igstTotal += $igst;
         }
 
         return [
             'lines' => $out,
             'subtotal_paise' => $subtotal,
             'tax_paise' => $tax,
+            'cgst_paise' => $cgstTotal,
+            'sgst_paise' => $sgstTotal,
+            'igst_paise' => $igstTotal,
             'total_paise' => $subtotal + $tax,
         ];
     }

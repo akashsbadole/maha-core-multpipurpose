@@ -13,12 +13,12 @@ class Visit extends Model
 
     protected $fillable = [
         'patient_id', 'appointment_id', 'visited_on', 'complaints', 'diagnosis', 'prescription',
-        'advice', 'follow_up_on', 'follow_up_status', 'fee_paise', 'invoice_id',
+        'advice', 'follow_up_on', 'follow_up_status', 'fee_paise', 'gst_rate', 'invoice_id',
     ];
 
     protected function casts(): array
     {
-        return ['visited_on' => 'date', 'follow_up_on' => 'date', 'fee_paise' => 'integer'];
+        return ['visited_on' => 'date', 'follow_up_on' => 'date', 'fee_paise' => 'integer', 'gst_rate' => 'decimal:2'];
     }
 
     public function patient(): BelongsTo

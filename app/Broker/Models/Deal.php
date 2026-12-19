@@ -15,12 +15,12 @@ class Deal extends Model
     protected $table = 'broker_deals';
 
     protected $fillable = [
-        'lead_id', 'property_id', 'party_id', 'commission_pct', 'commission_paise', 'due_on', 'invoice_id',
+        'lead_id', 'property_id', 'party_id', 'commission_pct', 'commission_paise', 'gst_rate', 'due_on', 'invoice_id',
     ];
 
     protected function casts(): array
     {
-        return ['commission_paise' => 'integer', 'due_on' => 'date'];
+        return ['commission_paise' => 'integer', 'due_on' => 'date', 'gst_rate' => 'decimal:2'];
     }
 
     public function lead(): BelongsTo

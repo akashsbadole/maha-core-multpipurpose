@@ -47,6 +47,7 @@ final class Permissions
                 'builder.manage' => 'Manage builder module',
                 'photographer.manage' => 'Manage photographer module',
                 'broker.manage' => 'Manage broker module',
+                'driving_school.manage' => 'Manage driving school module',
             ],
             'Platform' => [
                 'platform.dashboard' => 'Platform dashboard',

@@ -106,6 +106,7 @@ class SaleService
                 'due_date' => $mode === 'credit' ? $dueDate : null,
                 'lines' => $invoiceLines,
                 'tax_inclusive' => true,
+                'theme' => 'minimal',
             ]);
 
             foreach ($soldRows as $row) {

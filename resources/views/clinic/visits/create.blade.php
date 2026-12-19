@@ -37,6 +37,7 @@
     <div class="row">
         <div><label for="follow_up_on">{{ __('clinic.follow_up_on') }}</label><input id="follow_up_on" name="follow_up_on" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('follow_up_on') }}"></div>
         <div><label for="fee">{{ __('clinic.fee') }}</label><input id="fee" name="fee" type="number" step="0.01" min="0" required value="{{ old('fee', $lastFee) }}"></div>
+        <div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></div>
         <div>
             <label for="pay_mode">{{ __('clinic.pay_mode') }}</label>
             <select id="pay_mode" name="pay_mode">

@@ -31,6 +31,7 @@ class PtController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'total_sessions' => ['required', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'collect' => ['nullable', 'numeric', 'min:0'],
             'method' => ['nullable', Rule::in(Payment::METHODS)],
             'trainer_name' => ['nullable', 'string', 'max:120'],
@@ -38,7 +39,7 @@ class PtController extends Controller
 
         $service->sellPtPack(
             Party::findOrFail($data['party_id']), $data['name'], (int) $data['total_sessions'],
-            $data['price'], $data['collect'] ?? 0, $data['method'] ?? 'cash', $data['trainer_name'] ?? null,
+            $data['price'], $data['collect'] ?? 0, $data['method'] ?? 'cash', $data['trainer_name'] ?? null, $data['gst_rate'] ?? '0',
         );
 
         return back()->with('status', __('messages.saved'));

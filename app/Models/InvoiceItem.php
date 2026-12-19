@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Reachable only through its (tenant-scoped) invoice. */
 class InvoiceItem extends Model
 {
-    protected $fillable = ['description', 'qty', 'rate_paise', 'gst_rate', 'amount_paise', 'tax_paise'];
+    protected $fillable = [
+        'description', 'hsn_sac_code', 'qty', 'rate_paise', 'gst_rate',
+        'amount_paise', 'tax_paise', 'cgst_paise', 'sgst_paise', 'igst_paise',
+    ];
 
     protected function casts(): array
     {
@@ -16,6 +19,9 @@ class InvoiceItem extends Model
             'rate_paise' => 'integer',
             'amount_paise' => 'integer',
             'tax_paise' => 'integer',
+            'cgst_paise' => 'integer',
+            'sgst_paise' => 'integer',
+            'igst_paise' => 'integer',
         ];
     }
 

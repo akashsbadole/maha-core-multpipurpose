@@ -22,11 +22,12 @@ class RunningBillController extends Controller
             'on_date' => ['required', 'date'],
             'qty_done' => ['required', 'numeric', 'min:0'],
             'amount' => ['required', 'numeric', 'min:0.01'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         try {
-            $this->service->record($milestone, $data['on_date'], $data['qty_done'], $data['amount'], $data['notes'] ?? null);
+            $this->service->record($milestone, $data['on_date'], $data['qty_done'], $data['amount'], $data['notes'] ?? null, $data['gst_rate'] ?? '0');
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }

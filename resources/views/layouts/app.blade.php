@@ -93,6 +93,15 @@
                 <a class="app-side-link" href="{{ route('gym.checkin.page') }}" @if (request()->routeIs('gym.checkin.*')) aria-current="page" @endif>{{ __('gym.checkin_title') }}</a>
                 <a class="app-side-link" href="{{ route('gym.memberships.lists') }}" @if (request()->routeIs('gym.memberships.lists')) aria-current="page" @endif>{{ __('gym.expiring_title') }}</a>
             @endif
+            @if (($tenant->business_type ?? null) === 'driving_school')
+                <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
+                <a class="app-side-link" href="{{ route('driving-school.index') }}" @if (request()->routeIs('driving-school.index')) aria-current="page" @endif><strong>{{ __('driving_school.dashboard') }}</strong></a>
+                <a class="app-side-link" href="{{ route('driving-school.students.index') }}" @if (request()->routeIs('driving-school.students.*')) aria-current="page" @endif>{{ __('driving_school.students') }}</a>
+                <a class="app-side-link" href="{{ route('driving-school.courses.index') }}" @if (request()->routeIs('driving-school.courses.*')) aria-current="page" @endif>{{ __('driving_school.courses') }}</a>
+                <a class="app-side-link" href="{{ route('driving-school.lessons.index') }}" @if (request()->routeIs('driving-school.lessons.*')) aria-current="page" @endif>{{ __('driving_school.lessons') }}</a>
+                <a class="app-side-link" href="{{ route('driving-school.instructors.index') }}" @if (request()->routeIs('driving-school.instructors.*')) aria-current="page" @endif>{{ __('driving_school.instructors') }}</a>
+                <a class="app-side-link" href="{{ route('driving-school.vehicles.index') }}" @if (request()->routeIs('driving-school.vehicles.*')) aria-current="page" @endif>{{ __('driving_school.vehicles') }}</a>
+            @endif
             @if (($tenant->business_type ?? null) === 'events')
                 <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
                 <a class="app-side-link" href="{{ route('events.calendar') }}" @if (request()->routeIs('events.calendar')) aria-current="page" @endif><strong>{{ __('events.calendar_title') }}</strong></a>

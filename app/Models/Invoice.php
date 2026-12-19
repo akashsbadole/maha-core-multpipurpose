@@ -20,6 +20,10 @@ class Invoice extends Model
     protected $fillable = [
         'party_id', 'number', 'issue_date', 'due_date', 'subtotal_paise', 'tax_paise',
         'total_paise', 'paid_paise', 'status', 'notes', 'voided_at', 'tax_inclusive',
+        'supplier_name', 'supplier_address', 'supplier_phone', 'supplier_gstin',
+        'recipient_name', 'recipient_address', 'recipient_phone', 'recipient_gstin',
+        'place_of_supply_code', 'supply_type', 'theme', 'reverse_charge',
+        'cgst_paise', 'sgst_paise', 'igst_paise',
     ];
 
     protected function casts(): array
@@ -33,6 +37,10 @@ class Invoice extends Model
             'total_paise' => 'integer',
             'paid_paise' => 'integer',
             'tax_inclusive' => 'boolean',
+            'reverse_charge' => 'boolean',
+            'cgst_paise' => 'integer',
+            'sgst_paise' => 'integer',
+            'igst_paise' => 'integer',
         ];
     }
 

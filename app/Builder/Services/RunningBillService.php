@@ -16,7 +16,7 @@ class RunningBillService
     {
     }
 
-    public function record(Milestone $milestone, string $onDate, string|float $qtyDone, string|int|float $rupees, ?string $notes = null): RunningBill
+    public function record(Milestone $milestone, string $onDate, string|float $qtyDone, string|int|float $rupees, ?string $notes = null, string $gstRate = '0'): RunningBill
     {
         $amount = Money::toPaise($rupees);
         if ($amount <= 0) {
@@ -33,6 +33,7 @@ class RunningBillService
             'on_date' => $onDate,
             'qty_done' => $qtyDone,
             'amount_paise' => $amount,
+            'gst_rate' => $gstRate,
             'notes' => $notes,
         ]);
     }
@@ -72,8 +73,9 @@ class RunningBillService
                     'description' => $locked->milestone->label . ' — ' . __('builder.running_bill'),
                     'qty' => 1,
                     'rate' => Money::rupees((int) $locked->amount_paise),
-                    'gst_rate' => '0',
+                    'gst_rate' => (string) $locked->gst_rate,
                 ]],
+                'theme' => 'modern',
             ]);
             $locked->update(['invoice_id' => $invoice->id]);
 

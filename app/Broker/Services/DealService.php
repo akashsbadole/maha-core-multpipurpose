@@ -18,9 +18,9 @@ class DealService
     {
     }
 
-    public function close(Lead $lead, ?Property $property, Party $party, string|int|float $commissionPct, ?string $dueOn = null, ?string $manualAmountRupees = null): Deal
+    public function close(Lead $lead, ?Property $property, Party $party, string|int|float $commissionPct, ?string $dueOn = null, ?string $manualAmountRupees = null, string $gstRate = '0'): Deal
     {
-        return DB::transaction(function () use ($lead, $property, $party, $commissionPct, $dueOn, $manualAmountRupees) {
+        return DB::transaction(function () use ($lead, $property, $party, $commissionPct, $dueOn, $manualAmountRupees, $gstRate) {
             $lockedLead = Lead::whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
             if ($lockedLead->stage === 'closed') {
                 throw new InvalidArgumentException(__('broker.deal_already_closed'));
@@ -47,8 +47,9 @@ class DealService
                     'due_date' => $dueOn,
                     'lines' => [[
                         'description' => __('broker.commission') . ' — ' . ($property?->title ?? $lead->name),
-                        'qty' => 1, 'rate' => Money::rupees($amount), 'gst_rate' => '0',
+                        'qty' => 1, 'rate' => Money::rupees($amount), 'gst_rate' => $gstRate,
                     ]],
+                    'theme' => 'default',
                 ]);
             }
 
@@ -58,6 +59,7 @@ class DealService
                 'party_id' => $party->id,
                 'commission_pct' => $pct,
                 'commission_paise' => $amount,
+                'gst_rate' => $gstRate,
                 'due_on' => $dueOn,
                 'invoice_id' => $invoice?->id,
             ]);

@@ -12,7 +12,6 @@ class Appointment extends Model
     use BelongsToTenant;
 
     protected $fillable = ['patient_id', 'appointment_date', 'time', 'token', 'status', 'reason', 'reminded_at'];
-
     protected function casts(): array
     {
         return ['appointment_date' => 'date', 'reminded_at' => 'datetime', 'token' => 'integer'];

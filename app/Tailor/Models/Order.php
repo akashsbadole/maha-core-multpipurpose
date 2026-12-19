@@ -22,7 +22,7 @@ class Order extends Model
 
     protected $fillable = [
         'party_id', 'garment_type', 'fabric_source', 'delivery_on', 'status', 'rush_pct',
-        'worker_id', 'original_order_id', 'profile_id', 'invoice_id', 'trial_on', 'order_type', 'deposit_paise',
+        'worker_id', 'original_order_id', 'profile_id', 'invoice_id', 'trial_on', 'order_type', 'deposit_paise', 'gst_rate',
     ];
 
     public const ORDER_TYPES = ['standard', 'readymade', 'rental'];
@@ -34,6 +34,7 @@ class Order extends Model
             'trial_on' => 'date',
             'deposit_paise' => 'integer',
             'rush_pct' => 'decimal:2',
+            'gst_rate' => 'decimal:2',
         ];
     }
 

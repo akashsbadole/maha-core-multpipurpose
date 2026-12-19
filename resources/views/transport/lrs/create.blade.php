@@ -23,6 +23,7 @@
 </div>
 <div class="row">
 <div><label for="freight_type">{{ __('transport.freight_type') }}</label><select id="freight_type" name="freight_type">@foreach (\App\Transport\Models\Lr::FREIGHT_TYPES as $ft)<option value="{{ $ft }}" @selected(old('freight_type') === $ft)>{{ __('transport.freight_'.$ft) }}</option>@endforeach</select></div>
+<div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></div>
 <div><label for="freight_rupees">{{ __('transport.freight_amount') }}</label><input id="freight_rupees" type="number" step="0.01" min="0" name="freight_rupees" required value="{{ old('freight_rupees') }}"></div>
 <div><label for="loading_rupees">{{ __('transport.loading_amount') }}</label><input id="loading_rupees" type="number" step="0.01" min="0" name="loading_rupees" value="{{ old('loading_rupees') }}"></div>
 <div><label for="detention_rupees">{{ __('transport.detention_amount') }}</label><input id="detention_rupees" type="number" step="0.01" min="0" name="detention_rupees" value="{{ old('detention_rupees') }}"></div>

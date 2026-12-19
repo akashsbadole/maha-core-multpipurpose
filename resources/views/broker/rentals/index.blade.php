@@ -18,6 +18,7 @@
 <div><label for="property_id">{{ __('broker.properties_title') }}</label><select id="property_id" name="property_id" required>@foreach ($properties as $p)<option value="{{ $p->id }}">{{ $p->title }}</option>@endforeach</select></div>
 <div><label for="tenant_party_id">{{ __('broker.tenant_party') }}</label><select id="tenant_party_id" name="tenant_party_id" required>@foreach ($parties as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
 <div><label for="monthly_rent">{{ __('broker.monthly_rent') }}</label><input id="monthly_rent" type="number" step="0.01" min="0" name="monthly_rent" required></div>
+<div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></div>
 <div><label for="due_day">{{ __('broker.due_day') }}</label><input id="due_day" type="number" min="1" max="28" name="due_day" required value="5"></div>
 <div><label for="starts_on">{{ __('broker.starts_on') }}</label><input id="starts_on" type="date" name="starts_on"></div>
 </div>

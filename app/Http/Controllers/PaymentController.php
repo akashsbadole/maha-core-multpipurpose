@@ -28,11 +28,14 @@ class PaymentController extends Controller
         return view('payments.index', ['party' => $party, 'payments' => $payments]);
     }
 
-    public function create(Party $party): View
+    public function create(Request $request, Party $party): View
     {
+        $selectedInvoiceId = $request->integer('invoice_id') ?: null;
+
         return view('payments.create', [
             'party' => $party,
             'openInvoices' => Invoice::where('party_id', $party->id)->open()->orderBy('issue_date')->orderBy('id')->get(),
+            'selectedInvoiceId' => $selectedInvoiceId,
         ]);
     }
 

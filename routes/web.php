@@ -105,6 +105,9 @@ require __DIR__ . '/dairy.php';
 // Builder module (only reachable by tenants of type "builder")
 require __DIR__ . '/builder.php';
 
+// Driving school module (only reachable by tenants of type "driving_school")
+require __DIR__ . '/driving-school.php';
+
 // Platform super-admin area
 require __DIR__ . '/admin.php';
 

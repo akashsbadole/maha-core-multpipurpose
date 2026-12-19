@@ -118,7 +118,7 @@
                     </li>
                 </ul>
 
-                <p class="lp-hero-types">{{ __('landing.hero_types_prefix') }} <strong>{{ __('landing.hero_types_retail') }}</strong> <span aria-hidden="true">·</span> {{ __('landing.hero_types_society') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_pharmacy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_clinic') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_coaching') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_gym') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_events') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_tailor') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_salon') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_agri') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_dairy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_transport') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_builder') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_photographer') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_broker') }}</p>
+                <p class="lp-hero-types">{{ __('landing.hero_types_prefix') }} <strong>{{ __('landing.hero_types_retail') }}</strong> <span aria-hidden="true">·</span> {{ __('landing.hero_types_society') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_pharmacy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_clinic') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_coaching') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_gym') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_events') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_tailor') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_salon') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_agri') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_dairy') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_transport') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_builder') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_photographer') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_broker') }} <span aria-hidden="true">·</span> {{ __('landing.hero_types_driving_school') }}</p>
             </div>
 
             <div class="lp-hero-demo" x-data="{ step: 1 }">
@@ -324,7 +324,7 @@
             </div>
 
             @php
-                $lpModuleIds = ['retail', 'society', 'pharmacy', 'clinic', 'coaching', 'gym', 'events', 'tailor', 'salon', 'agri', 'dairy', 'transport', 'builder', 'photographer', 'broker', 'core'];
+                $lpModuleIds = ['retail', 'society', 'pharmacy', 'clinic', 'coaching', 'gym', 'events', 'tailor', 'salon', 'agri', 'dairy', 'transport', 'builder', 'photographer', 'broker', 'driving_school', 'core'];
                 $lpModuleTabs = collect($lpModuleIds)->map(function ($id) {
                     $local = mb_strtolower(__('landing.tab_'.$id).' '.__('landing.tag_'.$id).' '.__('landing.label_'.$id).' '.__('landing.'.$id.'_title'));
                     $english = mb_strtolower(__('landing.tab_'.$id, [], 'en').' '.__('landing.tag_'.$id, [], 'en').' '.__('landing.label_'.$id, [], 'en').' '.__('landing.'.$id.'_title', [], 'en'));
@@ -432,23 +432,23 @@
 
             <div class="lp-faq">
                 <details class="lp-reveal" x-intersect.once="$el.classList.add('is-in')">
-                    <summary>{{ __('landing.faq_q1') }} <span lang="{{ $locale === 'mr' ? 'en' : 'mr' }}">{{ __('landing.faq_q1_alt') }}</span></summary>
+                    <summary>{{ __('landing.faq_q1') }}</summary>
                     <p>{{ __('landing.faq_a1') }}</p>
                 </details>
                 <details class="lp-reveal" x-intersect.once="$el.classList.add('is-in')">
-                    <summary>{{ __('landing.faq_q2') }} <span lang="{{ $locale === 'mr' ? 'en' : 'mr' }}">{{ __('landing.faq_q2_alt') }}</span></summary>
+                    <summary>{{ __('landing.faq_q2') }}</summary>
                     <p>{{ __('landing.faq_a2') }}</p>
                 </details>
                 <details class="lp-reveal" x-intersect.once="$el.classList.add('is-in')">
-                    <summary>{{ __('landing.faq_q3') }} <span lang="{{ $locale === 'mr' ? 'en' : 'mr' }}">{{ __('landing.faq_q3_alt') }}</span></summary>
+                    <summary>{{ __('landing.faq_q3') }}</summary>
                     <p>{{ __('landing.faq_a3') }}</p>
                 </details>
                 <details class="lp-reveal" x-intersect.once="$el.classList.add('is-in')">
-                    <summary>{{ __('landing.faq_q4') }} <span lang="{{ $locale === 'mr' ? 'en' : 'mr' }}">{{ __('landing.faq_q4_alt') }}</span></summary>
+                    <summary>{{ __('landing.faq_q4') }}</summary>
                     <p>{{ __('landing.faq_a4') }}</p>
                 </details>
                 <details class="lp-reveal" x-intersect.once="$el.classList.add('is-in')">
-                    <summary>{{ __('landing.faq_q5') }} <span lang="{{ $locale === 'mr' ? 'en' : 'mr' }}">{{ __('landing.faq_q5_alt') }}</span></summary>
+                    <summary>{{ __('landing.faq_q5') }}</summary>
                     <p>{{ __('landing.faq_a5') }}</p>
                 </details>
             </div>

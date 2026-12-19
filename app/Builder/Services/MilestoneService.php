@@ -33,8 +33,9 @@ class MilestoneService
                 'notes' => $locked->project->name,
                 'lines' => [[
                     'description' => $locked->label,
-                    'qty' => 1, 'rate' => Money::rupees((int) $locked->amount_paise), 'gst_rate' => '0',
+                    'qty' => 1, 'rate' => Money::rupees((int) $locked->amount_paise), 'gst_rate' => (string) $locked->gst_rate,
                 ]],
+                'theme' => 'modern',
             ]);
             $locked->update([
                 'invoice_id' => $invoice->id,

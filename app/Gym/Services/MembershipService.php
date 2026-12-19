@@ -54,6 +54,7 @@ class MembershipService
             $invoice = $this->invoices->create($party, [
                 'issue_date' => today()->toDateString(),
                 'lines' => $lines,
+                'theme' => 'colorful',
             ] + ($discount > 0 ? [
                 'adjustment_paise' => -$discount,
                 'adjustment_reason' => 'discount',
@@ -94,6 +95,7 @@ class MembershipService
                     'qty' => 1, 'rate' => Money::rupees((int) $plan->price_paise),
                     'gst_rate' => number_format((float) $plan->gst_rate, 2, '.', ''),
                 ]],
+                'theme' => 'colorful',
             ]);
 
             $locked->update([

@@ -33,6 +33,7 @@ export const ROLES = {
   builder: owner('919000001501', 'BuilderOwner@123'),
   photographer: owner('919000001601', 'PhotographerOwner@123'),
   broker: owner('919000001701', 'BrokerOwner@123'),
+  'driving-school': owner('919000001801', 'DrivingOwner@123'),
   'retail-staff': owner('919000000102', 'RetailStaff@123'),
   'retail-viewer': owner('919000000103', 'RetailViewer@123'),
   // Dedicated throwaway account (created by E2ESeeder) whose minted

@@ -36,7 +36,7 @@ class SettingsController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
-            'invoice_prefix' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,10}$/'],
+            'invoice_prefix' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
             'whatsapp_token' => ['nullable', 'string', 'max:1000'],
             'clear_whatsapp' => ['nullable', 'boolean'],
@@ -53,6 +53,12 @@ class SettingsController extends Controller
         $gstin = Gstin::normalize($data['gstin'] ?? null);
         if ($gstin !== null && ! Gstin::isValid($gstin)) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && ! \App\Support\IndianStates::contains(Gstin::stateCode($gstin))) {
+            throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && blank($data['address'] ?? null)) {
+            throw ValidationException::withMessages(['address' => __('settings.gst_address_required')]);
         }
 
         $biz = Tenant::findOrFail($tenants->id());

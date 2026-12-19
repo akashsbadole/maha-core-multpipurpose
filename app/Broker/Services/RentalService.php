@@ -28,8 +28,9 @@ class RentalService
                 'description' => __('broker.rent_for') . ' — ' . ($rental->property?->title ?? ''),
                 'qty' => 1,
                 'rate' => Money::rupees((int) $rental->monthly_rent_paise),
-                'gst_rate' => '0',
+                'gst_rate' => (string) $rental->gst_rate,
             ]],
+            'theme' => 'default',
         ]);
     }
 

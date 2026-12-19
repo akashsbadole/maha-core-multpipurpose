@@ -77,6 +77,7 @@ class OrderService
                 'trial_on' => $data['trial_on'] ?? null,
                 'order_type' => in_array($data['order_type'] ?? 'standard', Order::ORDER_TYPES, true) ? ($data['order_type'] ?? 'standard') : 'standard',
                 'deposit_paise' => isset($data['deposit_paise']) ? (int) $data['deposit_paise'] : (isset($data['deposit']) ? Money::toPaise($data['deposit']) : 0),
+                'gst_rate' => $data['gst_rate'] ?? '0',
             ]);
 
             foreach (array_values($items) as $item) {
@@ -199,7 +200,7 @@ class OrderService
                     'description' => $item->description !== '' ? $item->description : $item->garment_type,
                     'qty' => 1,
                     'rate' => Money::rupees((int) $item->charge_paise),
-                    'gst_rate' => '0',
+                    'gst_rate' => (string) $locked->gst_rate,
                 ])->all();
 
                 if ($rushPaise > 0) {
@@ -207,13 +208,14 @@ class OrderService
                         'description' => 'Rush charge',
                         'qty' => 1,
                         'rate' => Money::rupees($rushPaise),
-                        'gst_rate' => '0',
+                        'gst_rate' => (string) $locked->gst_rate,
                     ];
                 }
 
                 $invoice = $this->invoices->create($locked->party, [
                     'issue_date' => $paidOn,
                     'lines' => $lines,
+                    'theme' => 'colorful',
                 ]);
                 $locked->invoice_id = $invoice->id;
 

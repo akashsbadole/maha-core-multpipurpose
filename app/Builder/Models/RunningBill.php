@@ -13,11 +13,11 @@ class RunningBill extends Model
 
     protected $table = 'builder_running_bills';
 
-    protected $fillable = ['milestone_id', 'on_date', 'qty_done', 'amount_paise', 'notes', 'invoice_id'];
+    protected $fillable = ['milestone_id', 'on_date', 'qty_done', 'amount_paise', 'gst_rate', 'notes', 'invoice_id'];
 
     protected function casts(): array
     {
-        return ['on_date' => 'date', 'amount_paise' => 'integer'];
+        return ['on_date' => 'date', 'amount_paise' => 'integer', 'gst_rate' => 'decimal:2'];
     }
 
     public function milestone(): BelongsTo

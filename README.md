@@ -25,9 +25,10 @@ Overlay replaces: `bootstrap/app.php`, `routes/web.php`, `routes/console.php`, `
 
 **Existing installs — follow-up migrations:** run `php artisan migrate` to apply
 `2026_12_16_000001_add_unique_appointment_to_visits_table` (unique visit per appointment),
-`2026_12_16_000002_add_status_to_retail_promises_table` (promise pending/fulfilled/cancelled lifecycle) and
+`2026_12_16_000002_add_status_to_retail_promises_table` (promise pending/fulfilled/cancelled lifecycle),
 `2026_12_17_000001_add_platform_admin_fields` (platform-admin panel: `users.is_active`/`permissions`/`last_login_at`,
-`tenants.is_active`) — the platform-admin migration runs via the same `php artisan migrate`.
+`tenants.is_active`), `2026_12_21_000003_upgrade_gst_invoice_details` (GST place-of-supply, tax split and invoice
+snapshots), and `2026_12_21_000004_create_driving_school_tables` — all run via the same `php artisan migrate`.
 Production caveat: the visits unique index requires no pre-existing duplicate visits per appointment — resolve any duplicates first, or the migration will fail.
 
 Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999999999` / `password123`.
@@ -46,8 +47,9 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   type (clinic: patients seen/waiting/no-shows; pharmacy: expired, near-expiry and low-stock counts; retail: promises due;
   society: open complaints). Any past date can be viewed; one tap opens WhatsApp on the owner's own number with the
   summary text ready to send.
-- A GSTIN with a state code other than 27 (Maharashtra) is accepted, but invoices still split tax as CGST + SGST;
-  inter-state IGST is not built.
+- GST invoices use the supplier GSTIN state and the invoice's place of supply to split intra-state tax as CGST+SGST
+  or inter-state tax as IGST. Enter recipient state, HSN/SAC and service tax treatment carefully; a qualified Indian
+  GST practitioner must verify the tax setup and invoice output before claiming compliance.
 
 ## Platform super admin (`/admin`)
 - **Access**: for platform operators only (`auth` + `super_admin` middleware, no tenant context), so tenant users
@@ -80,7 +82,8 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
   A party GSTIN is validated for format + checksum, like the business GSTIN in Settings.
 - **Invoices**: editable while unpaid (the invoice number never changes); once paid/partially paid only the due
   date and notes can change. The invoice list can be searched by invoice number or party name. Create and edit
-  both offer a *Prices include GST* (tax-inclusive) checkbox — see the PDF section below.
+  both offer a *Prices include GST* (tax-inclusive) checkbox. HSN/SAC, place of supply, reverse-charge marker,
+  supplier/recipient particulars and GST split are snapshotted for the invoice.
 - **Payments**: fully correctable. Payments are listed per party; amount, method and date can be edited (existing
   allocations are reversed and reallocated oldest-first) and a payment can be deleted, which reverses its
   allocations. A paid invoice still cannot be voided.
@@ -106,7 +109,10 @@ Demo data (local only): `php artisan db:seed --class=DemoSeeder` → login `9999
 - **Ledger**: balance = opening + non-void invoices − payments. Payments allocate to the chosen invoice first,
   then oldest-first; excess stays as an advance.
 - **Invoice numbers**: `INV/2026-27/0001`, per tenant per Indian financial year, assigned under a row lock.
-- **GST**: exclusive by default (or tax-inclusive/MRP style when ticked), slabs 0/0.25/3/5/12/18/28, shown as CGST+SGST (intra-Maharashtra). Inter-state IGST is not built.
+- **GST**: integer-paise tax calculation; exclusive by default (or tax-inclusive/MRP style when ticked), slabs
+  0/0.25/3/5/12/18/28, HSN/SAC per taxable invoice line, place-of-supply state, and CGST+SGST vs IGST split.
+  Supplier and recipient invoice particulars are snapshotted at issue time. A qualified GST practitioner must
+  verify the tax setup, serial numbering and rendered invoice output before claiming statutory compliance.
 - **PDF**: see the PDF section above (the invoice page also keeps print styles as a fallback).
 - **Reminders**: the default is a `wa.me` click-to-chat button (no setup, no API cost, logged in `reminders`).
   Automatic daily sending (`reminders:send-due`, scheduled 10:00 IST) only runs for tenants that have WhatsApp Cloud API
@@ -289,8 +295,17 @@ site visits with feedback, and deals whose commission is invoiced to the payer. 
 (across leads and parties) warn instead of silently blocking. **Lead phone numbers are personal data: take
 consent and handle them as patient data; there is no export in this version.** Adds five `broker_*` tables.
 
+## Module 16: Driving school (`app/DrivingSchool`, `routes/driving-school.php`)
+Tenants registered as *Driving school*. Student profiles use the shared customer record; course packages include
+lesson counts, validity, price, GST rate and practitioner-confirmed SAC. Enrollment issues one shared core invoice
+for the package; invoice number, taxes, PDF, payments and remaining balance are handled by core billing. Instructors
+can be linked to existing owner/staff logins. Lessons assign an instructor and vehicle, reject overlapping
+instructor/vehicle/student bookings, and record attended/absent/no-show with an authenticated recorder. Only attended
+lessons consume the package lesson count. Learner and permanent-license milestones are manual progress tracking only;
+no RTO submission or document upload is provided. Adds tenant-scoped `driving_*` tables.
+
 ## Shared core extensions (Phase 0, used by the modules above)
-- Business types `coaching, gym, events, tailor, salon, agri, dairy, transport, builder, photographer, broker`
+- Business types `coaching, gym, events, tailor, salon, agri, dairy, transport, builder, photographer, broker, driving_school`
   plus `<type>.manage` permission keys; stored permission sets are backfilled with the key matching the
   tenant's business type when the Phase-0 migration runs.
 - `parties.birth_date` (gym birthdays, salon birthday offers).
@@ -315,8 +330,8 @@ distance/fuel mileage and vehicle maintenance log; broker lead CSV import, Whats
 managed-rental rent tracking and agent assignment; agri company targets/schemes and crop advisories;
 dairy quality bonus on cycles, share-capital ledger and bank-payment CSV export; builder BOQ estimates
 (applied to budgets), running bills against milestones, and TDS recording at invoice time.
-Still deliberately not built: IGST (needs a tenant-state decision + CA confirmation — invoices remain
-CGST+SGST), multi-branch, customer/staff self-service logins, online booking/payment links, hardware
+Still deliberately not built: e-invoice IRN/QR integration, GST return filing/submission, e-way bills,
+composition-scheme and export/SEZ treatment, multi-branch, customer self-service logins, online booking/payment links, hardware
 integration (QR/fingerprint entry, weighing scales, milk analysers, GPS), proofing portal, e-signatures,
 and auto-WhatsApp beyond the existing `payment_reminder` template. Run `php artisan migrate`.
 

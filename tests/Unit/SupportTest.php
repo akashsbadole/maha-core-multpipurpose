@@ -112,6 +112,23 @@ class SupportTest extends TestCase
         $this->assertSame($r['total_paise'], $r['subtotal_paise'] + $r['tax_paise']);
     }
 
+    public function test_invoice_tax_components_follow_supply_type(): void
+    {
+        $line = [['description' => 'Driving lesson', 'qty' => 1, 'rate' => '100', 'gst_rate' => '18', 'hsn_sac_code' => '999799']];
+
+        $intraState = InvoiceCalculator::calculate($line);
+        $this->assertSame(1800, $intraState['tax_paise']);
+        $this->assertSame(900, $intraState['cgst_paise']);
+        $this->assertSame(900, $intraState['sgst_paise']);
+        $this->assertSame(0, $intraState['igst_paise']);
+
+        $interState = InvoiceCalculator::calculate($line, false, 'inter_state');
+        $this->assertSame(1800, $interState['tax_paise']);
+        $this->assertSame(0, $interState['cgst_paise']);
+        $this->assertSame(0, $interState['sgst_paise']);
+        $this->assertSame(1800, $interState['igst_paise']);
+    }
+
     public function test_invoice_calculation_rejects_bad_input(): void
     {
         foreach ([

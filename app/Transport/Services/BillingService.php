@@ -62,7 +62,7 @@ class BillingService
                     'description' => 'Freight — LR ' . $lr->number . ' (' . $lr->from_place . ' → ' . $lr->to_place . ')',
                     'qty' => '1',
                     'rate' => Money::rupees($total),
-                    'gst_rate' => '0',
+                    'gst_rate' => (string) $lr->gst_rate,
                 ];
             }
 
@@ -74,6 +74,7 @@ class BillingService
                 'issue_date' => $issueDate,
                 'notes' => 'Transport freight — ' . collect($billed)->pluck('number')->implode(', '),
                 'lines' => $lines,
+                'theme' => 'minimal',
             ]);
 
             foreach ($billed as $lr) {

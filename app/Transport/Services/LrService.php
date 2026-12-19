@@ -62,6 +62,7 @@ class LrService
                 'freight_type' => $freightType,
                 'loading_paise' => $this->paise($data, 'loading'),
                 'detention_paise' => $this->paise($data, 'detention'),
+                'gst_rate' => $data['gst_rate'] ?? '0',
                 'delivered_on' => null,
                 'invoice_id' => null,
             ]);
@@ -106,6 +107,7 @@ class LrService
                     'issue_date' => $locked->delivered_on->toDateString(),
                     'notes' => 'LR ' . $locked->number,
                     'lines' => $this->freightLines($locked),
+                    'theme' => 'minimal',
                 ]);
 
                 $locked->invoice_id = $invoice->id;
@@ -154,8 +156,8 @@ class LrService
                     'description' => $label . ' — LR ' . $lr->number . ' (' . $lr->from_place . ' → ' . $lr->to_place . ')',
                     'qty' => '1',
                     'rate' => Money::rupees((int) $paise),
-                    'gst_rate' => '0',
-                ];
+                'gst_rate' => (string) $lr->gst_rate,
+            ];
             }
         }
 

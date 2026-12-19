@@ -16,12 +16,12 @@ class PtPack extends Model
     protected $table = 'gym_pt_packs';
 
     protected $fillable = [
-        'party_id', 'name', 'total_sessions', 'sessions_used', 'price_paise', 'invoice_id', 'trainer_name',
+        'party_id', 'name', 'total_sessions', 'sessions_used', 'price_paise', 'gst_rate', 'invoice_id', 'trainer_name',
     ];
 
     protected function casts(): array
     {
-        return ['total_sessions' => 'integer', 'sessions_used' => 'integer', 'price_paise' => 'integer'];
+        return ['total_sessions' => 'integer', 'sessions_used' => 'integer', 'price_paise' => 'integer', 'gst_rate' => 'decimal:2'];
     }
 
     protected function remainingSessions(): Attribute

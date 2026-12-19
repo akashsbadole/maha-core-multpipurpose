@@ -4,11 +4,14 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\InvoiceAdjustment;
+use App\Models\InvoiceItem;
 use App\Models\InvoiceSequence;
 use App\Models\Party;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Support\FinancialYear;
+use App\Support\Gstin;
+use App\Support\IndianStates;
 use App\Support\InvoiceCalculator;
 use App\Support\PaymentAllocator;
 use App\Tenancy\TenantContext;
@@ -29,12 +32,21 @@ class InvoiceService
      * is matched, so a discount is never lost because the advance already
      * settled the gross total. The resulting total must stay >= 0.
      *
-     * @param  array{issue_date:string, due_date?:?string, notes?:?string, lines:array, tax_inclusive?:bool, adjustment_paise?:int, adjustment_reason?:?string, adjustment_notes?:?string}  $data
+     * @param  array{issue_date:string, due_date?:?string, notes?:?string, lines:array, tax_inclusive?:bool, place_of_supply_code?:?string, reverse_charge?:bool, adjustment_paise?:int, adjustment_reason?:?string, adjustment_notes?:?string}  $data
      */
     public function create(Party $party, array $data): Invoice
     {
         $tenant = $this->tenants->get() ?? throw new InvalidArgumentException('No active tenant.');
-        $calc = InvoiceCalculator::calculate($data['lines'], (bool) ($data['tax_inclusive'] ?? false));
+        if ((int) $party->tenant_id !== (int) $tenant->id) {
+            throw new InvalidArgumentException('Customer not found for this business.');
+        }
+        $taxContext = $this->taxContext($tenant, $party, $data['place_of_supply_code'] ?? null);
+        $this->ensureHsnSac($data['lines'], $tenant);
+        $calc = InvoiceCalculator::calculate(
+            $data['lines'],
+            (bool) ($data['tax_inclusive'] ?? false),
+            $taxContext['supply_type']
+        );
 
         $adjustmentPaise = (int) ($data['adjustment_paise'] ?? 0);
         $adjustmentReason = $data['adjustment_reason'] ?? null;
@@ -47,7 +59,7 @@ class InvoiceService
             }
         }
 
-        return DB::transaction(function () use ($party, $data, $tenant, $calc, $adjustmentPaise, $adjustmentReason) {
+        return DB::transaction(function () use ($party, $data, $tenant, $calc, $adjustmentPaise, $adjustmentReason, $taxContext) {
             $issued = \Illuminate\Support\Carbon::parse($data['issue_date']);
 
             $invoice = Invoice::create([
@@ -57,12 +69,17 @@ class InvoiceService
                 'due_date' => $data['due_date'] ?? null,
                 'subtotal_paise' => $calc['subtotal_paise'],
                 'tax_paise' => $calc['tax_paise'],
+                'cgst_paise' => $calc['cgst_paise'],
+                'sgst_paise' => $calc['sgst_paise'],
+                'igst_paise' => $calc['igst_paise'],
                 'total_paise' => $calc['total_paise'] + $adjustmentPaise,
                 'paid_paise' => 0,
                 'status' => Invoice::STATUS_UNPAID,
                 'notes' => $data['notes'] ?? null,
                 'tax_inclusive' => (bool) ($data['tax_inclusive'] ?? false),
-            ]);
+                'reverse_charge' => (bool) ($data['reverse_charge'] ?? false),
+                'theme' => $data['theme'] ?? 'default',
+            ] + $this->invoiceSnapshot($tenant, $party, $taxContext));
 
             $invoice->items()->createMany($calc['lines']);
 
@@ -166,6 +183,8 @@ class InvoiceService
     {
         return DB::transaction(function () use ($invoice, $data) {
             $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+            $tenant = $this->tenants->get() ?? throw new InvalidArgumentException('No active tenant.');
+            $originalPartyId = (int) $locked->party_id;
 
             if ($locked->status === Invoice::STATUS_VOID) {
                 throw new InvalidArgumentException('Voided invoices cannot be edited.');
@@ -185,8 +204,10 @@ class InvoiceService
                 return $locked;
             }
 
+            $party = $locked->party;
             if (! empty($data['party_id'])) {
-                if (Party::whereKey($data['party_id'])->lockForUpdate()->first() === null) {
+                $party = Party::whereKey($data['party_id'])->lockForUpdate()->first();
+                if ($party === null) {
                     throw new InvalidArgumentException('Customer not found for this business.');
                 }
 
@@ -201,27 +222,131 @@ class InvoiceService
                 ? (bool) $data['tax_inclusive']
                 : (bool) $locked->tax_inclusive;
 
-            if (! empty($data['lines'])) {
-                $calc = InvoiceCalculator::calculate($data['lines'], $taxInclusive);
+            $partyChanged = (int) $party->id !== $originalPartyId;
+            $taxContext = $this->taxContext(
+                $tenant,
+                $party,
+                array_key_exists('place_of_supply_code', $data)
+                    ? $data['place_of_supply_code']
+                    : ($partyChanged ? null : $locked->place_of_supply_code)
+            );
+            $lines = $data['lines'] ?? $locked->items->map(fn (InvoiceItem $item) => [
+                'description' => $item->description,
+                'hsn_sac_code' => $item->hsn_sac_code,
+                'qty' => $item->qty,
+                'rate' => \App\Support\Money::rupees((int) $item->rate_paise),
+                'gst_rate' => $item->gst_rate,
+            ])->all();
+            $this->ensureHsnSac($lines, $tenant);
+
+            if ($lines !== []) {
+                $calc = InvoiceCalculator::calculate($lines, $taxInclusive, $taxContext['supply_type']);
 
                 $locked->subtotal_paise = $calc['subtotal_paise'];
                 $locked->tax_paise = $calc['tax_paise'];
-                $locked->total_paise = $calc['total_paise'];
+                $locked->cgst_paise = $calc['cgst_paise'];
+                $locked->sgst_paise = $calc['sgst_paise'];
+                $locked->igst_paise = $calc['igst_paise'];
+                $adjustmentPaise = (int) $locked->adjustments()->sum('amount_paise');
+                $locked->total_paise = $calc['total_paise'] + $adjustmentPaise;
                 $locked->tax_inclusive = $taxInclusive;
 
                 $locked->items()->delete();
                 $locked->items()->createMany($calc['lines']);
-            } elseif (array_key_exists('tax_inclusive', $data)) {
-                $locked->tax_inclusive = $taxInclusive;
             }
 
+            $locked->reverse_charge = (bool) ($data['reverse_charge'] ?? $locked->reverse_charge);
+            if (array_key_exists('theme', $data)) {
+                $theme = $data['theme'];
+                if (! in_array($theme, ['default', 'minimal', 'colorful', 'modern'], true)) {
+                    throw new InvalidArgumentException('Unknown invoice theme.');
+                }
+                $locked->theme = $theme;
+            }
+            $locked->place_of_supply_code = $taxContext['place_of_supply_code'];
+            $locked->supply_type = $taxContext['supply_type'];
+            foreach ($this->invoiceSnapshot($tenant, $party, $taxContext) as $key => $value) {
+                $locked->{$key} = $value;
+            }
             $locked->save();
 
             return $locked;
         });
     }
 
-    /** Gap-free per-tenant, per-financial-year numbering: INV/2026-27/0001. */
+    /**
+     * @return array{place_of_supply_code:?string, supply_type:string, supplier_state_code:?string}
+     */
+    private function taxContext(\App\Models\Tenant $tenant, Party $party, ?string $requestedPlace): array
+    {
+        $supplierState = filled($tenant->gstin) ? Gstin::stateCode((string) $tenant->gstin) : null;
+        if ($supplierState !== null && ! IndianStates::contains($supplierState)) {
+            throw new InvalidArgumentException('The business GSTIN has an unsupported state code.');
+        }
+        if (filled($tenant->gstin) && ! Gstin::isValid((string) $tenant->gstin)) {
+            throw new InvalidArgumentException('The business GSTIN is invalid. Update it in Settings before issuing a GST invoice.');
+        }
+
+        $recipientState = $party->state_code
+            ?: (filled($party->gstin) ? Gstin::stateCode((string) $party->gstin) : null);
+        $place = $requestedPlace ?: $recipientState ?: $supplierState;
+
+        if ($place !== null && ! IndianStates::contains($place)) {
+            throw new InvalidArgumentException('Select a valid place of supply state.');
+        }
+
+        return [
+            'place_of_supply_code' => $place,
+            'supplier_state_code' => $supplierState,
+            'supply_type' => $supplierState !== null && $place !== null && $supplierState !== $place
+                ? 'inter_state'
+                : 'intra_state',
+        ];
+    }
+
+    /**
+     * GST-registered suppliers need a configured HSN/SAC code for every taxable invoice line.
+     *
+     * @param  array<int, array<string, mixed>>  $lines
+     */
+    private function ensureHsnSac(array $lines, \App\Models\Tenant $tenant): void
+    {
+        if (! filled($tenant->gstin)) {
+            return;
+        }
+        if (! filled($tenant->address)) {
+            throw new InvalidArgumentException('Add the business address in Settings before issuing a GST invoice.');
+        }
+
+        foreach ($lines as $index => $line) {
+            if ((float) ($line['gst_rate'] ?? 0) > 0
+                && ! preg_match('/^\d{4}(?:\d{2}){0,2}$/', trim((string) ($line['hsn_sac_code'] ?? '')))) {
+                throw new InvalidArgumentException('Line ' . ($index + 1) . ': ' . __('messages.taxable_code_required'));
+            }
+        }
+    }
+
+    /**
+     * @param  array{place_of_supply_code:?string, supply_type:string, supplier_state_code:?string}  $taxContext
+     * @return array<string, mixed>
+     */
+    private function invoiceSnapshot(\App\Models\Tenant $tenant, Party $party, array $taxContext): array
+    {
+        return [
+            'supplier_name' => $tenant->name,
+            'supplier_address' => $tenant->address,
+            'supplier_phone' => $tenant->phone,
+            'supplier_gstin' => $tenant->gstin,
+            'recipient_name' => $party->name,
+            'recipient_address' => $party->address,
+            'recipient_phone' => $party->phone,
+            'recipient_gstin' => $party->gstin,
+            'place_of_supply_code' => $taxContext['place_of_supply_code'],
+            'supply_type' => $taxContext['supply_type'],
+        ];
+    }
+
+    /** Per-tenant, per-financial-year numbering: INV/2026-27/0001. */
     private function nextNumber(string $prefix, CarbonInterface $issued): string
     {
         $fy = FinancialYear::label($issued);
@@ -231,7 +356,12 @@ class InvoiceService
         $seq->last = $seq->last + 1;
         $seq->save();
 
-        return sprintf('%s/%s/%04d', $prefix, $fy, $seq->last);
+        $number = sprintf('%s/%s/%04d', $prefix, $fy, $seq->last);
+        if (strlen($number) > 16) {
+            throw new InvalidArgumentException('Invoice number would exceed 16 characters. Shorten the invoice prefix before issuing another invoice.');
+        }
+
+        return $number;
     }
 
     /**

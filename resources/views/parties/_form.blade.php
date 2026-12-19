@@ -15,6 +15,16 @@
         @error('gstin')<p id="gstin-error" class="bad" role="alert">{{ $message }}</p>@enderror
     </div>
     <div>
+        <label for="state_code">{{ __('messages.state') }}</label>
+        <select id="state_code" name="state_code">
+            <option value="">—</option>
+            @foreach ($states as $code => $state)
+                <option value="{{ $code }}" @selected(old('state_code', $p?->state_code) === $code)>{{ $state }}</option>
+            @endforeach
+        </select>
+        @error('state_code')<p class="bad" role="alert">{{ $message }}</p>@enderror
+    </div>
+    <div>
         <label for="opening_balance">{{ __('messages.opening_balance') }}</label>
         <input id="opening_balance" name="opening_balance" type="number" step="0.01" value="{{ old('opening_balance', $p ? \App\Support\Money::rupees($p->opening_balance_paise) : '0.00') }}" @error('opening_balance') aria-invalid="true" aria-describedby="opening_balance-error" @enderror>
         @error('opening_balance')<p id="opening_balance-error" class="bad" role="alert">{{ $message }}</p>@enderror

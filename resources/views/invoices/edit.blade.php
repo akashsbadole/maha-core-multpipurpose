@@ -10,13 +10,14 @@
 <form class="card" method="post" action="{{ route('invoices.update', $invoice) }}">
     @csrf
     @method('PUT')
+    @error('invoice')<p class="bad" role="alert">{{ $message }}</p>@enderror
     <div class="row">
         <div>
             <label for="party_id">{{ __('messages.customer') }}</label>
             <select id="party_id" name="party_id" required>
                 <option value="">—</option>
                 @foreach ($parties as $p)
-                    <option value="{{ $p->id }}" @selected((int) old('party_id', $selected ?? $invoice->party_id) === $p->id)>{{ $p->name }}</option>
+                    <option value="{{ $p->id }}" data-state-code="{{ $p->state_code ?: ($p->gstin ? substr($p->gstin, 0, 2) : '') }}" @selected((int) old('party_id', $selected ?? $invoice->party_id) === $p->id)>{{ $p->name }}</option>
                 @endforeach
             </select>
         </div>
@@ -30,17 +31,41 @@
         </div>
     </div>
 
+    @if ($invoice->paid_paise === 0)
+    <div class="row">
+        <div>
+            <label for="place_of_supply_code">{{ __('messages.place_of_supply') }}</label>
+            <select id="place_of_supply_code" name="place_of_supply_code">
+                <option value="">—</option>
+                @foreach ($states as $code => $state)
+                    <option value="{{ $code }}" @selected(old('place_of_supply_code', $invoice->place_of_supply_code) === $code)>{{ $state }} ({{ $code }})</option>
+                @endforeach
+            </select>
+            @error('place_of_supply_code')<p class="bad" role="alert">{{ $message }}</p>@enderror
+        </div>
+        <div style="align-self:end">
+            <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="reverse_charge" value="1" style="width:auto" @checked(old('reverse_charge', $invoice->reverse_charge))> {{ __('messages.reverse_charge') }}</label>
+        </div>
+    </div>
+    @endif
+
     <label for="tax_inclusive" style="display:flex;gap:.5rem;align-items:center">
         <input id="tax_inclusive" type="checkbox" name="tax_inclusive" value="1" style="width:auto" @checked((bool) old('tax_inclusive', $invoice->tax_inclusive))>
         {{ __('messages.tax_inclusive') }}
     </label>
+    <label for="theme">{{ __('messages.invoice_theme') }}</label>
+    <select id="theme" name="theme">
+        @foreach (['default', 'minimal', 'colorful', 'modern'] as $t)
+            <option value="{{ $t }}" @selected(old('theme', $invoice->theme ?? 'default') === $t)>{{ __('messages.invoice_theme_' . $t) }}</option>
+        @endforeach
+    </select>
 
     <div class="table-scroll" style="margin-top:1rem">
         <table id="lines"><caption class="visually-hidden">{{ __('messages.invoice_lines') }}</caption>
             <thead>
             <tr>
-                <th scope="col" style="min-width:200px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
-                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.amount') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
+                <th scope="col" style="min-width:180px">{{ __('messages.item_description') }}</th><th scope="col">{{ __('messages.hsn_sac') }}</th><th scope="col">{{ __('messages.qty') }}</th><th scope="col">{{ __('messages.rate') }}</th>
+                <th scope="col">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.taxable_value') }}</th><th scope="col" class="right">{{ __('messages.tax') }}</th><th scope="col"><span class="visually-hidden">{{ __('messages.actions') }}</span></th>
             </tr>
             </thead>
             <tbody></tbody>
@@ -66,6 +91,7 @@
 @php
     $initialLines = old('lines') ?? $invoice->items->map(fn ($item) => [
         'description' => $item->description,
+        'hsn_sac_code' => $item->hsn_sac_code,
         'qty' => rtrim(rtrim((string) $item->qty, '0'), '.'),
         'rate' => \App\Support\Money::rupees($item->rate_paise),
         'gst_rate' => rtrim(rtrim((string) $item->gst_rate, '0'), '.'),
@@ -74,6 +100,7 @@
 <script>
 (function () {
     const GST = @json(\App\Support\InvoiceCalculator::ALLOWED_GST);
+    const hsnRequired = @json($gstRegistered);
     const initial = Object.values({{ \Illuminate\Support\Js::from($initialLines) }});
     const tbody = document.querySelector('#lines tbody');
     let idx = 0;
@@ -86,13 +113,19 @@
         const tr = document.createElement('tr');
         tr.innerHTML =
             '<td><input id="lines-' + i + '-description" aria-label="' + esc(@json(__('messages.item_description'))) + ' ' + (i + 1) + '" name="lines[' + i + '][description]" value="' + esc(v.description) + '" required maxlength="200"></td>' +
+            '<td><input id="lines-' + i + '-hsn_sac_code" aria-label="' + esc(@json(__('messages.hsn_sac'))) + ' ' + (i + 1) + '" name="lines[' + i + '][hsn_sac_code]" value="' + esc(v.hsn_sac_code) + '" inputmode="numeric" pattern="\\d{4}(\\d{2}){0,2}" maxlength="8"></td>' +
             '<td><input id="lines-' + i + '-qty" aria-label="' + esc(@json(__('messages.qty'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][qty]" type="number" step="0.001" min="0.001" value="' + esc(v.qty) + '" required></td>' +
             '<td><input id="lines-' + i + '-rate" aria-label="' + esc(@json(__('messages.rate'))) + ' ' + (i + 1) + '" class="num" name="lines[' + i + '][rate]" type="number" step="0.01" min="0" value="' + esc(v.rate) + '" required></td>' +
             '<td><select id="lines-' + i + '-gst_rate" aria-label="' + esc(@json(__('messages.gst_percent'))) + ' ' + (i + 1) + '" name="lines[' + i + '][gst_rate]">' +
             GST.map(function (g) { return '<option value="' + g + '"' + (String(v.gst_rate) === g ? ' selected' : '') + '>' + g + '%</option>'; }).join('') +
             '</select></td>' +
-            '<td class="amt right">0.00</td>' +
+            '<td class="amt right">0.00</td><td class="line-tax right">0.00</td>' +
             '<td><button type="button" class="btn link rm" aria-label="' + esc(@json(__('messages.remove_line'))) + '">✕</button></td>';
+        const hsnInput = tr.querySelector('[name$="[hsn_sac_code]"]');
+        const gstSelect = tr.querySelector('select');
+        const syncHsnRequirement = () => { hsnInput.required = hsnRequired && Number(gstSelect.value) > 0; };
+        gstSelect.addEventListener('change', syncHsnRequirement);
+        syncHsnRequirement();
         tbody.appendChild(tr);
         recalc();
     }
@@ -115,6 +148,7 @@
                 lineTax = Math.round(amount * gst / 100);
             }
             tr.querySelector('.amt').textContent = fmt(amount);
+            tr.querySelector('.line-tax').textContent = fmt(lineTax);
             sub += amount;
             tax += lineTax;
         });
@@ -128,6 +162,12 @@
     });
     const taxEl = document.getElementById('tax_inclusive');
     if (taxEl) taxEl.addEventListener('change', recalc);
+    document.getElementById('party_id').addEventListener('change', function () {
+        const state = this.selectedOptions[0]?.dataset.stateCode;
+        if (state && document.querySelector('#place_of_supply_code option[value="' + state + '"]')) {
+            document.getElementById('place_of_supply_code').value = state;
+        }
+    });
     tbody.addEventListener('input', recalc);
     tbody.addEventListener('change', recalc);
     tbody.addEventListener('click', function (e) {

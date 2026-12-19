@@ -1143,7 +1143,7 @@ class SuperAdminTest extends TestCase
                 'phone' => '+91 98220 77777',
                 'gstin' => '',
                 'address' => 'Edited address',
-                'invoice_prefix' => 'invx',
+                'invoice_prefix' => 'inv',
                 'plan' => 'pro',
                 'trial_ends_at' => '2027-02-03',
                 // is_active intentionally omitted: unchecked checkbox means false.
@@ -1157,7 +1157,7 @@ class SuperAdminTest extends TestCase
         $this->assertSame('pro', $fresh->plan);
         $this->assertSame('2027-02-03', $fresh->trial_ends_at->toDateString());
         $this->assertFalse((bool) $fresh->is_active);
-        $this->assertSame('INVX', $fresh->invoice_prefix);
+        $this->assertSame('INV', $fresh->invoice_prefix);
         $this->assertSame('919822077777', $fresh->phone);
     }
 
@@ -1245,6 +1245,7 @@ class SuperAdminTest extends TestCase
             'promise-to-pay',
             'CSV or Excel-tab import',
             'GSTIN validated for format and checksum',
+            'Driving schools',
         ];
 
         foreach (['/landing', '/'] as $url) {

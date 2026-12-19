@@ -32,6 +32,7 @@ class DealController extends Controller
             'party_id' => ['required', 'integer', Rule::exists('parties', 'id')->where('tenant_id', $tid)],
             'commission_pct' => ['required', 'numeric', 'min:0', 'max:100'],
             'commission_amount' => ['nullable', 'numeric', 'min:0'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'due_on' => ['nullable', 'date'],
         ]);
 
@@ -39,7 +40,7 @@ class DealController extends Controller
         $party = Party::findOrFail($data['party_id']);
 
         try {
-            $service->close($lead, $property, $party, $data['commission_pct'], $data['due_on'] ?? null, $data['commission_amount'] ?? null);
+            $service->close($lead, $property, $party, $data['commission_pct'], $data['due_on'] ?? null, $data['commission_amount'] ?? null, $data['gst_rate'] ?? '0');
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

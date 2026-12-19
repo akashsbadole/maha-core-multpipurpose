@@ -131,12 +131,14 @@ class ProjectController extends Controller
             'amount' => ['required', 'numeric', 'min:0'],
             'due_on' => ['nullable', 'date'],
             'tds_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
         ]);
 
         Milestone::create([
             'project_id' => $project->id, 'label' => trim($data['label']),
             'amount_paise' => Money::toPaise($data['amount']), 'due_on' => $data['due_on'] ?? null,
             'tds_pct' => $data['tds_pct'] ?? 0, 'tds_paise' => 0,
+            'gst_rate' => $data['gst_rate'] ?? '0',
         ]);
 
         return back()->with('status', __('messages.saved'));

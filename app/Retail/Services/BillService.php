@@ -51,6 +51,7 @@ class BillService
                 'due_date' => $receivedPaise >= $total ? null : $dueDate,
                 'lines' => $lines,
                 'tax_inclusive' => $pricesIncludeGst,
+                'theme' => 'default',
             ]);
 
             if ($receivedPaise > 0) {

@@ -15,7 +15,7 @@ class Rental extends Model
     protected $table = 'broker_rentals';
 
     protected $fillable = [
-        'property_id', 'tenant_party_id', 'monthly_rent_paise', 'due_day', 'starts_on', 'last_paid_on', 'active',
+        'property_id', 'tenant_party_id', 'monthly_rent_paise', 'gst_rate', 'due_day', 'starts_on', 'last_paid_on', 'active',
     ];
 
     protected function casts(): array
@@ -23,6 +23,7 @@ class Rental extends Model
         return [
             'monthly_rent_paise' => 'integer', 'due_day' => 'integer',
             'starts_on' => 'date', 'last_paid_on' => 'date', 'active' => 'boolean',
+            'gst_rate' => 'decimal:2',
         ];
     }
 

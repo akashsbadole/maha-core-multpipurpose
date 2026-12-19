@@ -40,7 +40,7 @@ with `open: 'never'`).
 **never the dev database** (`reuseExistingServer: false` on purpose: a
 Laragon server already on the port would silently serve the dev DB).
 `global-setup.js` then runs `migrate:fresh` + `E2ESeeder` (RoleSeeder's
-16 tenants / 51 users + retail & agri fixtures + a throwaway logout user)
+tenant and role-user fixtures + retail & agri fixtures + a throwaway logout user)
 and mints one `storageState` per role into `.auth/<role>.json`.
 Credentials live in `fixtures.js` (`ROLES`).
 

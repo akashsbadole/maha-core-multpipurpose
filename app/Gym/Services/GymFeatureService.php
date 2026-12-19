@@ -23,15 +23,16 @@ class GymFeatureService
     ) {
     }
 
-    public function sellPtPack(Party $party, string $name, int $sessions, string|int|float $priceRupees, string|int|float $collectRupees = 0, string $method = 'cash', ?string $trainerName = null): PtPack
+    public function sellPtPack(Party $party, string $name, int $sessions, string|int|float $priceRupees, string|int|float $collectRupees = 0, string $method = 'cash', ?string $trainerName = null, string $gstRate = '0'): PtPack
     {
-        return DB::transaction(function () use ($party, $name, $sessions, $priceRupees, $collectRupees, $method, $trainerName) {
+        return DB::transaction(function () use ($party, $name, $sessions, $priceRupees, $collectRupees, $method, $trainerName, $gstRate) {
             $price = Money::toPaise($priceRupees);
             $invoice = null;
             if ($price > 0) {
                 $invoice = $this->invoices->create($party, [
                     'issue_date' => today()->toDateString(),
-                    'lines' => [['description' => trim($name) . ' (' . $sessions . ')', 'qty' => 1, 'rate' => Money::rupees($price), 'gst_rate' => '0']],
+                    'lines' => [['description' => trim($name) . ' (' . $sessions . ')', 'qty' => 1, 'rate' => Money::rupees($price), 'gst_rate' => $gstRate]],
+                    'theme' => 'colorful',
                 ]);
                 $collect = Money::toPaise($collectRupees);
                 if ($collect > 0 && $invoice->duePaise() > 0) {
@@ -44,7 +45,7 @@ class GymFeatureService
             return PtPack::create([
                 'party_id' => $party->id, 'name' => trim($name),
                 'total_sessions' => $sessions, 'sessions_used' => 0,
-                'price_paise' => $price, 'invoice_id' => $invoice?->id,
+                'price_paise' => $price, 'gst_rate' => $gstRate, 'invoice_id' => $invoice?->id,
                 'trainer_name' => $trainerName,
             ]);
         });

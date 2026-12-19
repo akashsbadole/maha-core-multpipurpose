@@ -17,6 +17,7 @@
 </select></div>
 <div><label for="delivery_on">{{ __('tailor.delivery_on') }}</label><input id="delivery_on" type="date" name="delivery_on" required value="{{ old('delivery_on') }}"></div>
 <div><label for="rush_pct">{{ __('tailor.rush_pct') }}</label><input id="rush_pct" type="number" step="0.01" min="0" max="100" name="rush_pct" value="{{ old('rush_pct', 0) }}"></div>
+<div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}" @selected(old('gst_rate', '0') === $g)>{{ $g }}%</option>@endforeach</select></div>
 <div><label for="trial_on">{{ __('tailor.trial_on') }}</label><input id="trial_on" type="date" name="trial_on" value="{{ old('trial_on') }}"></div>
 <div><label for="order_type">{{ __('tailor.order_type') }}</label><select id="order_type" name="order_type">@foreach (\App\Tailor\Models\Order::ORDER_TYPES as $ot)<option value="{{ $ot }}" @selected(old('order_type', $original?->order_type ?? 'standard') === $ot)>{{ __('tailor.otype_'.$ot) }}</option>@endforeach</select></div>
 <div><label for="deposit">{{ __('tailor.deposit') }}</label><input id="deposit" type="number" step="0.01" min="0" name="deposit" value="{{ old('deposit') }}"></div>

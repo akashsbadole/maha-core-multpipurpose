@@ -46,6 +46,7 @@ return [
     'hero_types_builder' => 'Builders',
     'hero_types_photographer' => 'Photographers',
     'hero_types_broker' => 'Property brokers',
+    'hero_types_driving_school' => 'Driving schools',
 
     'steps_aria' => 'How a bill becomes a collection',
     'step_1' => 'GST bill',
@@ -307,4 +308,14 @@ return [
     'broker_li_3' => 'Follow-up lists with duplicate-phone detection',
     'broker_li_4' => 'Properties matched to leads automatically',
     'broker_li_5' => 'Deal commission due and received tracking',
+    'tab_driving_school' => 'Driving school',
+    'tag_driving_school' => 'Driving schools',
+    'label_driving_school' => 'ड्रायव्हिंग स्कूल',
+    'driving_school_title' => 'Driving schools',
+    'driving_school_body' => 'Enroll learners, manage course packages, schedule instructor-and-vehicle lessons, record attendance and track license milestones and invoice balances.',
+    'driving_school_li_1' => 'Learner profiles and course-package enrollment',
+    'driving_school_li_2' => 'Instructor and vehicle lesson scheduling',
+    'driving_school_li_3' => 'Attendance with lesson-count tracking',
+    'driving_school_li_4' => 'Manual learner and permanent-license progress',
+    'driving_school_li_5' => 'Shared GST invoices, payments and due balances',
 ];

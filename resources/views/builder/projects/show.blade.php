@@ -95,6 +95,7 @@
 <div><label>{{ __('builder.date') }}<input type="date" name="on_date" required value="{{ today()->toDateString() }}"></label></div>
 <div><label>{{ __('builder.qty_done') }}<input type="number" step="0.001" min="0" name="qty_done" required></label></div>
 <div><label>{{ __('builder.amount') }}<input type="number" step="0.01" min="0.01" name="amount" required></label></div>
+<div><label>{{ __('messages.gst_percent') }}<select name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></label></div>
 <div><label>{{ __('builder.notes') }}<input name="notes" maxlength="1000"></label></div>
 </div>
 <div class="actions"><button class="btn secondary">{{ __('builder.running_bill') }}</button></div>
@@ -108,9 +109,11 @@
 <div><label for="mamount">{{ __('builder.amount') }}</label><input id="mamount" type="number" step="0.01" min="0" name="amount" required></div>
 <div><label for="due_on">{{ __('builder.due_on') }}</label><input id="due_on" type="date" name="due_on"></div>
 <div><label for="tds_pct">{{ __('builder.tds_pct') }}</label><input id="tds_pct" type="number" step="0.01" min="0" max="100" name="tds_pct" value="0"></div>
+<div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></div>
 </div>
 <div class="actions"><button class="btn secondary">{{ __('builder.add_milestone') }}</button></div>
 </form>
+</div>
 </div>
 
 <div class="card">

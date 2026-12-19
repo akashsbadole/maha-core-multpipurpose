@@ -20,7 +20,7 @@ class RoleSeeder extends Seeder
      * Idempotent: tenants are keyed by slug and users by stored 91-form
      * phone via updateOrCreate.
      *
-     * Seeds 16 demo tenants (one per Tenant::TYPES module) and 51 users: 2 platform super admins
+     * Seeds one demo tenant per Tenant::TYPES module and three users per tenant, plus 2 platform super admins
      * (tenant_id null, land on /admin), and per tenant an owner, a
      * staff member and a read-only viewer — plus one custom-permission
      * demo staff user (Retail Manager, in Demo Retail Store) whose
@@ -185,6 +185,14 @@ class RoleSeeder extends Seeder
                 'owner' => ['phone' => '919000001701', 'name' => 'Broker Owner', 'password' => 'BrokerOwner@123'],
                 'staff' => ['phone' => '919000001702', 'name' => 'Broker Staff', 'password' => 'BrokerStaff@123'],
                 'viewer' => ['phone' => '919000001703', 'name' => 'Broker Viewer', 'password' => 'BrokerViewer@123'],
+            ],
+            [
+                'name' => 'Demo Driving School',
+                'slug' => 'demo-driving_school',
+                'business_type' => 'driving_school',
+                'owner' => ['phone' => '919000001801', 'name' => 'Driving School Owner', 'password' => 'DrivingOwner@123'],
+                'staff' => ['phone' => '919000001802', 'name' => 'Driving School Staff', 'password' => 'DrivingStaff@123'],
+                'viewer' => ['phone' => '919000001803', 'name' => 'Driving School Viewer', 'password' => 'DrivingViewer@123'],
             ],
         ];
 

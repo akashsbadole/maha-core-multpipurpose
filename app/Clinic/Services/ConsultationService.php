@@ -26,7 +26,7 @@ class ConsultationService
      *
      * @throws ClinicRule
      */
-    public function complete(Appointment $appointment, array $notes, int $feePaise, string $payMode, string $feeLabel): Visit
+    public function complete(Appointment $appointment, array $notes, int $feePaise, string $payMode, string $feeLabel, string $gstRate = '0'): Visit
     {
         if (! AppointmentStatus::canConsult($appointment->status)) {
             throw new ClinicRule('appointment_closed');
@@ -35,7 +35,7 @@ class ConsultationService
             throw new ClinicRule('bad_pay_mode');
         }
 
-        return DB::transaction(function () use ($appointment, $notes, $feePaise, $payMode, $feeLabel) {
+        return DB::transaction(function () use ($appointment, $notes, $feePaise, $payMode, $feeLabel, $gstRate) {
             // Re-read the appointment under lock and re-check its status here: the instance handed
             // in may be stale (another receptionist may have consulted/cancelled it meanwhile).
             $locked = Appointment::whereKey($appointment->id)->lockForUpdate()->firstOrFail();
@@ -57,7 +57,8 @@ class ConsultationService
                 $invoice = $this->invoices->create($party, [
                     'issue_date' => $today,
                     'due_date' => $payMode === 'unpaid' ? today()->addDays(7)->toDateString() : null,
-                    'lines' => [['description' => $feeLabel, 'qty' => 1, 'rate' => \App\Support\Money::rupees($feePaise), 'gst_rate' => '0']],
+                    'lines' => [['description' => $feeLabel, 'qty' => 1, 'rate' => \App\Support\Money::rupees($feePaise), 'gst_rate' => $gstRate]],
+                    'theme' => 'minimal',
                 ]);
                 $invoiceId = $invoice->id;
 
@@ -82,6 +83,7 @@ class ConsultationService
                 'follow_up_on' => $followUp,
                 'follow_up_status' => $followUp ? 'pending' : null,
                 'fee_paise' => $feePaise,
+                'gst_rate' => $gstRate,
                 'invoice_id' => $invoiceId,
             ]);
 

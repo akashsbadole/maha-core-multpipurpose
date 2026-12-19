@@ -36,6 +36,7 @@ class RentalController extends Controller
             'property_id' => ['required', 'integer', Rule::exists('broker_properties', 'id')->where('tenant_id', $tid)],
             'tenant_party_id' => ['required', 'integer', Rule::exists('parties', 'id')->where('tenant_id', $tid)],
             'monthly_rent' => ['required', 'numeric', 'min:0'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'due_day' => ['required', 'integer', 'min:1', 'max:28'],
             'starts_on' => ['nullable', 'date'],
         ]);
@@ -44,6 +45,7 @@ class RentalController extends Controller
             'property_id' => $data['property_id'],
             'tenant_party_id' => $data['tenant_party_id'],
             'monthly_rent_paise' => Money::toPaise($data['monthly_rent']),
+            'gst_rate' => $data['gst_rate'] ?? '0',
             'due_day' => $data['due_day'],
             'starts_on' => $data['starts_on'] ?? null,
             'active' => true,

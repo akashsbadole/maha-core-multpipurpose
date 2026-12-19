@@ -22,7 +22,7 @@
         </div>
         <div>
             <label for="invoice_prefix">{{ __('settings.invoice_prefix') }}</label>
-            <input id="invoice_prefix" name="invoice_prefix" required maxlength="10" value="{{ old('invoice_prefix', $biz->invoice_prefix) }}" @error('invoice_prefix') aria-invalid="true" aria-describedby="invoice_prefix-error" @enderror>
+            <input id="invoice_prefix" name="invoice_prefix" required maxlength="3" value="{{ old('invoice_prefix', $biz->invoice_prefix) }}" @error('invoice_prefix') aria-invalid="true" aria-describedby="invoice_prefix-error" @enderror>
             @error('invoice_prefix')<p id="invoice_prefix-error" class="bad" role="alert">{{ $message }}</p>@enderror
             @if ($hasInvoices ?? false)
                 <p class="muted">{{ __('messages.invoice_prefix_hint') }}</p>

@@ -24,7 +24,7 @@ class Lr extends Model
     protected $fillable = [
         'number', 'eway_bill_no', 'pod_photo_path', 'lr_date', 'trip_id', 'consignor_party_id', 'consignee_name', 'consignee_party_id',
         'from_place', 'to_place', 'goods_desc', 'packages', 'weight_kg', 'freight_paise',
-        'freight_type', 'loading_paise', 'detention_paise', 'delivered_on', 'invoice_id',
+        'freight_type', 'loading_paise', 'detention_paise', 'gst_rate', 'delivered_on', 'invoice_id',
     ];
 
     protected function casts(): array
@@ -37,6 +37,7 @@ class Lr extends Model
             'freight_paise' => 'integer',
             'loading_paise' => 'integer',
             'detention_paise' => 'integer',
+            'gst_rate' => 'decimal:2',
         ];
     }
 

@@ -6,6 +6,8 @@ use App\Models\Invoice;
 use App\Models\Party;
 use App\Services\InvoiceService;
 use App\Support\InvoiceCalculator;
+use App\Support\Gstin;
+use App\Support\IndianStates;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,10 +42,19 @@ class InvoiceController extends Controller
     public function create(Request $request): View
     {
         $selected = $request->integer('party_id') ?: null;
+        $tenant = app(TenantContext::class)->get();
+        $supplierState = filled($tenant?->gstin) && Gstin::isValid((string) $tenant->gstin)
+            ? Gstin::stateCode((string) $tenant->gstin)
+            : null;
+        $selectedParty = $selected ? Party::find($selected) : null;
 
         return view('invoices.create', [
-            'parties' => Party::orderBy('name')->get(['id', 'name']),
+            'parties' => Party::orderBy('name')->get(['id', 'name', 'state_code', 'gstin']),
             'selected' => $selected,
+            'states' => IndianStates::all(),
+            'gstRegistered' => filled($tenant?->gstin),
+            'defaultPlaceOfSupply' => $selectedParty?->state_code
+                ?: (filled($selectedParty?->gstin) ? Gstin::stateCode((string) $selectedParty->gstin) : $supplierState),
         ]);
     }
 
@@ -57,8 +68,12 @@ class InvoiceController extends Controller
             'due_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
             'notes' => ['nullable', 'string', 'max:500'],
             'tax_inclusive' => ['nullable', 'boolean'],
+            'place_of_supply_code' => ['nullable', 'string', 'size:2', Rule::in(array_keys(IndianStates::all()))],
+            'reverse_charge' => ['nullable', 'boolean'],
+            'theme' => ['nullable', 'string', Rule::in(['default', 'minimal', 'colorful', 'modern'])],
             'lines' => ['required', 'array', 'min:1', 'max:50'],
             'lines.*.description' => ['required', 'string', 'max:200'],
+            'lines.*.hsn_sac_code' => ['nullable', 'string', 'regex:/^\d{4}(?:\d{2}){0,2}$/'],
             'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
@@ -66,14 +81,19 @@ class InvoiceController extends Controller
 
         // An unchecked checkbox is absent from the request; that means false.
         $data['tax_inclusive'] = $request->boolean('tax_inclusive');
+        $data['reverse_charge'] = $request->boolean('reverse_charge');
 
         $party = Party::findOrFail($data['party_id']);
-        $invoice = $service->create($party, $data);
+        try {
+            $invoice = $service->create($party, $data);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['invoice' => $exception->getMessage()]);
+        }
 
         return redirect()->route('invoices.show', $invoice)->with('status', __('messages.invoice_created'));
     }
 
-    public function edit(Invoice $invoice): View|RedirectResponse
+    public function edit(Invoice $invoice, TenantContext $tenants): View|RedirectResponse
     {
         if ($invoice->status === Invoice::STATUS_VOID) {
             return redirect()->route('invoices.show', $invoice)->with('error', __('messages.invoice_void_cannot_edit'));
@@ -83,8 +103,10 @@ class InvoiceController extends Controller
 
         return view('invoices.edit', [
             'invoice' => $invoice,
-            'parties' => Party::orderBy('name')->get(['id', 'name']),
+            'parties' => Party::orderBy('name')->get(['id', 'name', 'state_code', 'gstin']),
             'selected' => $invoice->party_id,
+            'states' => IndianStates::all(),
+            'gstRegistered' => filled($tenants->get()?->gstin),
         ]);
     }
 
@@ -103,8 +125,12 @@ class InvoiceController extends Controller
             'due_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
             'notes' => ['nullable', 'string', 'max:500'],
             'tax_inclusive' => ['nullable', 'boolean'],
+            'place_of_supply_code' => ['nullable', 'string', 'size:2', Rule::in(array_keys(IndianStates::all()))],
+            'reverse_charge' => ['nullable', 'boolean'],
+            'theme' => ['nullable', 'string', Rule::in(['default', 'minimal', 'colorful', 'modern'])],
             'lines' => ['required', 'array', 'min:1', 'max:50'],
             'lines.*.description' => ['required', 'string', 'max:200'],
+            'lines.*.hsn_sac_code' => ['nullable', 'string', 'regex:/^\d{4}(?:\d{2}){0,2}$/'],
             'lines.*.qty' => ['required', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)],
@@ -114,8 +140,11 @@ class InvoiceController extends Controller
             'due_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
             'tax_inclusive' => ['nullable', 'boolean'],
+            'place_of_supply_code' => ['nullable', 'string', 'size:2', Rule::in(array_keys(IndianStates::all()))],
+            'reverse_charge' => ['nullable', 'boolean'],
             'lines' => ['nullable', 'array', 'min:1', 'max:50'],
             'lines.*.description' => ['nullable', 'string', 'max:200'],
+            'lines.*.hsn_sac_code' => ['nullable', 'string', 'regex:/^\d{4}(?:\d{2}){0,2}$/'],
             'lines.*.qty' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
             'lines.*.rate' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'lines.*.gst_rate' => ['nullable', Rule::in(InvoiceCalculator::ALLOWED_GST)],
@@ -131,6 +160,7 @@ class InvoiceController extends Controller
         if ($unpaid) {
             // An unchecked checkbox is absent from the request; that means false.
             $data['tax_inclusive'] = $request->boolean('tax_inclusive');
+            $data['reverse_charge'] = $request->boolean('reverse_charge');
         }
 
         try {
@@ -148,8 +178,6 @@ class InvoiceController extends Controller
 
         return view('invoices.show', [
             'invoice' => $invoice,
-            'cgst' => intdiv($invoice->tax_paise, 2),
-            'sgst' => $invoice->tax_paise - intdiv($invoice->tax_paise, 2),
         ]);
     }
 

@@ -68,6 +68,7 @@
 <div><label for="party_id">{{ __('broker.commission_payer') }}</label><select id="party_id" name="party_id" required>@foreach ($parties as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
 <div><label for="commission_pct">{{ __('broker.commission_pct') }}</label><input id="commission_pct" type="number" step="0.01" min="0" max="100" name="commission_pct" required></div>
 <div><label for="commission_amount">{{ __('broker.commission_amount') }}</label><input id="commission_amount" type="number" step="0.01" min="0" name="commission_amount"></div>
+<div><label for="gst_rate">{{ __('messages.gst_percent') }}</label><select id="gst_rate" name="gst_rate">@foreach (\App\Support\InvoiceCalculator::ALLOWED_GST as $g)<option value="{{ $g }}">{{ $g }}%</option>@endforeach</select></div>
 <div><label for="due_on">{{ __('broker.due_on') }}</label><input id="due_on" type="date" name="due_on"></div>
 </div>
 <div class="actions"><button class="btn">{{ __('broker.close_deal') }}</button></div>

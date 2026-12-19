@@ -16,7 +16,7 @@ class Party extends Model
 
     protected $table = 'parties';
 
-    protected $fillable = ['name', 'phone', 'address', 'gstin', 'opening_balance_paise', 'notes', 'birth_date'];
+    protected $fillable = ['name', 'phone', 'address', 'gstin', 'state_code', 'opening_balance_paise', 'notes', 'birth_date'];
 
     protected function casts(): array
     {

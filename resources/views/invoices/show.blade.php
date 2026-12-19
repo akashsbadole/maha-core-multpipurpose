@@ -20,66 +20,14 @@
 </div>
 
 <div class="card">
-    <div class="inv-head">
-        <div>
-            <h1 style="margin:0">{{ $tenant->name }}</h1>
-            @if ($tenant->address)<div class="muted">{{ $tenant->address }}</div>@endif
-            @if ($tenant->phone)<div class="muted">+{{ $tenant->phone }}</div>@endif
-            @if ($tenant->gstin)<div class="muted">GSTIN: {{ $tenant->gstin }}</div>@endif
-        </div>
-        <div style="text-align:right">
-            <h2>{{ __('messages.tax_invoice') }}</h2>
-            <div>{{ __('messages.invoice_no') }}: <strong>{{ $invoice->number }}</strong></div>
-            <div>{{ __('messages.issue_date') }}: {{ $invoice->issue_date->format('d/m/Y') }}</div>
-            @if ($invoice->due_date)<div>{{ __('messages.due_date') }}: {{ $invoice->due_date->format('d/m/Y') }}</div>@endif
-            <span class="badge {{ $invoice->status }}">{{ __('messages.status_' . $invoice->status) }}</span>
-        </div>
-    </div>
-
-    <p><span class="muted">{{ __('messages.bill_to') }}:</span><br>
-        <strong>{{ $invoice->party->name }}</strong>
-        @if ($invoice->party->phone)<br>+{{ $invoice->party->phone }}@endif
-        @if ($invoice->party->gstin)<br>GSTIN: {{ $invoice->party->gstin }}@endif
-        @if ($invoice->party->address)<br>{{ $invoice->party->address }}@endif
-    </p>
-
-    <div class="table-scroll">
-        <table><caption class="visually-hidden">{{ __('messages.invoice_line_items') }}</caption>
-            <thead>
-            <tr>
-                <th scope="col">#</th><th scope="col">{{ __('messages.item_description') }}</th><th scope="col" class="right">{{ __('messages.qty') }}</th>
-                <th scope="col" class="right">{{ __('messages.rate') }}</th><th scope="col" class="right">{{ __('messages.gst_percent') }}</th><th scope="col" class="right">{{ __('messages.taxable_value') }}</th><th scope="col" class="right">{{ __('messages.line_total') }}</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach ($invoice->items as $n => $item)
-                <tr>
-                    <td>{{ $n + 1 }}</td>
-                    <td>{{ $item->description }}</td>
-                    <td class="right">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
-                    <td class="right">@inr($item->rate_paise)</td>
-                    <td class="right">{{ rtrim(rtrim((string) $item->gst_rate, '0'), '.') }}%</td>
-                    <td class="right">@inr($item->amount_paise)</td>
-                    <td class="right">@inr($item->amount_paise + $item->tax_paise)</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-
-    <table class="totals">
-        <tr><th scope="row">{{ __('messages.subtotal') }}</th><td class="right">@inr($invoice->subtotal_paise)</td></tr>
-        @if ($invoice->tax_paise > 0)
-            <tr><th scope="row">{{ __('messages.cgst') }}</th><td class="right">@inr($cgst)</td></tr>
-            <tr><th scope="row">{{ __('messages.sgst') }}</th><td class="right">@inr($sgst)</td></tr>
-        @endif
-        <tr><th scope="row"><strong>{{ __('messages.total') }}</strong></th><td class="right"><strong>@inr($invoice->total_paise)</strong></td></tr>
-        <tr><th scope="row">{{ __('messages.paid') }}</th><td class="right">@inr($invoice->paid_paise)</td></tr>
-        <tr><th scope="row">{{ __('messages.due') }}</th><td class="right">@inr($invoice->status === 'void' ? 0 : $invoice->duePaise())</td></tr>
-    </table>
-
-    @if ($invoice->tax_inclusive)<p class="muted">{{ __('messages.prices_incl_note') }}</p>@endif
-    @if ($invoice->notes)<p class="muted">{{ $invoice->notes }}</p>@endif
+    @php
+        $theme = $invoice->theme ?? 'default';
+        $allowedThemes = ['default', 'minimal', 'colorful', 'modern'];
+        if (! in_array($theme, $allowedThemes, true)) {
+            $theme = 'default';
+        }
+    @endphp
+    @include('invoices.themes.' . $theme, ['invoice' => $invoice, 'tenant' => $tenant ?? null])
 </div>
 
 @if ($invoice->status !== 'void')

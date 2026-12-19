@@ -8,6 +8,7 @@ use App\Models\Reminder;
 use App\Services\LedgerService;
 use App\Services\WalkInCustomer;
 use App\Support\Gstin;
+use App\Support\IndianStates;
 use App\Support\Money;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ class PartyController extends Controller
 
     public function create(): View
     {
-        return view('parties.create');
+        return view('parties.create', ['states' => IndianStates::all()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -60,7 +61,7 @@ class PartyController extends Controller
 
     public function edit(Party $party): View
     {
-        return view('parties.edit', ['party' => $party]);
+        return view('parties.edit', ['party' => $party, 'states' => IndianStates::all()]);
     }
 
     public function update(Request $request, Party $party): RedirectResponse
@@ -94,6 +95,7 @@ class PartyController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'size:15'],
+            'state_code' => ['nullable', 'string', 'size:2', \Illuminate\Validation\Rule::in(array_keys(IndianStates::all()))],
             'opening_balance' => ['nullable', 'numeric', 'between:-100000000,100000000'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
@@ -105,6 +107,12 @@ class PartyController extends Controller
         $gstin = Gstin::normalize($data['gstin'] ?? null);
         if ($gstin !== null && ! Gstin::isValid($gstin)) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && ! IndianStates::contains(Gstin::stateCode($gstin))) {
+            throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && isset($data['state_code']) && $data['state_code'] !== Gstin::stateCode($gstin)) {
+            throw ValidationException::withMessages(['state_code' => __('messages.state_gstin_mismatch')]);
         }
 
         $openingBalancePaise = Money::toPaise($data['opening_balance'] ?? 0);
@@ -121,6 +129,7 @@ class PartyController extends Controller
             'phone' => $data['phone'] ?? null,
             'address' => $data['address'] ?? null,
             'gstin' => $gstin,
+            'state_code' => $gstin !== null ? Gstin::stateCode($gstin) : ($data['state_code'] ?? null),
             'opening_balance_paise' => $openingBalancePaise,
             'notes' => $data['notes'] ?? null,
         ];

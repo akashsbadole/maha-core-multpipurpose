@@ -135,6 +135,7 @@ class LrController extends Controller
             'loading_rupees' => ['nullable', 'numeric', 'min:0'],
             'detention_rupees' => ['nullable', 'numeric', 'min:0'],
             'freight_type' => ['required', Rule::in(Lr::FREIGHT_TYPES)],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'paid_now' => ['nullable', 'numeric', 'min:0'],
             'paid_now_method' => ['nullable', Rule::in(['cash', 'upi', 'bank', 'cheque'])],
             'paid_now_on' => ['nullable', 'date'],

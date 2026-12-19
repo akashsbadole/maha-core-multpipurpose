@@ -35,7 +35,7 @@
         <select id="invoice_id" name="invoice_id" @error('invoice_id') aria-invalid="true" aria-describedby="invoice_id-error" @enderror>
             <option value="">—</option>
             @foreach ($openInvoices as $i)
-                <option value="{{ $i->id }}" @selected((int) old('invoice_id') === $i->id)>{{ $i->number }} · {{ __('messages.due') }} {{ \App\Support\Money::inr($i->duePaise()) }}</option>
+                <option value="{{ $i->id }}" @selected((int) old('invoice_id', $selectedInvoiceId) === $i->id)>{{ $i->number }} · {{ __('messages.due') }} {{ \App\Support\Money::inr($i->duePaise()) }}</option>
             @endforeach
         </select>
         @error('invoice_id')<p id="invoice_id-error" class="bad" role="alert">{{ $message }}</p>@enderror

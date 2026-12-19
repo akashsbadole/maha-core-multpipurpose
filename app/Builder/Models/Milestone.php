@@ -13,11 +13,11 @@ class Milestone extends Model
 
     protected $table = 'builder_milestones';
 
-    protected $fillable = ['project_id', 'label', 'amount_paise', 'due_on', 'invoice_id', 'tds_pct', 'tds_paise'];
+    protected $fillable = ['project_id', 'label', 'amount_paise', 'due_on', 'invoice_id', 'tds_pct', 'tds_paise', 'gst_rate'];
 
     protected function casts(): array
     {
-        return ['due_on' => 'date', 'amount_paise' => 'integer', 'tds_paise' => 'integer'];
+        return ['due_on' => 'date', 'amount_paise' => 'integer', 'tds_paise' => 'integer', 'gst_rate' => 'decimal:2'];
     }
 
     public function project(): BelongsTo

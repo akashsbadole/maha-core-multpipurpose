@@ -32,8 +32,7 @@ class PdfDocuments
             $html = view('pdf.invoice', [
                 'tenant' => $tenant,
                 'invoice' => $invoice,
-                'cgst' => intdiv($invoice->tax_paise, 2),
-                'sgst' => $invoice->tax_paise - intdiv($invoice->tax_paise, 2),
+                'theme' => $invoice->theme ?? 'default',
             ])->render();
 
             return $this->renderer->render($html);

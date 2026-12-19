@@ -45,11 +45,12 @@ class VisitController extends Controller
             'advice' => ['nullable', 'string', 'max:5000'],
             'follow_up_on' => ['nullable', 'date', 'after:today'],
             'fee' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'gst_rate' => ['nullable', Rule::in(\App\Support\InvoiceCalculator::ALLOWED_GST)],
             'pay_mode' => ['required', Rule::in(['cash', 'upi', 'unpaid'])],
         ]);
 
         try {
-            $visit = $service->complete($appointment, $data, Money::toPaise($data['fee']), $data['pay_mode'], __('clinic.consultation_fee') . ' — ' . today()->format('d/m/Y'));
+            $visit = $service->complete($appointment, $data, Money::toPaise($data['fee']), $data['pay_mode'], __('clinic.consultation_fee') . ' — ' . today()->format('d/m/Y'), $data['gst_rate'] ?? '0');
         } catch (ClinicRule $e) {
             return back()->withInput()->with('error', __('clinic.rule_' . $e->key));
         } catch (QueryException $e) {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Gstin;
+use App\Support\IndianStates;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,6 +110,12 @@ class AdminTenantController extends Controller
         if ($gstin !== null && ! Gstin::isValid($gstin)) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
         }
+        if ($gstin !== null && ! IndianStates::contains(Gstin::stateCode($gstin))) {
+            throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && blank($data['address'] ?? null)) {
+            throw ValidationException::withMessages(['address' => __('settings.gst_address_required')]);
+        }
 
         $plan = $data['plan'] ?? 'trial';
 
@@ -185,7 +192,7 @@ class AdminTenantController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'gstin' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
-            'invoice_prefix' => ['required', 'string', 'max:10'],
+            'invoice_prefix' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
             'plan' => ['required', Rule::in(self::PLANS)],
             'trial_ends_at' => ['nullable', 'date'],
             'is_active' => ['nullable', 'boolean'],
@@ -194,6 +201,12 @@ class AdminTenantController extends Controller
         $gstin = Gstin::normalize($data['gstin'] ?? null);
         if ($gstin !== null && ! Gstin::isValid($gstin)) {
             throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && ! IndianStates::contains(Gstin::stateCode($gstin))) {
+            throw ValidationException::withMessages(['gstin' => __('settings.gstin_invalid')]);
+        }
+        if ($gstin !== null && blank($data['address'] ?? null)) {
+            throw ValidationException::withMessages(['address' => __('settings.gst_address_required')]);
         }
 
         $tenant->update([

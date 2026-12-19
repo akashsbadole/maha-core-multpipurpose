@@ -35,10 +35,10 @@ class RoleCredentialsTest extends TestCase
         return $this->post('/login', ['phone' => $mobile, 'password' => $password]);
     }
 
-    public function test_seeder_creates_sixteen_tenants_and_fiftyone_users(): void
+    public function test_seeder_creates_a_tenant_per_module_and_users_for_each_role(): void
     {
-        $this->assertSame(16, Tenant::count());
-        $this->assertSame(51, User::count());
+        $this->assertSame(count(Tenant::TYPES), Tenant::count());
+        $this->assertSame(2 + count(Tenant::TYPES) * 3 + 1, User::count());
 
         // One demo tenant per module type, each with exactly one owner.
         foreach (Tenant::TYPES as $type) {
@@ -62,7 +62,7 @@ class RoleCredentialsTest extends TestCase
         $this->assertSame('Platform Support', $this->userByPhone('919000000901')->name);
 
         // Every seeded user is active.
-        $this->assertSame(51, User::where('is_active', true)->count());
+        $this->assertSame(2 + count(Tenant::TYPES) * 3 + 1, User::where('is_active', true)->count());
 
         // Viewer: tenant set, role defaults (permissions null).
         $retail = Tenant::where('slug', 'demo-retail')->firstOrFail();
@@ -139,6 +139,16 @@ class RoleCredentialsTest extends TestCase
         $this->assertAuthenticatedAs($manager);
     }
 
+    public function test_driving_school_owner_credentials_open_the_module(): void
+    {
+        $owner = $this->userByPhone('919000001801');
+
+        $this->postLogin('9000001801', 'DrivingOwner@123')
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($owner);
+        $this->get(route('driving-school.index'))->assertOk();
+    }
+
     public function test_viewer_cannot_create_a_party(): void
     {
         $viewer = $this->userByPhone('919000000103');
@@ -211,8 +221,8 @@ class RoleCredentialsTest extends TestCase
     {
         (new RoleSeeder())->run();
 
-        $this->assertSame(16, Tenant::count());
-        $this->assertSame(51, User::count());
+        $this->assertSame(count(Tenant::TYPES), Tenant::count());
+        $this->assertSame(2 + count(Tenant::TYPES) * 3 + 1, User::count());
         $this->assertSame(1, User::where('phone', '919000000900')->count());
         $this->assertSame(1, User::where('phone', '919000000104')->count());
     }

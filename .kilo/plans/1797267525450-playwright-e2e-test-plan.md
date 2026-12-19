@@ -296,6 +296,10 @@ mirroring `CoreFlowTest.php:101-116`). Flows & anchor routes:
   edit → delete; delete-blocked case when invoices exist (`party_delete_blocked`).
 - **invoices**: create with 2 lines incl. GST → totals/`INV/…` number visible → edit
   restrictions on paid invoice → void (dialog) → credit note create + over-amount error.
++ GST hardening (follow-up): assert both GST modes through the UI — exclusive 18% slab
++   (qty 1 × 1000 → tax 180.00, total 1180.00) and inclusive mode (tax_inclusive ticked,
++   qty 1 × MRP 118 → amount 100.00, tax 18.00, total 118.00) — proving slabs, inclusive
++   math, and persisted totals survive POST → store → show.
 - **payments**: record against party → oldest-first allocation reflected in invoice
   status on list; edit/delete payment reverses allocation.
 - **reminders**: list loads; send-reminder opens WhatsApp URL in popup (assert popup URL
@@ -434,3 +438,66 @@ invoice numbering sequences, service-layer rules, PDF rendering internals, Whats
   `@axe-core/playwright` against guest pages — not v1).
 - Any change to application behaviour; test-only seeders and (rare) `data-testid`
   attributes are the only permitted non-test changes.
+
+## GST correctness & coverage (per user requirement)
+
+### Single source of truth (already correct)
+`App\Support\InvoiceCalculator::calculate()` (`app/Support/InvoiceCalculator.php`) is the
+single GST math implementation. It supports:
+- **Exclusive** (default): `amount = qty × rate`, `tax = round(amount × gst/100)`, `total = amount + tax`.
+- **Inclusive** (`tax_inclusive=true`): `gross = qty × rate` (MRP), `tax = round(gross × gst/(100+gst))`, `amount = gross − tax`.
+- Allowed slabs: `['0','0.25','3','5','12','18','28']`, validated via `Rule::in(ALLOWED_GST)`.
+- CGST/SGST split: `InvoiceController.php:151-152` → `cgst = intdiv(tax_paise, 2)`, `sgst = tax − cgst` (intra-state Maharashtra).
+
+Modules routing through `InvoiceCalculator` with a stored `gst_rate` already calculate
+correctly: core invoices, retail bills (inclusive toggle), pharmacy (inclusive), coaching,
+gym memberships, agri credit sales.
+
+JS recalc in `invoices/create.blade.php`, `invoices/edit.blade.php`, `retail/bill/create.blade.php`
+mirrors the PHP math per line.
+
+### Gap modules — GST hardcoded to '0' (no selection, no validation, no frontend selector)
+These modules always bill at 0% GST and do NOT offer a GST percentage choice:
+| Module | Service/file | Lines |
+|---|---|---|
+| Tailor | `app/Tailor/Services/OrderService.php` | 202, 210 |
+| Broker | `app/Broker/Services/RentalService.php` | 31 |
+| Broker | `app/Broker/Services/DealService.php` | 50 |
+| Builder | `app/Builder/Services/RunningBillService.php` | 75 |
+| Builder | `app/Builder/Services/MilestoneService.php` | 36 |
+| Clinic | `app/Clinic/Services/ConsultationService.php` | 60 |
+| Transport | `app/Transport/Services/LrService.php` | 157 |
+| Transport | `app/Transport/Services/BillingService.php` | 65 |
+| Gym | `app/Gym/Services/GymFeatureService.php` | 34 (PT packs / class add-on) |
+
+### Tasks to make GST correct & selectable everywhere
+
+**GST-1. Gap-module GST selection (production change — implementation agent only)**
+For each gap module above:
+1. Add `gst_rate` to the model `$fillable` and a migration column if absent.
+2. Add controller validation `'gst_rate' => ['required', Rule::in(InvoiceCalculator::ALLOWED_GST)]` (or nullable where the entity already exists).
+3. Route line creation through `InvoiceCalculator::calculate($lines)` using the stored `gst_rate`, persisting `amount_paise`/`tax_paise`.
+4. Add a frontend `<select id="gst_rate" name="...">` populated from `InvoiceCalculator::ALLOWED_GST` in the module's create/edit form.
+5. Wire inclusive/exclusive toggle where the module bills MRP-inclusive goods (pharmacy/retail pattern).
+
+**GST-2. E2E GST slab assertions (tests/e2e/core/invoices.spec.js)**
+Add cases asserting hand-computed totals through the real UI:
+- Exclusive 18%: qty 1 × ₹1000 → tax ₹180.00, total ₹1180.00.
+- Exclusive 0%: qty 2 × ₹250 → tax ₹0.00, total ₹500.00.
+- Exclusive 12%: qty 1 × ₹850 → tax ₹102.00, total ₹952.00.
+- Exclusive 28%: qty 1 × ₹500 → tax ₹140.00, total ₹640.00.
+- Inclusive 18%: tick `tax_inclusive`, qty 1 × MRP ₹118 → amount ₹100.00, tax ₹18.00, total ₹118.00.
+- Inclusive 5%: tick `tax_inclusive`, qty 1 × MRP ₹105 → amount ₹100.00, tax ₹5.00, total ₹105.00.
+Assert `t-sub`, `t-tax`, `t-total` JS totals AND the persisted invoice show page amounts.
+
+**GST-3. E2E GST for other modules with selectors**
+Retail bill (inclusive toggle), pharmacy product/sale, gym plan, agri product, coaching batch,
+society charge head, salon service/product, photographer package/booking, events booking —
+assert the selected slab flows through to the saved total_paise/tax_paise on the show page.
+
+**GST-4. Rounding boundary note (documented, not a bug)**
+Per-line `round()` means `sum(line tax)` may differ by 1 paise from `round(total × gst/100)`
+across multi-line invoices. This is standard per-line rounding; PHPUnit `SupportTest`
+already locks the expected values. Do not change without updating `tests/Unit/SupportTest.php`.
+
+## Out of scope
