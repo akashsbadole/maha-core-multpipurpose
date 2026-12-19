@@ -80,6 +80,9 @@
     .inv-composition .signatory-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 4px 0; }
     .inv-composition .signatory-line { width: 100%; border-top: 1px solid #C5C6CF; padding-top: 6px; }
     .inv-composition .signatory-label { font-size: 12px; line-height: 14px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
+    .inv-composition .footer-branding { width: 100%; border-collapse: collapse; }
+    .inv-composition .footer-branding td { padding: 8px 12px; text-align: center; }
+    .inv-composition .footer-branding .signatory-label { text-align: center; }
 </style>
 
 <div class="inv-composition">
@@ -103,7 +106,8 @@
                 <div class="brand-row">
                     <div class="brand-mark-cell">
                         @if (filled($tenant->logo))
-                            <img src="{{ Storage::url($tenant->logo) }}" class="brand-mark" alt="Logo" style="width:64px;height:64px;border-radius:6px;border:1px solid #D97707;object-fit:cover;display:block;margin:0 auto;">
+                            @php $logoSrc = isset($logoPath) ? $logoPath : Storage::url($tenant->logo); @endphp
+                            <img src="{{ $logoSrc }}" class="brand-mark" alt="Logo" style="width:64px;height:64px;border-radius:6px;border:1px solid #D97707;object-fit:cover;display:block;margin:0 auto;">
                         @else
                             <div class="brand-mark" aria-hidden="true">
                                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -228,11 +232,13 @@
                         <p class="signatory-title">{{ $labels['signatory_prefix'] }} {{ $invoice->supplier_name ?? $tenant?->name }}</p>
                         <div class="signatory-line"></div>
                         <p class="signatory-label">{{ $labels['signatory_label'] }}</p>
-                        @if ((($labels['hide_footer_branding'] ?? 'false') !== 'true'))
-                            <p class="signatory-label" style="font-size:11px;color:#75777F;margin-top:4px;text-align:center">Powered by appixen.com</p>
-                        @endif
                     </td>
                 </tr></table>
+                @if ((($labels['hide_footer_branding'] ?? 'false') !== 'true'))
+                    <table class="footer-branding"><tr><td>
+                        <p class="signatory-label">Powered by appixen.com</p>
+                    </td></tr></table>
+                @endif
             </footer>
         </div>
     </div>

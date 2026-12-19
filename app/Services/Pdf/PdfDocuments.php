@@ -40,11 +40,14 @@ class PdfDocuments
                     ? $labels['amount_in_words']
                     : Money::inWords((int) $invoice->total_paise);
 
+                $logoPath = filled($tenant->logo) ? storage_path('app/public/'.$tenant->logo) : null;
+
                 $html = view('invoices.themes.'.$theme, [
                     'tenant' => $tenant,
                     'invoice' => $invoice,
                     'labels' => $labels,
                     'amountInWords' => $amountInWords,
+                    'logoPath' => $logoPath,
                 ])->render();
             } else {
                 $html = view('pdf.invoice', [

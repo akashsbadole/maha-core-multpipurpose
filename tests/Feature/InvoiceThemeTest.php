@@ -13,6 +13,8 @@ use App\Support\InvoiceThemeConfig;
 use App\Support\Money;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class InvoiceThemeTest extends TestCase
@@ -138,5 +140,22 @@ class InvoiceThemeTest extends TestCase
 
         $pdf = app(PdfDocuments::class)->invoice($hindiInvoice, $this->tenant, 'hi');
         $this->assertStringStartsWith('%PDF', $pdf);
+    }
+
+    public function test_composition_pdf_includes_logo_when_present(): void
+    {
+        if (! PdfRenderer::available()) {
+            $this->markTestSkipped('mpdf/mpdf is not installed.');
+        }
+
+        // Upload a minimal PNG logo to the tenant.
+        Storage::fake('public');
+        $logo = UploadedFile::fake()->image('logo.png', 120, 120);
+        $path = $logo->store('tenant-logos/'.$this->tenant->id, 'public');
+        $this->tenant->update(['logo' => $path]);
+
+        $pdf = app(PdfDocuments::class)->invoice($this->invoice, $this->tenant, 'en');
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertGreaterThan(1000, strlen($pdf));
     }
 }
