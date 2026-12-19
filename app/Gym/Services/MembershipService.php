@@ -32,12 +32,14 @@ class MembershipService
                 'description' => $plan->name . ' (' . __('gym.months', ['n' => $plan->duration_months]) . ')',
                 'qty' => 1, 'rate' => Money::rupees((int) $plan->price_paise),
                 'gst_rate' => number_format((float) $plan->gst_rate, 2, '.', ''),
+                'hsn_sac_code' => '9999',
             ]];
             if ($plan->joining_fee_paise > 0) {
                 $lines[] = [
                     'description' => __('gym.joining_fee'),
                     'qty' => 1, 'rate' => Money::rupees((int) $plan->joining_fee_paise),
                     'gst_rate' => number_format((float) $plan->gst_rate, 2, '.', ''),
+                    'hsn_sac_code' => '9999',
                 ];
             }
 

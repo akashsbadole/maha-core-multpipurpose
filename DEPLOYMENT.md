@@ -65,8 +65,9 @@ php artisan optimize
 ```
 
 First user: open the site, use the register flow on `/login` to create the
-first account. **Do not run `DemoSeeder` in production** — it is
-local-only guarded and creates demo data with demo password `password123`.
+first account. **Do not run `demo:seed` in production** — it is guarded to
+local/testing and creates demo data. `DemoSeeder` is a legacy local-only
+wrapper; use `demo:seed` for the full core + module fixture set.
 
 Linux equivalents: `cp -n .env.example .env`, `touch database/database.sqlite`,
 `chmod -R ug+w storage bootstrap/cache`, then the same `migrate`/`optimize`.

@@ -92,6 +92,7 @@ class SaleService
                         'qty' => $a['qty'],
                         'rate' => Money::rupees($a['mrp_paise']),
                         'gst_rate' => (string) $product->gst_rate,
+                        'hsn_sac_code' => '9999',
                     ];
                     $soldRows[] = ['batch_id' => $batch->id, 'product_id' => $product->id, 'qty' => $a['qty'], 'mrp_paise' => $a['mrp_paise']];
                 }

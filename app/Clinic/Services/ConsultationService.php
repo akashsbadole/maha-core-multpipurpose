@@ -57,7 +57,7 @@ class ConsultationService
                 $invoice = $this->invoices->create($party, [
                     'issue_date' => $today,
                     'due_date' => $payMode === 'unpaid' ? today()->addDays(7)->toDateString() : null,
-                    'lines' => [['description' => $feeLabel, 'qty' => 1, 'rate' => \App\Support\Money::rupees($feePaise), 'gst_rate' => $gstRate]],
+                    'lines' => [['description' => $feeLabel, 'qty' => 1, 'rate' => \App\Support\Money::rupees($feePaise), 'gst_rate' => $gstRate, 'hsn_sac_code' => '9999']],
                     'theme' => 'minimal',
                 ]);
                 $invoiceId = $invoice->id;
