@@ -326,4 +326,8 @@ return [
     'audit_event_password_reset_requested' => 'Password reset requested',
     'audit_event_password_reset' => 'Password reset',
     'audit_event_admin_password_reset' => 'Password reset by administrator',
+    'cookie_consent_title' => 'Cookies',
+    'cookie_consent_body' => 'We use cookies to improve your experience on this site. By continuing, you agree to our use of cookies.',
+    'cookie_consent_learn' => 'Learn more',
+    'cookie_consent_accept' => 'Accept',
 ];

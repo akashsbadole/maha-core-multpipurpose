@@ -66,3 +66,8 @@
 
 @if ($invoice->tax_inclusive)<p class="muted">{{ __('messages.prices_incl_note') }}</p>@endif
 @if ($invoice->notes)<p class="muted">{{ $invoice->notes }}</p>@endif
+
+<!-- Branding footer -->
+<footer style="padding:6px 12px;text-align:center;font-size:7pt;color:#667085;border-top:1px solid #bbb;margin-top:8px">
+<p style="margin:0">{{ __('messages.powered_by') }} <strong>appixen.com</strong> · {{ __('messages.free_trial_cta') }}</p>
+</footer>

@@ -123,4 +123,9 @@ $count = count($termsArr);
 </td>
 </tr></table>
 </footer>
+
+<!-- Branding footer -->
+<footer class="footer-brand" style="padding:6px 12px;text-align:center;font-size:7pt;color:#667085;border-top:1px solid #C5C6CF;margin-top:6px">
+<p style="margin:0"><?= e(__('messages.powered_by')) ?> <strong>appixen.com</strong> · <?= e(__('messages.free_trial_cta')) ?></p>
+</footer>
 </body></html>

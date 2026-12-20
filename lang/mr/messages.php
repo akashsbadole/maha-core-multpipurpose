@@ -326,4 +326,8 @@ return [
     'audit_event_password_reset_requested' => 'पासवर्ड रीसेटची विनंती',
     'audit_event_password_reset' => 'पासवर्ड रीसेट झाला',
     'audit_event_admin_password_reset' => 'अ‍ॅडमिनने पासवर्ड रीसेट केला',
+    'cookie_consent_title' => 'कुकीज',
+    'cookie_consent_body' => 'आम्ही तुमचा अनुभव अधिक चांगला करण्यासाठी कुकीज वापरतोय. पुढे जाऊन, तुम्ही कुकीज वापरास सहमत आहात.',
+    'cookie_consent_learn' => 'अधिक जाणून घ्या',
+    'cookie_consent_accept' => 'स्वीकार करा',
 ];

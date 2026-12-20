@@ -15,6 +15,26 @@
     @endphp
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ $cssV }}">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ $lpV }}">
+    <link rel="canonical" href="{{ rtrim(config('app.url', 'http://localhost:8000'), '/') }}">
+    <meta name="author" content="Appixen">
+    <meta name="publisher" content="Appixen">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Appixen">
+    <meta property="og:title" content="{{ config('app.name') }} — {{ __('landing.title') }}">
+    <meta property="og:description" content="{{ __('landing.meta_description') }}">
+    <meta property="og:url" content="{{ rtrim(config('app.url', 'http://localhost:8000'), '/') }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ config('app.name') }} — {{ __('landing.title') }}">
+    <meta name="twitter:description" content="{{ __('landing.meta_description') }}">
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "Organization",
+        "name": "{{ config('app.name') }}",
+        "url": "https://appixen.com",
+        "logo": "https://appixen.com/logo.png"
+    }
+    </script>
 </head>
 <body class="lp">
 <a class="skip-link" href="#main-content">{{ __('messages.skip_to_main') }}</a>
@@ -31,6 +51,7 @@
             <a href="#modules">{{ __('landing.nav_modules') }}</a>
             <a href="#how">{{ __('landing.nav_how') }}</a>
             <a href="#faq">{{ __('landing.nav_faq') }}</a>
+            <a href="{{ route('calculators.emi') }}">{{ __('landing.nav_tools') }}</a>
         </nav>
 
         <div class="lp-header-actions">
@@ -95,6 +116,7 @@
                         @endif
                     @else
                         <a class="btn lp-btn lp-btn-lg lp-btn-primary" href="{{ route('register') }}">{{ __('landing.cta_start_trial') }}</a>
+                        <a class="btn lp-btn lp-btn-lg secondary" href="{{ route('calculators.emi') }}">{{ __('calculators.free_calculators') }}</a>
                         <a class="btn lp-btn lp-btn-lg secondary" href="{{ route('login') }}">{{ __('landing.login') }}</a>
                     @endauth
                 </div>
@@ -514,6 +536,7 @@
         <div class="lp-footer-bottom">
             <span>{{ __('landing.copyright', ['year' => date('Y'), 'name' => config('app.name')]) }}</span>
             <span>{{ __('landing.footer_made_prefix') }} <span lang="mr">{{ __('landing.footer_made_mr') }}</span> {{ __('landing.footer_made_suffix') }}</span>
+            <span class="lp-footer-brand">{{ __('messages.powered_by') }} <strong>appixen.com</strong> · {{ __('messages.free_trial_cta') }}</span>
         </div>
     </div>
 </footer>
@@ -531,5 +554,6 @@
 </script>
 <script defer src="{{ asset('js/alpine-intersect.min.js') }}?v={{ $jsV }}"></script>
 <script defer src="{{ asset('js/alpine.min.js') }}?v={{ $jsV }}"></script>
+@include('partials.cookie-consent')
 </body>
 </html>

@@ -199,3 +199,23 @@ Route::middleware(['signed', 'throttle:60,1'])->prefix('s')->group(function () {
 Route::get('/catalog/{slug}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'show'])->name('catalogue.public.show');
 Route::post('/catalog/{slug}/enquiries', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'store'])->middleware('throttle:10,1')->name('catalogue.public.store');
 Route::get('/catalog/{slug}/photo/{entry}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'photo'])->name('catalogue.public.photo');
+
+// Public financial calculators (SEO funnel — no auth, no tenancy).
+Route::get('/calculators/emi', [\App\Http\Controllers\PublicCalculatorController::class, 'emi'])->name('calculators.emi');
+Route::get('/calculators/gst', [\App\Http\Controllers\PublicCalculatorController::class, 'gst'])->name('calculators.gst');
+Route::get('/calculators/interest', [\App\Http\Controllers\PublicCalculatorController::class, 'interest'])->name('calculators.interest');
+Route::get('/calculators/sip', [\App\Http\Controllers\PublicCalculatorController::class, 'sip'])->name('calculators.sip');
+Route::get('/calculators/ppf', [\App\Http\Controllers\PublicCalculatorController::class, 'ppf'])->name('calculators.ppf');
+Route::get('/calculators/income-tax', [\App\Http\Controllers\PublicCalculatorController::class, 'incomeTax'])->name('calculators.income-tax');
+Route::get('/calculators/loan/{type}', [\App\Http\Controllers\PublicCalculatorController::class, 'loan'])->name('calculators.loan');
+Route::get('/calculators/step-up-sip', [\App\Http\Controllers\PublicCalculatorController::class, 'stepUpSip'])->name('calculators.step-up-sip');
+Route::get('/calculators/epf', [\App\Http\Controllers\PublicCalculatorController::class, 'epf'])->name('calculators.epf');
+Route::get('/calculators/nps', [\App\Http\Controllers\PublicCalculatorController::class, 'nps'])->name('calculators.nps');
+Route::get('/calculators/gratuity', [\App\Http\Controllers\PublicCalculatorController::class, 'gratuity'])->name('calculators.gratuity');
+Route::get('/calculators/retirement', [\App\Http\Controllers\PublicCalculatorController::class, 'retirement'])->name('calculators.retirement');
+Route::get('/calculators/lumpsum', [\App\Http\Controllers\PublicCalculatorController::class, 'lumpsum'])->name('calculators.lumpsum');
+Route::get('/calculators/cagr', [\App\Http\Controllers\PublicCalculatorController::class, 'cagr'])->name('calculators.cagr');
+Route::get('/calculators/xirr', [\App\Http\Controllers\PublicCalculatorController::class, 'xirr'])->name('calculators.xirr');
+Route::get('/calculators/credit-card-repayment', [\App\Http\Controllers\PublicCalculatorController::class, 'creditCardRepayment'])->name('calculators.credit-card-repayment');
+Route::get('/calculators/loan-prepayment', [\App\Http\Controllers\PublicCalculatorController::class, 'loanPrepayment'])->name('calculators.loan-prepayment');
+Route::get('/calculators/take-home-salary', [\App\Http\Controllers\PublicCalculatorController::class, 'takeHomeSalary'])->name('calculators.take-home-salary');

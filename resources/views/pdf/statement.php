@@ -38,4 +38,9 @@ th{font-size:8.5pt;color:#555}
 <tr><td><b><?= e(__('messages.closing')) ?></b></td><td class="r"><b class="<?= $closing > 0 ? 'bad' : '' ?>"><?= e(Money::inr($closing)) ?></b></td></tr>
 <?php if ($advance > 0): ?><tr><td><?= e(__('messages.advance')) ?></td><td class="r"><?= e(Money::inr($advance)) ?></td></tr><?php endif; ?>
 </table>
+
+<!-- Branding footer -->
+<footer class="footer-brand" style="padding:6px 12px;text-align:center;font-size:7pt;color:#667085;border-top:1px solid #ccc;margin-top:6px">
+<p style="margin:0"><?= e(__('messages.powered_by')) ?> <strong>appixen.com</strong> · <?= e(__('messages.free_trial_cta')) ?></p>
+</footer>
 </body></html>
