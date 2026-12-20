@@ -83,7 +83,7 @@ class InvoiceService
                 'notes' => $data['notes'] ?? null,
                 'tax_inclusive' => (bool) ($data['tax_inclusive'] ?? false),
                 'reverse_charge' => (bool) ($data['reverse_charge'] ?? false),
-                'theme' => $data['theme'] ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'composition'),
+                'theme' => $data['theme'] ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'default'),
             ] + $this->invoiceSnapshot($tenant, $party, $taxContext));
 
             $invoice->items()->createMany($calc['lines']);
@@ -204,6 +204,13 @@ class InvoiceService
             }
 
             if ($locked->paid_paise > 0) {
+                if (array_key_exists('theme', $data)) {
+                    $theme = $data['theme'];
+                    if (! in_array($theme, ['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'], true)) {
+                        throw new InvalidArgumentException('Unknown invoice theme.');
+                    }
+                    $locked->theme = $theme;
+                }
                 $locked->save();
 
                 return $locked;
@@ -486,3 +493,4 @@ class InvoiceService
         }
     }
 }
+

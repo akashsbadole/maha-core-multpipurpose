@@ -1,7 +1,7 @@
-{{-- Composition theme — configurable labels, print/PDF parity. --}}
+{{-- Composition theme â€” configurable labels, print/PDF parity. --}}
 {{-- All visible text is driven by InvoiceThemeConfig (tenant-overridable). Data comes from $invoice/$tenant. --}}
 <style>
-    @page { size: A4; margin: 10mm 10mm 12mm 10mm; }
+    @page { size: A4; margin: 6mm 6mm 8mm 6mm; }
     .inv-composition { font-family: 'Radio Canada Big', mukta, sans-serif; color: #1B1B1E; font-size: 11px; line-height: 16px; }
     .inv-composition * { box-sizing: border-box; }
     .inv-composition .page { padding: 8px; background: #FBF8FC; }
@@ -44,6 +44,8 @@
 
     .inv-composition .table-section { border-bottom: 1px solid #C5C6CF; padding: 0 12px; }
     .inv-composition table.items { width: 100%; border-collapse: collapse; text-align: left; }
+    .inv-composition table.items th,
+    .inv-composition table.items td { word-wrap: break-word; overflow-wrap: break-word; }
     .inv-composition table.items thead { background: #1B2D4F; color: #FFFFFF; }
     .inv-composition table.items th { padding: 6px 10px; border-bottom: 1px solid #C5C6CF; font-family: 'Red Hat Display', mukta, sans-serif; font-size: 10px; line-height: 12px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; }
     .inv-composition table.items th.r { text-align: right; }
@@ -86,6 +88,22 @@
     .inv-composition .footer-branding { width: 100%; border-collapse: collapse; }
     .inv-composition .footer-branding td { padding: 8px 12px; text-align: center; }
     .inv-composition .footer-branding .signatory-label { text-align: center; }
+    @media print {
+      .inv-composition { font-size: 8px; line-height: 11px; }
+      .inv-composition .page { padding: 0; background: #fff; }
+      .inv-composition .doc-wrap { border: 0; border-radius: 0; overflow: visible; }
+      .inv-composition .top-bar-inner,
+      .inv-composition .branding,
+      .inv-composition .info-section,
+      .inv-composition .table-section,
+      .inv-composition .summary-section,
+      .inv-composition .footer-section { padding-left: 4px; padding-right: 4px; }
+      .inv-composition table.items th { padding: 3px 2px; font-size: 7px; line-height: 9px; white-space: normal; }
+      .inv-composition table.items td { padding: 3px 2px; font-size: 7.5px; line-height: 10px; white-space: normal; }
+      .inv-composition .brand-name { font-size: 14px; line-height: 18px; }
+      .inv-composition .summary-totals td.label,
+      .inv-composition .summary-totals td.value { font-size: 9px; line-height: 12px; }
+    }
 </style>
 
 <div class="inv-composition">
@@ -95,7 +113,7 @@
             <table class="top-bar"><tr><td class="top-bar-inner">
                 <table><tr>
                     <td style="padding-right:12px"><span class="doc-type">{{ $labels['document_type'] }}</span></td>
-                    <td style="text-align:right;color:white;"><span class="doc-gstin">{{ $labels['gstin_label'] }} {{ $invoice->supplier_gstin ?? $tenant?->gstin ?? '—' }}</span></td>
+                    <td style="text-align:right;color:white;"><span class="doc-gstin">{{ $labels['gstin_label'] }} {{ $invoice->supplier_gstin ?? $tenant?->gstin ?? 'â€”' }}</span></td>
                 </tr></table>
             </td></tr></table>
 
@@ -127,7 +145,9 @@
                     <div class="brand-info-cell">
                         <div class="brand-info">
                             <h1 class="brand-name">{{ $invoice->supplier_name ?? $tenant?->name }}</h1>
+                            @if (filled($labels['business_subtitle'] ?? ''))
                             <p class="brand-sub">{{ $labels['business_subtitle'] }}</p>
+                            @endif
                             <p class="brand-loc">{{ $invoice->supplier_address ?? $tenant?->address }}</p>
                         </div>
                     </div>
@@ -135,7 +155,7 @@
                         <div class="brand-contact">
                             <p class="contact-line"><span class="contact-label">{{ $labels['bill_no_label'] }}</span><span class="contact-value">{{ $invoice->number }}</span></p>
                             <p class="contact-line"><span class="contact-label">{{ $labels['date_label'] }}</span><span class="contact-value">{{ $invoice->issue_date->format('d/m/Y') }}</span></p>
-                            <p class="contact-line"><span class="contact-label">{{ $labels['phone_label'] }}</span><span class="contact-value">{{ $invoice->supplier_phone ?? $tenant?->phone ?? '—' }}</span></p>
+                            <p class="contact-line"><span class="contact-label">{{ $labels['phone_label'] }}</span><span class="contact-value">{{ $invoice->supplier_phone ?? $tenant?->phone ?? 'â€”' }}</span></p>
                         </div>
                     </div>
                 </div>
@@ -150,14 +170,14 @@
                         <p class="info-text">{{ $invoice->recipient_address ?? $invoice->party->address }}</p>
                         <div class="info-row">
                             <span class="info-label">{{ $labels['phone_label'] }}</span>
-                            <span class="info-value mono">{{ $invoice->recipient_phone ?? $invoice->party->phone ?? '—' }}</span>
+                            <span class="info-value mono">{{ $invoice->recipient_phone ?? $invoice->party->phone ?? 'â€”' }}</span>
                         </div>
                     </td>
                     <td class="info-card" style="width:50%">
                         <h2 class="info-title">{{ $labels['training_details'] }}</h2>
                         <div class="info-row">
                             <span class="info-label">{{ $labels['place_of_supply_label'] }}</span>
-                            <span class="info-value">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code] ?? '—' }} ({{ $invoice->place_of_supply_code ?? '—' }})</span>
+                            <span class="info-value">{{ \App\Support\IndianStates::all()[$invoice->place_of_supply_code] ?? 'â€”' }} ({{ $invoice->place_of_supply_code ?? 'â€”' }})</span>
                         </div>
                     </td>
                 </tr></table>
@@ -177,8 +197,13 @@
                             <th scope="col" class="r">{{ $labels['column_unit'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_mrp'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_rate'] }}</th>
+                            <th scope="col" class="r">{{ __('messages.gst_percent') }}</th>
+                            @if (($invoice->supply_type ?? 'intra_state') === 'inter_state')
+                            <th scope="col" class="r">{{ __('messages.igst') }}</th>
+                            @else
                             <th scope="col" class="r">{{ __('messages.cgst') }}</th>
                             <th scope="col" class="r">{{ __('messages.sgst') }}</th>
+                            @endif
                             <th scope="col" class="r">{{ $labels['column_net_amount'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_unit_price'] }}</th>
                             <th scope="col" class="r">{{ $labels['column_amount'] }}</th>
@@ -193,13 +218,18 @@
                             <tr>
                                 <td class="r">{{ $itemIndex }}</td>
                                 <td class="item-desc">{{ $item->description }}</td>
-                                <td class="r">{{ $item->hsn_sac_code ?? '—' }}</td>
+                                <td class="r">{{ $item->hsn_sac_code ?? 'â€”' }}</td>
                                 <td class="r">{{ rtrim(rtrim((string) $item->qty, '0'), '.') }}</td>
                                 <td class="r">{{ $item->unit ?? 'Nos' }}</td>
                                 <td class="r">@inr1((int) ($item->mrp_paise ?? $item->rate_paise))</td>
                                 <td class="r">@inr1($item->rate_paise)</td>
+                                <td class="r">{{ rtrim(rtrim((string) $item->gst_rate, '0'), '.') }}%</td>
+                                @if (($invoice->supply_type ?? 'intra_state') === 'inter_state')
+                                <td class="r">@inr1($item->igst_paise)</td>
+                                @else
                                 <td class="r">@inr1($item->cgst_paise)</td>
                                 <td class="r">@inr1($item->sgst_paise)</td>
+                                @endif
                                 <td class="r">@inr1($item->amount_paise)</td>
                                 <td class="r">@inr1($item->rate_paise)</td>
                                 <td class="r">@inr1($item->amount_paise + $item->tax_paise)</td>
@@ -216,7 +246,12 @@
                                     <td class="r"></td>
                                     <td class="r"></td>
                                     <td class="r"></td>
+                                    @if (($invoice->supply_type ?? 'intra_state') === 'inter_state')
                                     <td class="r"></td>
+                                    @else
+                                    <td class="r"></td>
+                                    <td class="r"></td>
+                                    @endif
                                     <td class="r">@inr1(-((int) $note->amount_paise))</td>
                                     <td class="r"></td>
                                     <td class="r">@inr1(-((int) $note->amount_paise))</td>
@@ -228,8 +263,13 @@
                             <td class="r"></td>
                             <td class="r"></td>
                             <td class="r">@inr1($invoice->subtotal_paise)</td>
+                            <td class="r"></td>
+                            @if (($invoice->supply_type ?? 'intra_state') === 'inter_state')
+                            <td class="r">@inr1($invoice->igst_paise)</td>
+                            @else
                             <td class="r">@inr1($invoice->cgst_paise)</td>
                             <td class="r">@inr1($invoice->sgst_paise)</td>
+                            @endif
                             <td class="r">@inr1($invoice->subtotal_paise)</td>
                             <td class="r"></td>
                             <td class="r total-amount">@inr1($invoice->total_paise)</td>
@@ -251,8 +291,18 @@
                                     <td class="value">{{ $labels['payment_mode_value'] }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="label">{{ $labels['total_amount_label'] }}</td>
+                                    <td class="label">{{ __('messages.subtotal') }}</td>
                                     <td class="value">@inr($invoice->subtotal_paise)</td>
+                                </tr>
+                                @if (($invoice->tax_paise ?? 0) > 0)
+                                <tr>
+                                    <td class="label">{{ ($invoice->supply_type ?? 'intra_state') === 'inter_state' ? __('messages.igst') : __('messages.tax') }}</td>
+                                    <td class="value">@inr($invoice->tax_paise)</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <td class="label">{{ $labels['total_amount_label'] }}</td>
+                                    <td class="value">@inr($invoice->total_paise)</td>
                                 </tr>
                                 <tr>
                                     <td class="label">{{ $labels['received_label'] }}</td>
@@ -294,3 +344,4 @@
         </div>
     </div>
 </div>
+

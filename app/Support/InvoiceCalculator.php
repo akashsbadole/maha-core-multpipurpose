@@ -42,7 +42,14 @@ final class InvoiceCalculator
             $qty = (float) str_replace(',', '', (string) ($line['qty'] ?? 0));
             $unit = trim((string) ($line['unit'] ?? 'Nos'));
             $ratePaise = Money::toPaise($line['rate'] ?? 0);
-            $mrpPaise = (int) round((float) ($line['mrp_paise'] ?? $ratePaise));
+            $mrpRaw = $line['mrp'] ?? $line['mrp_paise'] ?? null;
+            if ($mrpRaw === null || $mrpRaw === '') {
+                $mrpPaise = $ratePaise;
+            } elseif (is_int($mrpRaw)) {
+                $mrpPaise = $mrpRaw;
+            } else {
+                $mrpPaise = Money::toPaise($mrpRaw);
+            }
             $gst = (float) ($line['gst_rate'] ?? 0);
             $hsnSacCode = trim((string) ($line['hsn_sac_code'] ?? ''));
 

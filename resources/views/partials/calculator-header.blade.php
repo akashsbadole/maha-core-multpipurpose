@@ -1,4 +1,4 @@
-﻿@php
+@php
     $jsV = @filemtime(public_path('js/alpine.min.js')) ?: 1;
     $locale = $locale ?? app()->getLocale();
     $labelLang = $locale === 'en' ? 'mr' : $locale;

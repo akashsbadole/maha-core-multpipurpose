@@ -31,7 +31,7 @@ class PdfDocuments
                 $invoice->loadMissing('adjustments');
             }
 
-            $theme = $invoice->theme ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'composition');
+            $theme = $invoice->theme ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'default');
             $bladeThemes = ['composition', 'driving-school'];
 
             if (in_array($theme, $bladeThemes, true)) {
@@ -107,3 +107,4 @@ class PdfDocuments
         return str_replace(['/', '\\'], '-', $invoice->number).'.pdf';
     }
 }
+

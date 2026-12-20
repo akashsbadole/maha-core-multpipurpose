@@ -41,7 +41,7 @@ $css = 'body{font-family:mukta,sans-serif;font-size:9pt;color:#1B1B1E}@page{marg
 </td>
 <td style="vertical-align:middle">
 <h1 class="brand-name"><?= e($invoice->supplier_name ?? $tenant?->name) ?></h1>
-<p class="brand-sub"><?= e($labels['business_subtitle'] ?? 'Motor Driving Training &amp; Licensing Assistance') ?></p>
+<?php if (filled($labels['business_subtitle'] ?? '')) { ?><p class="brand-sub"><?= e($labels['business_subtitle']) ?></p><?php } ?>
 <p class="brand-loc"><?= e($invoice->supplier_address ?? $tenant?->address) ?></p>
 </td>
 <td style="text-align:right;vertical-align:middle">
@@ -69,19 +69,19 @@ $css = 'body{font-family:mukta,sans-serif;font-size:9pt;color:#1B1B1E}@page{marg
 
 <!-- Line Items -->
 <table>
-<thead><tr><th><?= e($labels['column_number'] ?? '#') ?></th><th><?= e($labels['column_description'] ?? __('messages.item_description')) ?></th><th><?= e($labels['column_sac'] ?? __('messages.hsn_sac')) ?></th><th class="r"><?= e($labels['column_qty'] ?? __('messages.qty')) ?></th><th class="r"><?= e($labels['column_unit'] ?? __('messages.unit')) ?></th><th class="r"><?= e($labels['column_mrp'] ?? __('messages.mrp')) ?></th><th class="r"><?= e($labels['column_rate'] ?? __('messages.rate')) ?></th><th class="r"><?= e(__('messages.cgst')) ?></th><th class="r"><?= e(__('messages.sgst')) ?></th><th class="r"><?= e($labels['column_net_amount'] ?? __('messages.net_amount')) ?></th><th class="r"><?= e($labels['column_unit_price'] ?? __('messages.unit_price')) ?></th><th class="r"><?= e($labels['column_amount'] ?? __('messages.total_amount')) ?></th></tr></thead>
+<thead><tr><th><?= e($labels['column_number'] ?? '#') ?></th><th><?= e($labels['column_description'] ?? __('messages.item_description')) ?></th><th><?= e($labels['column_sac'] ?? __('messages.hsn_sac')) ?></th><th class="r"><?= e($labels['column_qty'] ?? __('messages.qty')) ?></th><th class="r"><?= e($labels['column_unit'] ?? __('messages.unit')) ?></th><th class="r"><?= e($labels['column_mrp'] ?? __('messages.mrp')) ?></th><th class="r"><?= e($labels['column_rate'] ?? __('messages.rate')) ?></th><th class="r"><?= e(__('messages.gst_percent')) ?></th><?php if (($invoice->supply_type ?? 'intra_state') === 'inter_state') { ?><th class="r"><?= e(__('messages.igst')) ?></th><?php } else { ?><th class="r"><?= e(__('messages.cgst')) ?></th><th class="r"><?= e(__('messages.sgst')) ?></th><?php } ?><th class="r"><?= e($labels['column_net_amount'] ?? __('messages.net_amount')) ?></th><th class="r"><?= e($labels['column_unit_price'] ?? __('messages.unit_price')) ?></th><th class="r"><?= e($labels['column_amount'] ?? __('messages.total_amount')) ?></th></tr></thead>
 <tbody>
 <?php $itemIndex = 0;
 foreach ($invoice->items as $item) {
     $itemIndex++; ?>
-<tr><td class="r"><?= $itemIndex ?></td><td><?= e($item->description) ?></td><td class="r"><?= e($item->hsn_sac_code ?? '—') ?></td><td class="r"><?= e($qty($item->qty)) ?></td><td class="r"><?= e($item->unit ?? 'Nos') ?></td><td class="r"><?= e($inr1((int) ($item->mrp_paise ?? $item->rate_paise))) ?></td><td class="r"><?= e($inr1($item->rate_paise)) ?></td><td class="r"><?= e($inr1($item->cgst_paise)) ?></td><td class="r"><?= e($inr1($item->sgst_paise)) ?></td><td class="r"><?= e($inr1($item->amount_paise)) ?></td><td class="r"><?= e($inr1($item->rate_paise)) ?></td><td class="r"><?= e($inr1($item->amount_paise + $item->tax_paise)) ?></td></tr>
+<tr><td class="r"><?= $itemIndex ?></td><td><?= e($item->description) ?></td><td class="r"><?= e($item->hsn_sac_code ?? '—') ?></td><td class="r"><?= e($qty($item->qty)) ?></td><td class="r"><?= e($item->unit ?? 'Nos') ?></td><td class="r"><?= e($inr1((int) ($item->mrp_paise ?? $item->rate_paise))) ?></td><td class="r"><?= e($inr1($item->rate_paise)) ?></td><td class="r"><?= e(rtrim(rtrim((string) $item->gst_rate, '0'), '.')) ?>%</td><?php if (($invoice->supply_type ?? 'intra_state') === 'inter_state') { ?><td class="r"><?= e($inr1($item->igst_paise)) ?></td><?php } else { ?><td class="r"><?= e($inr1($item->cgst_paise)) ?></td><td class="r"><?= e($inr1($item->sgst_paise)) ?></td><?php } ?><td class="r"><?= e($inr1($item->amount_paise)) ?></td><td class="r"><?= e($inr1($item->rate_paise)) ?></td><td class="r"><?= e($inr1($item->amount_paise + $item->tax_paise)) ?></td></tr>
 <?php } ?>
 <?php if (! empty($invoice->creditNotes)) {
     foreach ($invoice->creditNotes as $note) { ?>
-<tr><td></td><td><?= e(__('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''])) ?></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"><?= e($inr1(-((int) $note->amount_paise))) ?></td><td class="r"></td><td class="r"><?= e($inr1(-((int) $note->amount_paise))) ?></td></tr>
+<tr><td></td><td><?= e(__('messages.credit_note_row', ['number' => $note->number, 'reason' => $note->reason ?? ''])) ?></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><?php if (($invoice->supply_type ?? 'intra_state') === 'inter_state') { ?><td class="r"></td><?php } else { ?><td class="r"></td><td class="r"></td><?php } ?><td class="r"><?= e($inr1(-((int) $note->amount_paise))) ?></td><td class="r"></td><td class="r"><?= e($inr1(-((int) $note->amount_paise))) ?></td></tr>
 <?php }
     } ?>
-<tr class="plain"><td colspan="4" class="r"><b><?= e($labels['total_value_label'] ?? __('messages.total')) ?></b></td><td class="r"></td><td class="r"></td><td class="r"><b><?= e($inr1($invoice->subtotal_paise)) ?></b></td><td class="r"><b><?= e($inr1($invoice->cgst_paise)) ?></b></td><td class="r"><b><?= e($inr1($invoice->sgst_paise)) ?></b></td><td class="r"><b><?= e($inr1($invoice->subtotal_paise)) ?></b></td><td class="r"></td><td class="r"><b><?= e($inr1($invoice->total_paise)) ?></b></td></tr>
+<tr class="plain"><td colspan="4" class="r"><b><?= e($labels['total_value_label'] ?? __('messages.total')) ?></b></td><td class="r"></td><td class="r"></td><td class="r"><b><?= e($inr1($invoice->subtotal_paise)) ?></b></td><td class="r"></td><?php if (($invoice->supply_type ?? 'intra_state') === 'inter_state') { ?><td class="r"><b><?= e($inr1($invoice->igst_paise)) ?></b></td><?php } else { ?><td class="r"><b><?= e($inr1($invoice->cgst_paise)) ?></b></td><td class="r"><b><?= e($inr1($invoice->sgst_paise)) ?></b></td><?php } ?><td class="r"><b><?= e($inr1($invoice->subtotal_paise)) ?></b></td><td class="r"></td><td class="r"><b><?= e($inr1($invoice->total_paise)) ?></b></td></tr>
 </tbody></table>
 
 <!-- Amount Summary -->
@@ -91,7 +91,9 @@ foreach ($invoice->items as $item) {
 <table style="width:auto;border-collapse:collapse">
 <tr><td style="text-align:right" colspan="2"><?= e($labels['amount_in_words_label'] ?? 'Amount in Words') ?> <?= e($amountInWords) ?></td></tr>
 <tr><td style="text-align:right" colspan="2"><?= e($labels['payment_mode_label'] ?? 'Payment Mode:') ?> <?= e($labels['payment_mode_value'] ?? 'Cash Payment') ?></td></tr>
-<tr><td style="text-align:right"><?= e($labels['total_amount_label'] ?? 'Total Amount') ?></td><td style="text-align:right"><?= e($inr($invoice->subtotal_paise)) ?></td></tr>
+<tr><td style="text-align:right"><?= e(__('messages.subtotal')) ?></td><td style="text-align:right"><?= e($inr($invoice->subtotal_paise)) ?></td></tr>
+<?php if (($invoice->tax_paise ?? 0) > 0) { ?><tr><td style="text-align:right"><?= e(($invoice->supply_type ?? 'intra_state') === 'inter_state' ? __('messages.igst') : __('messages.tax')) ?></td><td style="text-align:right"><?= e($inr($invoice->tax_paise)) ?></td></tr><?php } ?>
+<tr><td style="text-align:right"><?= e($labels['total_amount_label'] ?? 'Total Amount') ?></td><td style="text-align:right"><?= e($inr($invoice->total_paise)) ?></td></tr>
 <tr><td style="text-align:right"><?= e($labels['received_label'] ?? 'Received') ?></td><td style="text-align:right"><?= e($inr($invoice->paid_paise)) ?></td></tr>
 <tr><td style="text-align:right"><?= e($labels['balance_due_label'] ?? 'Balance Due') ?></td><td style="text-align:right"><b><?= e($inr($invoice->status === 'void' ? 0 : $invoice->duePaise())) ?></b></td></tr>
 </table>

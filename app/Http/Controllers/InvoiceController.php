@@ -152,6 +152,7 @@ class InvoiceController extends Controller
             'tax_inclusive' => ['nullable', 'boolean'],
             'place_of_supply_code' => ['nullable', 'string', 'size:2', Rule::in(array_keys(IndianStates::all()))],
             'reverse_charge' => ['nullable', 'boolean'],
+            'theme' => ['nullable', 'string', Rule::in(['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'])],
             'lines' => ['nullable', 'array', 'min:1', 'max:50'],
             'lines.*.description' => ['nullable', 'string', 'max:200'],
             'lines.*.hsn_sac_code' => ['nullable', 'string', 'regex:/^\d{4}(?:\d{2}){0,2}$/'],

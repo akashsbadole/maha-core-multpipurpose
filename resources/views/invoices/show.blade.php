@@ -22,9 +22,9 @@
 <div class="card">
     @php
         $allowedThemes = ['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'];
-        $theme = $invoice->theme ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'composition');
+        $theme = $invoice->theme ?? ($tenant->business_type === 'driving_school' ? 'driving-school' : 'default');
         if (! in_array($theme, $allowedThemes, true)) {
-            $theme = $tenant->business_type === 'driving_school' ? 'driving-school' : 'composition';
+            $theme = $tenant->business_type === 'driving_school' ? 'driving-school' : 'default';
         }
         $labels = \App\Support\InvoiceThemeConfig::all($tenant, $theme);
         $amountInWords = filled($labels['amount_in_words'] ?? null)
@@ -38,7 +38,7 @@
 <div class="card no-print">
     <h2>{{ __('messages.credit_notes') }}</h2>
     @forelse ($invoice->creditNotes as $note)
-        <p><strong>{{ $note->number }}</strong> · {{ $note->issue_date->format('d/m/Y') }} · @inr((int) $note->amount_paise) · {{ $note->reason }}
+        <p><strong>{{ $note->number }}</strong> Â· {{ $note->issue_date->format('d/m/Y') }} Â· @inr((int) $note->amount_paise) Â· {{ $note->reason }}
         <a href="{{ route('credit-notes.pdf', $note) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }}</a></p>
     @empty
         <p class="muted">{{ __('messages.nothing_yet') }}</p>
@@ -57,3 +57,4 @@
 </div>
 @endif
 @endsection
+

@@ -1,4 +1,4 @@
-﻿<footer class="lp-footer">
+<footer class="lp-footer">
     <div class="lp-container">
         <div class="lp-footer-inner">
             <div>

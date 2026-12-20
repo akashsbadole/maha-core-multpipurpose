@@ -358,3 +358,15 @@ html.alpine-ready .lp-reveal.is-in{opacity:1;transform:none}
 @media(max-width:900px){
     .lp-calc-layout{grid-template-columns:1fr}
 }
+
+/* ---------- Error pages ---------- */
+.error-page{padding:4rem 0 3rem}
+.error-card{max-width:560px;margin:0 auto;text-align:center}
+.error-code{font-family:var(--font-display);font-weight:900;font-size:7rem;line-height:1;color:var(--muted);letter-spacing:-.05em;margin:0 0 1rem}
+.error-page h1{font-size:1.75rem;font-weight:800;margin:0 0 .75rem;color:var(--text);letter-spacing:-.01em}
+.error-page p{margin:0 0 1.75rem;color:var(--muted);font-size:1.05rem;line-height:1.7}
+.error-actions{display:flex;flex-direction:column;gap:.75rem;align-items:center}
+@media(min-width:480px){
+    .error-actions{flex-direction:row;justify-content:center}
+}
+.error-actions .btn{font-size:1rem;padding:.85rem 1.5rem}
