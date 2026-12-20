@@ -18,9 +18,9 @@ class PublicCalculatorController extends Controller
 
     public function emi(): View
     {
-        $principal = request()->query('principal', '');
-        $rate = request()->query('rate', '');
-        $months = request()->query('months', '');
+        $principal = request()->query('principal', '500000');
+        $rate = request()->query('rate', '8');
+        $months = request()->query('months', '12');
 
         $result = null;
         $error = null;
@@ -50,9 +50,9 @@ class PublicCalculatorController extends Controller
 
     public function loan(string $type): View
     {
-        $principal = request()->query('principal', '');
-        $rate = request()->query('rate', '');
-        $months = request()->query('months', '');
+        $principal = request()->query('principal', '500000');
+        $rate = request()->query('rate', '8');
+        $months = request()->query('months', '12');
 
         $result = null;
         $error = null;
@@ -124,9 +124,9 @@ class PublicCalculatorController extends Controller
 
     public function gst(): View
     {
-        $description = request()->query('description', '');
+        $description = request()->query('description', 'Consulting Services');
         $qty = request()->query('qty', '1');
-        $rate = request()->query('rate', '');
+        $rate = request()->query('rate', '10000');
         $gstRate = request()->query('gst_rate', '18');
         $supplyType = request()->query('supply_type', 'intra_state');
         $taxInclusive = filter_var(request()->query('tax_inclusive', '0'), FILTER_VALIDATE_BOOLEAN);
@@ -174,9 +174,9 @@ class PublicCalculatorController extends Controller
 
     public function interest(): View
     {
-        $principal = request()->query('principal', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $principal = request()->query('principal', '100000');
+        $rate = request()->query('rate', '7');
+        $years = request()->query('years', '5');
         $months = request()->query('months', '');
         $deposit = request()->query('deposit', '');
         $calculator = request()->query('calculator', 'simple');
@@ -238,9 +238,9 @@ class PublicCalculatorController extends Controller
 
     public function sip(): View
     {
-        $monthlyInvestment = request()->query('monthly_investment', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $monthlyInvestment = request()->query('monthly_investment', '5000');
+        $rate = request()->query('rate', '12');
+        $years = request()->query('years', '10');
 
         $result = null;
         $error = null;
@@ -274,9 +274,9 @@ class PublicCalculatorController extends Controller
 
     public function ppf(): View
     {
-        $annualContribution = request()->query('annual_contribution', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $annualContribution = request()->query('annual_contribution', '150000');
+        $rate = request()->query('rate', '7.1');
+        $years = request()->query('years', '15');
 
         $result = null;
         $error = null;
@@ -310,7 +310,7 @@ class PublicCalculatorController extends Controller
 
     public function incomeTax(): View
     {
-        $annualIncome = request()->query('annual_income', '');
+        $annualIncome = request()->query('annual_income', '1200000');
 
         $result = null;
         $error = null;
@@ -334,10 +334,10 @@ class PublicCalculatorController extends Controller
 
     public function stepUpSip(): View
     {
-        $monthlyInvestment = request()->query('monthly_investment', '');
-        $rate = request()->query('rate', '');
-        $stepUpRate = request()->query('step_up_rate', '');
-        $years = request()->query('years', '');
+        $monthlyInvestment = request()->query('monthly_investment', '5000');
+        $rate = request()->query('rate', '12');
+        $stepUpRate = request()->query('step_up_rate', '10');
+        $years = request()->query('years', '10');
 
         $result = null;
         $error = null;
@@ -369,9 +369,9 @@ class PublicCalculatorController extends Controller
 
     public function epf(): View
     {
-        $monthlyBasic = request()->query('monthly_basic', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $monthlyBasic = request()->query('monthly_basic', '50000');
+        $rate = request()->query('rate', '8.25');
+        $years = request()->query('years', '20');
 
         $result = null;
         $error = null;
@@ -401,9 +401,9 @@ class PublicCalculatorController extends Controller
 
     public function nps(): View
     {
-        $monthlyContribution = request()->query('monthly_contribution', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $monthlyContribution = request()->query('monthly_contribution', '5000');
+        $rate = request()->query('rate', '10');
+        $years = request()->query('years', '20');
 
         $result = null;
         $error = null;
@@ -433,8 +433,8 @@ class PublicCalculatorController extends Controller
 
     public function gratuity(): View
     {
-        $lastDrawnSalary = request()->query('last_drawn_salary', '');
-        $yearsOfService = request()->query('years_of_service', '');
+        $lastDrawnSalary = request()->query('last_drawn_salary', '50000');
+        $yearsOfService = request()->query('years_of_service', '6');
 
         $result = null;
         $error = null;
@@ -462,11 +462,11 @@ class PublicCalculatorController extends Controller
 
     public function retirement(): View
     {
-        $monthlyExpense = request()->query('monthly_expense', '');
-        $inflationRate = request()->query('inflation_rate', '');
-        $postRetirementReturn = request()->query('post_retirement_return', '');
-        $yearsToRetirement = request()->query('years_to_retirement', '');
-        $postRetirementYears = request()->query('post_retirement_years', '');
+        $monthlyExpense = request()->query('monthly_expense', '30000');
+        $inflationRate = request()->query('inflation_rate', '6');
+        $postRetirementReturn = request()->query('post_retirement_return', '8');
+        $yearsToRetirement = request()->query('years_to_retirement', '25');
+        $postRetirementYears = request()->query('post_retirement_years', '20');
 
         $result = null;
         $error = null;
@@ -500,9 +500,9 @@ class PublicCalculatorController extends Controller
 
     public function lumpsum(): View
     {
-        $principal = request()->query('principal', '');
-        $rate = request()->query('rate', '');
-        $years = request()->query('years', '');
+        $principal = request()->query('principal', '100000');
+        $rate = request()->query('rate', '10');
+        $years = request()->query('years', '10');
 
         $result = null;
         $error = null;
@@ -532,9 +532,9 @@ class PublicCalculatorController extends Controller
 
     public function cagr(): View
     {
-        $beginningValue = request()->query('beginning_value', '');
-        $endingValue = request()->query('ending_value', '');
-        $years = request()->query('years', '');
+        $beginningValue = request()->query('beginning_value', '100000');
+        $endingValue = request()->query('ending_value', '200000');
+        $years = request()->query('years', '5');
 
         $result = null;
         $error = null;
@@ -565,7 +565,7 @@ class PublicCalculatorController extends Controller
     public function xirr(): View
     {
         // XIRR uses JSON cash flows via query param for simplicity in public URL
-        $cashFlowsJson = request()->query('cash_flows', '');
+        $cashFlowsJson = request()->query('cash_flows', '[{"date":"2025-01-01","amount":-100000},{"date":"2026-01-01","amount":120000}]');
         $result = null;
         $error = null;
 
@@ -594,9 +594,9 @@ class PublicCalculatorController extends Controller
 
     public function creditCardRepayment(): View
     {
-        $outstanding = request()->query('outstanding', '');
-        $rate = request()->query('rate', '');
-        $monthlyPayment = request()->query('monthly_payment', '');
+        $outstanding = request()->query('outstanding', '50000');
+        $rate = request()->query('rate', '36');
+        $monthlyPayment = request()->query('monthly_payment', '2000');
 
         $result = null;
         $error = null;
@@ -626,10 +626,10 @@ class PublicCalculatorController extends Controller
 
     public function loanPrepayment(): View
     {
-        $principal = request()->query('principal', '');
-        $rate = request()->query('rate', '');
-        $months = request()->query('months', '');
-        $prepayment = request()->query('prepayment', '');
+        $principal = request()->query('principal', '500000');
+        $rate = request()->query('rate', '8');
+        $months = request()->query('months', '120');
+        $prepayment = request()->query('prepayment', '100000');
 
         $result = null;
         $error = null;
@@ -661,7 +661,7 @@ class PublicCalculatorController extends Controller
 
     public function takeHomeSalary(): View
     {
-        $ctc = request()->query('ctc', '');
+        $ctc = request()->query('ctc', '1200000');
         $basicPercent = request()->query('basic_percent', '50');
 
         $result = null;

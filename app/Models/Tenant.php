@@ -45,4 +45,10 @@ class Tenant extends Model
             && $this->trial_ends_at !== null
             && $this->trial_ends_at->isPast();
     }
+
+    /** Returns true when the tenant is on a paid plan (basic / pro). Trial/free tenants return false. */
+    public function isPaid(): bool
+    {
+        return in_array($this->plan, ['basic', 'pro'], true);
+    }
 }

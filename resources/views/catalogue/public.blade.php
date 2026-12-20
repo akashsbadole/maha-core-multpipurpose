@@ -1,14 +1,16 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $tenant->name }} — {{ __('catalogue.title') }}</title>
-@php $cssV = @filemtime(public_path('css/app.css')) ?: 1; @endphp
+<title>{{ $tenant->name }} â€” {{ __('catalogue.title') }}</title>
+@php $cssV = @filemtime(public_path('css/app.css')) ?: 1; $lpV = @filemtime(public_path('css/landing.css')) ?: 1; @endphp
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ $cssV }}">
+<link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ $lpV }}">
 </head>
-<body>
+<body class="lp">
 <a class="skip-link" href="#main-content">{{ __('messages.skip_to_main') }}</a>
+@include('partials.calculator-header')
 <main id="main-content" class="wrap" style="max-width:860px;margin:0 auto;padding:1rem">
     @include('layouts._flash')
     <header style="text-align:center;padding:1.2rem 0">
@@ -22,7 +24,7 @@
         <h2>{{ $e->profile_name }}</h2>
         <p class="muted">{{ $e->company_name }}</p>
         @if ($e->description)<p style="white-space:pre-wrap">{{ $e->description }}</p>@endif
-        <p><strong>{{ $e->price_paise !== null ? '₹'.number_format($e->price_paise / 100, 0) : __('catalogue.price_on_enquiry') }}</strong></p>
+        <p><strong>{{ $e->price_paise !== null ? 'â‚¹'.number_format($e->price_paise / 100, 0) : __('catalogue.price_on_enquiry') }}</strong></p>
         <div class="actions">
             <a class="btn" href="#enquire-{{ $e->id }}">{{ __('catalogue.enquire') }}</a>
             @if ($e->url)<a class="btn secondary" href="{{ $e->url }}" target="_blank" rel="noopener">{{ __('catalogue.url') }}</a>@endif
@@ -58,5 +60,16 @@
         </form>
     </article>
 </main>
+
+@include('partials.calculator-footer')
+
+<script>
+    document.addEventListener('alpine:init', function () {
+        document.documentElement.classList.add('alpine-ready');
+    });
+</script>
+@include('partials.cookie-consent')
 </body>
 </html>
+
+

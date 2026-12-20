@@ -45,33 +45,7 @@
 <body class="lp">
 <a class="skip-link" href="#main-content">{{ __('messages.skip_to_main') }}</a>
 
-<header class="lp-header" x-data="{ open: false }">
-    <div class="lp-container lp-header-inner">
-        <a class="lp-brand" href="{{ route('home') }}" aria-label="{{ __('landing.home_aria', ['name' => config('app.name')]) }}">
-            <span class="lp-brand-mark" aria-hidden="true">M</span>
-            <span>{{ config('app.name') }}</span>
-        </a>
-        <nav class="lp-nav-links" aria-label="{{ __('messages.primary_nav') }}">
-            <a href="#">{{ __('calculators.nav_calculators') }}</a>
-        </nav>
-        <div class="lp-header-actions">
-            <span class="lp-lang" aria-label="{{ __('messages.language') }}">
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ app()->getLocale() === 'mr' ? 'lp-lang-active' : '' }}">{{ __('messages.language_marathi') }}</a>
-                <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ app()->getLocale() === 'hi' ? 'lp-lang-active' : '' }}">{{ __('messages.language_hindi') }}</a>
-                <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ app()->getLocale() === 'en' ? 'lp-lang-active' : '' }}">{{ __('messages.language_english') }}</a>
-            </span>
-            @guest
-                <a class="btn lp-btn lp-btn-ghost" href="{{ route('login') }}">{{ __('landing.login') }}</a>
-                <a class="btn lp-btn lp-btn-primary" href="{{ route('register') }}">{{ __('landing.register') }}</a>
-            @endauth
-            <button type="button" class="lp-menu-btn" @click="open = !open" :aria-expanded="open.toString()" aria-controls="lp-mobile-nav" aria-label="{{ __('messages.menu') }}">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            </button>
-        </div>
-    </div>
-</header>
+@include('partials.calculator-header')
 
 <main id="main-content" tabindex="-1">
     <div class="lp-container">
@@ -187,27 +161,18 @@
                     @endif
                 </div>
             </div>
+
+            <div class="lp-calc-info">
+                <h3>{{ __('calculators.step_up_sip_info_title') }}</h3>
+                <p>{{ __('calculators.step_up_sip_info_1') }}</p>
+                <p>{{ __('calculators.step_up_sip_info_2') }}</p>
+                <p>{{ __('calculators.step_up_sip_info_3') }}</p>
+            </div>
         </section>
     </div>
 </main>
 
-<footer class="lp-footer">
-    <div class="lp-container">
-        <div class="lp-footer-inner">
-            <div>
-                <a class="lp-brand" href="{{ route('home') }}" aria-label="{{ __('landing.home_aria', ['name' => config('app.name')]) }}">
-                    <span class="lp-brand-mark" aria-hidden="true">M</span>
-                    <span>{{ config('app.name') }}</span>
-                </a>
-                <p class="lp-footer-tag">{{ __('landing.footer_tag') }}</p>
-            </div>
-        </div>
-        <div class="lp-footer-bottom">
-            <span>{{ __('landing.copyright', ['year' => date('Y'), 'name' => config('app.name')]) }}</span>
-            <span class="lp-footer-brand">{{ __('messages.powered_by') }} <strong>appixen.com</strong> · {{ __('messages.free_trial_cta') }}</span>
-        </div>
-    </div>
-</footer>
+@include('partials.calculator-footer')
 
 <script>
     document.addEventListener('alpine:init', function () {

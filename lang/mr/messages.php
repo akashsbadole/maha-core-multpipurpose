@@ -330,4 +330,32 @@ return [
     'cookie_consent_body' => 'आम्ही तुमचा अनुभव अधिक चांगला करण्यासाठी कुकीज वापरतोय. पुढे जाऊन, तुम्ही कुकीज वापरास सहमत आहात.',
     'cookie_consent_learn' => 'अधिक जाणून घ्या',
     'cookie_consent_accept' => 'स्वीकार करा',
+
+    // OTP
+    'nav_otp' => 'OTP',
+
+    // OTP (ईमेल नेहमी मोफत; SMS आणि WhatsApp साठी पेड प्लान आवश्यक).
+    'otp_title' => 'वन-टाइम पासवर्ड (OTP)',
+    'otp_send_to' => 'OTP पाठवण्याचा मार्ग',
+    'otp_channel_email' => 'ईमेल',
+    'otp_channel_sms' => 'SMS',
+    'otp_channel_whatsapp' => 'WhatsApp',
+    'otp_sms_paid_only' => 'SMS OTP फक्त पेड प्लानवर उपलब्ध आहे.',
+    'otp_whatsapp_paid_only' => 'WhatsApp OTP फक्त पेड प्लानवर उपलब्ध आहे.',
+    'otp_enter_email_phone' => 'ईमेल किंवा मोबाईल क्रमांक',
+    'otp_placeholder_email_phone' => 'you@example.com किंवा 9876543210',
+    'otp_send_code' => 'कोड पाठवा',
+    'otp_verify_channel' => 'सत्यापन करण्याचा मार्ग',
+    'otp_enter_code' => '6 अंकी कोड टाका',
+    'otp_placeholder_code' => '123456',
+    'otp_verify_code' => 'कोड सत्यापित करा',
+    'otp_already_have_code' => 'पुर्वीपासून कोड आहे? तो सत्यापित करा',
+    'otp_request_new_code' => 'नवीन कोड हवा आहे? विनंती करा',
+    'otp_sent' => ':channel मार्गाने एक कोड पाठवला आहे. कृपया तुमचा इनबॉक्स/फोन पहा.',
+    'otp_verified' => 'कोड यशस्वीरित्या सत्यापित झाला.',
+    'otp_invalid' => 'अवैध किंवा कालावधी संपलेला कोड. कृपया नवीन कोड मागवा.',
+    'otp_paid_feature_required' => 'ही वैशिष्ट्यासाठी पेड प्लान आवश्यक आहे. SMS किंवा WhatsApp OTP वापरण्यासाठी अपग्रेड करा.',
+    'otp_email_subject' => 'तुमचे :app सत्यापन कोड',
+    'otp_sms_text' => 'तुमचा :app सत्यापन कोड :code आहे. तो 10 मिनिटांनंतर संपेल.',
+
 ];

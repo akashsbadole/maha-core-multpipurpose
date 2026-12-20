@@ -39,60 +39,7 @@
 <body class="lp">
 <a class="skip-link" href="#main-content">{{ __('messages.skip_to_main') }}</a>
 
-<header class="lp-header" x-data="{ open: false }">
-    <div class="lp-container lp-header-inner">
-        <a class="lp-brand" href="{{ route('home') }}" aria-label="{{ __('landing.home_aria', ['name' => config('app.name')]) }}">
-            <span class="lp-brand-mark" aria-hidden="true">M</span>
-            <span>{{ config('app.name') }}</span>
-        </a>
-
-        <nav class="lp-nav-links" aria-label="{{ __('messages.primary_nav') }}">
-            <a href="#features">{{ __('landing.nav_features') }}</a>
-            <a href="#modules">{{ __('landing.nav_modules') }}</a>
-            <a href="#how">{{ __('landing.nav_how') }}</a>
-            <a href="#faq">{{ __('landing.nav_faq') }}</a>
-            <a href="{{ route('calculators.emi') }}">{{ __('landing.nav_tools') }}</a>
-        </nav>
-
-        <div class="lp-header-actions">
-            <span class="lp-lang" aria-label="{{ __('messages.language') }}">
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}" @if ($locale === 'mr') aria-current="true" @endif>{{ __('messages.language_marathi') }}</a>
-                <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}" @if ($locale === 'hi') aria-current="true" @endif>{{ __('messages.language_hindi') }}</a>
-                <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}" @if ($locale === 'en') aria-current="true" @endif>{{ __('messages.language_english') }}</a>
-            </span>
-            @auth
-                @if (auth()->user()->isSuperAdmin())
-                    <a class="btn lp-btn lp-btn-primary" href="{{ route('admin.dashboard') }}">{{ __('landing.admin_panel') }}</a>
-                @else
-                    <a class="btn lp-btn lp-btn-primary" href="{{ route('dashboard') }}">{{ __('landing.dashboard') }}</a>
-                @endif
-            @else
-                <a class="btn lp-btn lp-btn-ghost" href="{{ route('login') }}">{{ __('landing.login') }}</a>
-                <a class="btn lp-btn lp-btn-primary" href="{{ route('register') }}">{{ __('landing.start_free') }}</a>
-            @endauth
-            <button type="button" class="lp-menu-btn" @click="open = !open" :aria-expanded="open.toString()" aria-controls="lp-mobile-nav" aria-label="{{ __('messages.menu') }}">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            </button>
-        </div>
-    </div>
-    <div class="lp-mobile-panel" id="lp-mobile-nav">
-        <nav aria-label="{{ __('landing.nav_mobile') }}" x-show="open" x-cloak @click.outside="open = false">
-            <a href="#features" @click="open = false">{{ __('landing.nav_features') }}</a>
-            <a href="#modules" @click="open = false">{{ __('landing.nav_modules') }}</a>
-            <a href="#how" @click="open = false">{{ __('landing.nav_how') }}</a>
-            <a href="#faq" @click="open = false">{{ __('landing.nav_faq') }}</a>
-            <span class="lp-mobile-lang">
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}">{{ __('messages.language_marathi') }}</a>
-                <span aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}">{{ __('messages.language_hindi') }}</a>
-                <span aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}">{{ __('messages.language_english') }}</a>
-            </span>
-        </nav>
-    </div>
-</header>
+@include('partials.calculator-header')
 
 <main id="main-content" tabindex="-1">
     {{-- Hero --}}
@@ -500,46 +447,7 @@
     </section>
 </main>
 
-<footer class="lp-footer">
-    <div class="lp-container">
-        <div class="lp-footer-inner">
-            <div>
-                <a class="lp-brand" href="{{ route('home') }}" aria-label="{{ __('landing.home_aria', ['name' => config('app.name')]) }}">
-                    <span class="lp-brand-mark" aria-hidden="true">M</span>
-                    <span>{{ config('app.name') }}</span>
-                </a>
-                <p class="lp-footer-tag">{{ __('landing.footer_tag') }}</p>
-            </div>
-
-            <nav class="lp-footer-nav" aria-label="{{ __('landing.nav_footer') }}">
-                <a href="#features">{{ __('landing.nav_features') }}</a>
-                <a href="#modules">{{ __('landing.nav_modules') }}</a>
-                <a href="#how">{{ __('landing.nav_how') }}</a>
-                <a href="#faq">{{ __('landing.nav_faq') }}</a>
-                @guest
-                    <a href="{{ route('login') }}">{{ __('landing.login') }}</a>
-                    <a href="{{ route('register') }}">{{ __('landing.register') }}</a>
-                @endguest
-                @auth
-                    @if (auth()->user()->isSuperAdmin())
-                        <a href="{{ route('admin.dashboard') }}">{{ __('landing.admin_panel') }}</a>
-                    @else
-                        <a href="{{ route('dashboard') }}">{{ __('landing.dashboard') }}</a>
-                    @endif
-                @endauth
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" @if ($locale === 'mr') aria-current="true" @endif><span lang="mr">{{ __('messages.language_marathi') }}</span></a>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" @if ($locale === 'hi') aria-current="true" @endif>{{ __('messages.language_hindi') }}</a>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" @if ($locale === 'en') aria-current="true" @endif>{{ __('messages.language_english') }}</a>
-            </nav>
-        </div>
-
-        <div class="lp-footer-bottom">
-            <span>{{ __('landing.copyright', ['year' => date('Y'), 'name' => config('app.name')]) }}</span>
-            <span>{{ __('landing.footer_made_prefix') }} <span lang="mr">{{ __('landing.footer_made_mr') }}</span> {{ __('landing.footer_made_suffix') }}</span>
-            <span class="lp-footer-brand">{{ __('messages.powered_by') }} <strong>appixen.com</strong> · {{ __('messages.free_trial_cta') }}</span>
-        </div>
-    </div>
-</footer>
+@include('partials.calculator-footer')
 
 <script>
     document.addEventListener('alpine:init', function () {
@@ -553,7 +461,6 @@
     });
 </script>
 <script defer src="{{ asset('js/alpine-intersect.min.js') }}?v={{ $jsV }}"></script>
-<script defer src="{{ asset('js/alpine.min.js') }}?v={{ $jsV }}"></script>
 @include('partials.cookie-consent')
 </body>
 </html>

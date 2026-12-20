@@ -330,4 +330,32 @@ return [
     'cookie_consent_body' => 'हम आपके अनुभव को बेहतर बनाने के लिए कुकीज़ का उपयोग करते हैं। जारी रखकर, आप कुकीज़ के उपयोग से सहमत होते हैं।',
     'cookie_consent_learn' => 'अधिक जानें',
     'cookie_consent_accept' => 'स्वीकार करें',
+
+    // OTP
+    'nav_otp' => 'OTP',
+
+    // OTP (ईमेल हमेशा मुफ़्त; SMS और WhatsApp के लिए पेड़ प्लान ज़रूरी है).
+    'otp_title' => 'वन-टाइम पासवर्ड (OTP)',
+    'otp_send_to' => 'OTP इस तरह भेजें',
+    'otp_channel_email' => 'ईमेल',
+    'otp_channel_sms' => 'SMS',
+    'otp_channel_whatsapp' => 'WhatsApp',
+    'otp_sms_paid_only' => 'SMS OTP केवल पेड़ प्लान पर उपलब्ध है।',
+    'otp_whatsapp_paid_only' => 'WhatsApp OTP केवल पेड़ प्लान पर उपलब्ध है।',
+    'otp_enter_email_phone' => 'ईमेल या मोबाइल नंबर',
+    'otp_placeholder_email_phone' => 'you@example.com या 9876543210',
+    'otp_send_code' => 'कोड भेजें',
+    'otp_verify_channel' => 'सत्यापित करने का तरीका',
+    'otp_enter_code' => '6 अंकों का कोड डालें',
+    'otp_placeholder_code' => '123456',
+    'otp_verify_code' => 'कोड सत्यापित करें',
+    'otp_already_have_code' => 'पहले से कोड है? इसे सत्यापित करें',
+    'otp_request_new_code' => 'नया कोड चाहिए? अनुरोध करें',
+    'otp_sent' => ':channel के माध्यम से एक कोड भेज दिया गया है। कृपया अपना इनबॉक्स/फ़ोन देखें।',
+    'otp_verified' => 'कोड सफलतापूर्वक सत्यापित हो गया।',
+    'otp_invalid' => 'अमान्य या समाप्त हो चुका कोड। कृपया नया कोड माँगें।',
+    'otp_paid_feature_required' => 'यह सुविधा के लिए पेड़ प्लान ज़रूरी है। SMS या WhatsApp OTP का उपयोग करने के लिए अपग्रेड करें।',
+    'otp_email_subject' => 'आपका :app सत्यापन कोड',
+    'otp_sms_text' => 'आपका :app सत्यापन कोड :code है। यह 10 मिनट में समाप्त होगा।',
+
 ];

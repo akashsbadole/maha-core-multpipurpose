@@ -330,4 +330,32 @@ return [
     'cookie_consent_body' => 'We use cookies to improve your experience on this site. By continuing, you agree to our use of cookies.',
     'cookie_consent_learn' => 'Learn more',
     'cookie_consent_accept' => 'Accept',
+
+    // OTP
+    'nav_otp' => 'OTP',
+
+    // OTP (email always free; SMS and WhatsApp require a paid plan).
+    'otp_title' => 'One-time password (OTP)',
+    'otp_send_to' => 'Send OTP via',
+    'otp_channel_email' => 'Email',
+    'otp_channel_sms' => 'SMS',
+    'otp_channel_whatsapp' => 'WhatsApp',
+    'otp_sms_paid_only' => 'SMS OTP is available on paid plans only.',
+    'otp_whatsapp_paid_only' => 'WhatsApp OTP is available on paid plans only.',
+    'otp_enter_email_phone' => 'Email or mobile number',
+    'otp_placeholder_email_phone' => 'you@example.com or 9876543210',
+    'otp_send_code' => 'Send code',
+    'otp_verify_channel' => 'Verify via',
+    'otp_enter_code' => 'Enter 6-digit code',
+    'otp_placeholder_code' => '123456',
+    'otp_verify_code' => 'Verify code',
+    'otp_already_have_code' => 'Already have a code? Verify it',
+    'otp_request_new_code' => 'Need a new code? Request one',
+    'otp_sent' => 'A code has been sent via :channel. Please check your inbox/phone.',
+    'otp_verified' => 'Code verified successfully.',
+    'otp_invalid' => 'Invalid or expired code. Please request a new one.',
+    'otp_paid_feature_required' => 'This feature requires a paid plan. Please upgrade to use SMS or WhatsApp OTP.',
+    'otp_email_subject' => 'Your :app verification code',
+    'otp_sms_text' => 'Your :app verification code is :code. It expires in 10 minutes.',
+
 ];

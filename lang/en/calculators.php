@@ -2,11 +2,20 @@
 
 return [
     'nav_calculators' => 'Calculators',
+    'free_calculators' => 'Free calculators',
+
+    // Mega menu groups
+    'group_loans' => 'Loans',
+    'group_investment' => 'Investment',
+    'group_tax_retirement' => 'Tax & Retirement',
 
     // ---------- EMI ----------
     'emi_title' => 'EMI Calculator — Loan EMI Calculator India',
     'emi_meta_description' => 'Free online EMI calculator for home loan, car loan, personal loan in India. Calculate monthly EMI, total interest and total amount. Marathi, Hindi + English.',
     'emi_sub' => 'Calculate your monthly loan EMI for home, car, personal or any reducing-balance loan. Know the total interest and total amount payable.',
+    'emi_info_1' => 'An Equated Monthly Installment (EMI) calculator helps you estimate the fixed monthly payment you will make toward a loan over its tenure. It covers home loans, car loans, personal loans and other reducing-balance loans.',
+    'emi_info_2' => 'Enter the loan amount, annual interest rate and tenure in months. The calculator applies the reducing-balance formula and instantly shows your monthly EMI, total interest payable and the total amount you will repay.',
+    'emi_info_3' => 'Knowing your EMI in advance helps you plan your monthly budget, compare loan offers and choose a tenure that keeps your repayments affordable without stretching your finances.',
     'emi_principal' => 'Loan Amount (₹)',
     'emi_principal_placeholder' => 'e.g. 500000',
     'emi_rate' => 'Annual Interest Rate (%)',
@@ -316,5 +325,97 @@ return [
     'chart_igst' => 'IGST',
     'chart_gratuity' => 'Gratuity',
     'chart_salary' => 'Last Drawn Salary',
+
+    // ---------- Info paragraphs ----------
+    'emi_info_title' => 'About EMI Calculator',
+    'emi_info_1' => 'An Equated Monthly Installment (EMI) calculator helps you estimate the fixed monthly payment you will make toward a loan over its tenure. It covers home loans, car loans, personal loans and other reducing-balance loans.',
+    'emi_info_2' => 'Enter the loan amount, annual interest rate and tenure in months. The calculator applies the reducing-balance formula and instantly shows your monthly EMI, total interest payable and the total amount you will repay.',
+    'emi_info_3' => 'Knowing your EMI in advance helps you plan your monthly budget, compare loan offers and choose a tenure that keeps your repayments affordable without stretching your finances.',
+
+    'sip_info_title' => 'About SIP Calculator',
+    'sip_info_1' => 'A Systematic Investment Plan (SIP) calculator estimates the maturity value of regular monthly investments in mutual funds. It helps you see how small, consistent investments grow over time through compounding.',
+    'sip_info_2' => 'Enter your monthly investment amount, expected annual return and investment tenure in years. The calculator compounds your monthly contributions and shows the total invested, interest earned and maturity value.',
+    'sip_info_3' => 'SIPs build wealth through rupee cost averaging and compounding. Starting early and staying invested longer significantly increases your corpus, making it ideal for long-term goals like retirement or children’s education.',
+
+    'step_up_sip_info_title' => 'About Step-up SIP Calculator',
+    'step_up_sip_info_1' => 'A step-up SIP calculator estimates maturity when your monthly investment increases by a fixed percentage every year. It models real-life scenarios where your savings capacity grows with your income.',
+    'step_up_sip_info_2' => 'Enter your starting monthly investment, expected annual return, yearly step-up percentage and tenure in years. The calculator increases each year’s contribution by the step-up rate and compounds the total.',
+    'step_up_sip_info_3' => 'Step-up SIPs align investments with rising income, letting you invest more as you earn more. This accelerates corpus growth compared to a fixed SIP and helps reach big financial goals faster.',
+
+    'ppf_info_title' => 'About PPF Calculator',
+    'ppf_info_1' => 'A Public Provident Fund (PPF) calculator estimates the maturity value of annual contributions to a PPF account, a government-backed small savings scheme with tax benefits under Section 80C.',
+    'ppf_info_2' => 'Enter your annual contribution, expected interest rate and tenure in years. The calculator compounds your yearly deposits and shows total contributed, interest earned and the maturity amount.',
+    'ppf_info_3' => 'PPF offers safety, guaranteed returns and tax-free maturity, making it a cornerstone of conservative long-term planning for retirement and other distant goals.',
+
+    'epf_info_title' => 'About EPF Calculator',
+    'epf_info_1' => 'An Employees’ Provident Fund (EPF) calculator estimates the maturity value of monthly contributions from both employee and employer, with annual compounding on the EPF portion.',
+    'epf_info_2' => 'Enter your monthly basic salary, expected annual return and tenure in years. The calculator computes monthly contributions, compounds them annually and shows total contributions, interest and maturity value.',
+    'epf_info_3' => 'EPF is a mandatory retirement-savings tool for salaried employees. Knowing the projected corpus helps you assess retirement readiness and plan supplementary investments if needed.',
+
+    'nps_info_title' => 'About NPS Calculator',
+    'nps_info_1' => 'A National Pension System (NPS) calculator estimates the maturity corpus from monthly contributions, split at withdrawal into a lump sum (60%) and annuity (40%) for regular pension.',
+    'nps_info_2' => 'Enter your monthly contribution, expected annual return and tenure in years. The calculator compounds contributions, then applies the 60/40 split to show the lump sum and estimated annuity amounts.',
+    'nps_info_3' => 'NPS is a market-linked, tax-efficient retirement tool with partial withdrawal flexibility. The calculator helps you estimate retirement income and decide contribution levels.',
+
+    'gst_info_title' => 'About GST Calculator',
+    'gst_info_1' => 'A Goods and Services Tax (GST) calculator computes CGST, SGST or IGST on a transaction and gives the subtotal, tax amount and final payable amount based on the applicable GST slab.',
+    'gst_info_2' => 'Enter the product/service amount, GST rate and supply type (intra-state or inter-state). The calculator splits tax into CGST/SGST for intra-state or IGST for inter-state supplies.',
+    'gst_info_3' => 'Accurate GST computation is essential for invoicing, input tax credit claims and compliance. This tool helps traders, freelancers and small businesses calculate tax quickly.',
+
+    'interest_info_title' => 'About Interest Calculator',
+    'interest_info_1' => 'An interest calculator computes simple interest, compound interest, Fixed Deposit (FD) maturity and Recurring Deposit (RD) maturity, helping you compare returns across deposit options.',
+    'interest_info_2' => 'Select the calculation type, enter principal (or monthly deposit for RD), annual rate and time in years/months. The calculator shows interest earned and the maturity/total amount.',
+    'interest_info_3' => 'Understanding interest helps you choose the right deposit scheme. Compound interest earns interest on interest, so longer tenures and higher compounding frequency build larger corpus.',
+
+    'lumpsum_info_title' => 'About Lumpsum Calculator',
+    'lumpsum_info_1' => 'A lumpsum investment calculator estimates the maturity value of a one-time investment compounded annually over a chosen period at a given rate of return.',
+    'lumpsum_info_2' => 'Enter the investment amount, expected annual return and tenure in years. The calculator compounds the principal annually and shows principal, interest earned and maturity value.',
+    'lumpsum_info_3' => 'Lumpsum investing suits windfalls like bonuses or sale proceeds. The longer you stay invested, the more compounding works in your favor to grow your wealth.',
+
+    'income_tax_info_title' => 'About Income Tax Calculator',
+    'income_tax_info_1' => 'An income tax calculator estimates your tax liability under India’s new tax regime slabs for FY 2026-27, including the 4% health and education cess, with a slab-wise tax breakdown.',
+    'income_tax_info_2' => 'Enter your annual income. The calculator applies the new-regime slabs, adds 4% cess and shows tax, cess, total liability and a slab-wise table of tax payable in each bracket.',
+    'income_tax_info_3' => 'Knowing your tax liability helps with tax planning, investment decisions under Section 80C/80D and avoiding last-minute surprises while filing your income-tax return.',
+
+    'cagr_info_title' => 'About CAGR Calculator',
+    'cagr_info_1' => 'A Compound Annual Growth Rate (CAGR) calculator measures the mean annual growth rate of an investment over a period longer than one year, smoothing out volatility.',
+    'cagr_info_2' => 'Enter the beginning value, ending value and number of years. The calculator computes CAGR using the formula (Ending ÷ Beginning)^(1 ÷ Years) − 1, expressed as a percentage.',
+    'cagr_info_3' => 'CAGR lets you compare the annualized performance of different investments over the same period, regardless of intermediate ups and downs.',
+
+    'credit_card_repayment_info_title' => 'About Credit Card Repayment Calculator',
+    'credit_card_repayment_info_1' => 'A credit card repayment calculator estimates how many months it will take to clear your outstanding balance and the total interest you will pay, based on reducing-balance monthly interest.',
+    'credit_card_repayment_info_2' => 'Enter your outstanding balance, annual interest rate and monthly payment amount. The calculator iterates month by month and shows months to pay off, years and total interest paid.',
+    'credit_card_repayment_info_3' => 'Credit card interest rates are high. This calculator shows how increasing your monthly payment reduces the payoff period and saves significant interest over time.',
+
+    'loan_prepayment_info_title' => 'About Loan Prepayment Calculator',
+    'loan_prepayment_info_1' => 'A loan prepayment calculator shows the impact of a lump-sum prepayment on your existing loan: the new tenure, revised interest outgo and total interest savings.',
+    'loan_prepayment_info_2' => 'Enter the original principal, annual interest rate, original tenure in months and prepayment amount. The calculator recalculates tenure with the same EMI and shows interest savings.',
+    'loan_prepayment_info_3' => 'Prepaying reduces the principal, so more of each EMI goes toward principal rather than interest. Even a small prepayment can shorten your loan tenure and save substantial interest.',
+
+    'take_home_salary_info_title' => 'About Take-home Salary Calculator',
+    'take_home_salary_info_1' => 'A take-home salary calculator estimates your in-hand monthly salary from CTC after deducting EPF, professional tax and income tax under the new regime slabs.',
+    'take_home_salary_info_2' => 'Enter your CTC and basic salary percentage. The calculator computes annual basic, EPF employee contribution, professional tax, income tax and shows monthly take-home pay.',
+    'take_home_salary_info_3' => 'CTC is not what you receive in hand. This calculator gives a realistic view of your monthly take-home pay so you can budget and plan expenses accurately.',
+
+    'retirement_info_title' => 'About Retirement Calculator',
+    'retirement_info_1' => 'A retirement planning calculator estimates the corpus you need at retirement based on your current monthly expenses, inflation, post-retirement return and expected post-retirement years.',
+    'retirement_info_2' => 'Enter current monthly expense, inflation rate, post-retirement return, years to retirement and post-retirement years. The calculator inflates expenses to retirement and computes the required corpus.',
+    'retirement_info_3' => 'Inflation erodes purchasing power over time. Knowing your retirement corpus target early lets you start saving and investing adequately to maintain your lifestyle after retirement.',
+
+    'gratuity_info_title' => 'About Gratuity Calculator',
+    'gratuity_info_1' => 'A gratuity calculator computes the gratuity amount payable under the Payment of Gratuity Act 1972, which applies after 5 years of continuous service.',
+    'gratuity_info_2' => 'Enter your last drawn basic salary and years of service. If eligible (5+ years), the calculator applies the formula (Salary × 15 × Years) ÷ 26 and shows the gratuity amount.',
+    'gratuity_info_3' => 'Gratuity is a statutory retirement benefit. Knowing the amount helps you understand your total compensation and plan for financial security after long service.',
+
+    'xirr_info_title' => 'About XIRR Calculator',
+    'xirr_info_1' => 'An Extended Internal Rate of Return (XIRR) calculator computes the annualized return for irregular cash flows occurring at different dates, unlike CAGR which assumes periodic investments.',
+    'xirr_info_2' => 'Enter your cash flows as date–amount pairs (first flow negative, subsequent positive or negative). The calculator uses Newton-Raphson iteration to solve for the rate that makes net present value zero.',
+    'xirr_info_3' => 'XIRR is ideal for measuring returns on SIPs with skipped months, lump-sum investments at different times or withdrawals. It gives a true annualized return for irregular investing.',
+
+    'loan_info_title' => 'About Loan Calculator',
+    'loan_info_1' => 'A loan calculator estimates your monthly EMI, total interest and total repayment amount for home, car, personal, gold or business loans on a reducing-balance basis.',
+    'loan_info_2' => 'Enter the loan amount, annual interest rate and tenure in months. The calculator computes the EMI, total interest payable and the total amount you will repay over the loan tenure.',
+    'loan_info_3' => 'Comparing EMIs across loan types and tenures helps you choose an affordable loan and plan your monthly cash flow without overcommitting your income.',
+
 ];
 

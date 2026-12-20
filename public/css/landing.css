@@ -45,6 +45,30 @@
 .lp-mobile-lang a{padding:.2rem .25rem}
 .lp-mobile-lang a.lp-lang-active{color:var(--brand-dark);font-weight:800}
 
+/* ---------- Nav calculators dropdown ---------- */
+.lp-nav-dropdown{position:relative}
+.lp-nav-dropdown-btn{color:#475467;font-weight:600;font-size:.94rem;padding:.35rem .25rem;border-radius:6px;background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:.2rem}
+.lp-nav-dropdown-btn:hover{color:var(--text);background:#F2F4F7}
+.lp-nav-dropdown-caret{font-size:.62rem;line-height:1}
+.lp-mega-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:720px;margin-top:.5rem;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:50;padding:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.lp-mega-col{display:flex;flex-direction:column;gap:.5rem}
+.lp-mega-group{font-size:.82rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 .25rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+.lp-mega-col a{display:block;padding:.42rem .55rem;color:#475467;font-size:.91rem;font-weight:500;border-radius:8px;text-decoration:none;white-space:nowrap}
+.lp-mega-col a:hover{background:#F2F4F7;color:var(--text);text-decoration:none}
+.lp-mobile-calculators{position:relative;width:100%}
+.lp-mobile-calc-btn{width:100%;text-align:left;padding:.55rem .4rem;font-weight:700;color:var(--text);border-radius:8px;font-size:1.02rem;background:none;border:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.lp-mobile-calc-btn:hover{background:#F2F4F7}
+.lp-mobile-calc-menu{flex-direction:column;padding:.3rem 0 .6rem .4rem;gap:.1rem}
+.lp-mobile-calc-menu a{padding:.45rem .4rem;font-weight:600;color:var(--text);border-radius:8px;font-size:.96rem;text-decoration:none;display:block}
+.lp-mobile-calc-menu a:hover{background:#F2F4F7;text-decoration:none}
+
+/* ---------- Footer calculators ---------- */
+.lp-footer-calc-heading{display:block;font-weight:800;color:var(--text);margin:1.1rem 0 .5rem;font-size:.92rem;letter-spacing:.02em}
+.lp-footer-calc-row{display:flex;flex-wrap:wrap;gap:.28rem .7rem}
+.lp-footer-calc-row a{font-size:.78rem;font-weight:500;color:var(--muted);padding:.2rem .22rem;border-radius:4px;line-height:1.3}
+.lp-footer-calc-row a:hover{color:var(--brand-dark);background:#F2F4F7;text-decoration:none}
+
+
 /* ---------- Hero ---------- */
 .lp-hero{position:relative;overflow:hidden;padding:5.2rem 0 4.8rem;text-align:center;
     background:
@@ -328,6 +352,9 @@ html.alpine-ready .lp-reveal.is-in{opacity:1;transform:none}
 .lp-chart-section h3{font-size:1.1rem;font-weight:800;margin:0 0 .85rem;letter-spacing:-.01em}
 .lp-chart-card{background:#F7F9FC;border:1px solid var(--line);border-radius:14px;padding:1rem}
 .lp-chart-card canvas{max-width:100%;height:auto}
+.lp-calc-info{grid-column:1/-1;margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.lp-calc-info h3{font-size:1.1rem;font-weight:800;margin:0 0 .7rem;letter-spacing:-.01em}
+.lp-calc-info p{margin:0 0 .75rem;color:var(--muted);font-size:.94rem;line-height:1.7}
 @media(max-width:900px){
     .lp-calc-layout{grid-template-columns:1fr}
 }

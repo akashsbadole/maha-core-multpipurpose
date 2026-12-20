@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceThemeController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OtpController;
 use App\Http\Controllers\PartyController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentController;
@@ -209,13 +210,25 @@ Route::get('/calculators/ppf', [\App\Http\Controllers\PublicCalculatorController
 Route::get('/calculators/income-tax', [\App\Http\Controllers\PublicCalculatorController::class, 'incomeTax'])->name('calculators.income-tax');
 Route::get('/calculators/loan/{type}', [\App\Http\Controllers\PublicCalculatorController::class, 'loan'])->name('calculators.loan');
 Route::get('/calculators/step-up-sip', [\App\Http\Controllers\PublicCalculatorController::class, 'stepUpSip'])->name('calculators.step-up-sip');
-Route::get('/calculators/epf', [\App\Http\Controllers\PublicCalculatorController::class, 'epf'])->name('calculators.epf');
-Route::get('/calculators/nps', [\App\Http\Controllers\PublicCalculatorController::class, 'nps'])->name('calculators.nps');
-Route::get('/calculators/gratuity', [\App\Http\Controllers\PublicCalculatorController::class, 'gratuity'])->name('calculators.gratuity');
-Route::get('/calculators/retirement', [\App\Http\Controllers\PublicCalculatorController::class, 'retirement'])->name('calculators.retirement');
-Route::get('/calculators/lumpsum', [\App\Http\Controllers\PublicCalculatorController::class, 'lumpsum'])->name('calculators.lumpsum');
-Route::get('/calculators/cagr', [\App\Http\Controllers\PublicCalculatorController::class, 'cagr'])->name('calculators.cagr');
-Route::get('/calculators/xirr', [\App\Http\Controllers\PublicCalculatorController::class, 'xirr'])->name('calculators.xirr');
-Route::get('/calculators/credit-card-repayment', [\App\Http\Controllers\PublicCalculatorController::class, 'creditCardRepayment'])->name('calculators.credit-card-repayment');
-Route::get('/calculators/loan-prepayment', [\App\Http\Controllers\PublicCalculatorController::class, 'loanPrepayment'])->name('calculators.loan-prepayment');
-Route::get('/calculators/take-home-salary', [\App\Http\Controllers\PublicCalculatorController::class, 'takeHomeSalary'])->name('calculators.take-home-salary');
+    Route::get('/calculators/epf', [\App\Http\Controllers\PublicCalculatorController::class, 'epf'])->name('calculators.epf');
+    Route::get('/calculators/nps', [\App\Http\Controllers\PublicCalculatorController::class, 'nps'])->name('calculators.nps');
+    Route::get('/calculators/gratuity', [\App\Http\Controllers\PublicCalculatorController::class, 'gratuity'])->name('calculators.gratuity');
+    Route::get('/calculators/retirement', [\App\Http\Controllers\PublicCalculatorController::class, 'retirement'])->name('calculators.retirement');
+    Route::get('/calculators/lumpsum', [\App\Http\Controllers\PublicCalculatorController::class, 'lumpsum'])->name('calculators.lumpsum');
+    Route::get('/calculators/cagr', [\App\Http\Controllers\PublicCalculatorController::class, 'cagr'])->name('calculators.cagr');
+    Route::get('/calculators/xirr', [\App\Http\Controllers\PublicCalculatorController::class, 'xirr'])->name('calculators.xirr');
+    Route::get('/calculators/credit-card-repayment', [\App\Http\Controllers\PublicCalculatorController::class, 'creditCardRepayment'])->name('calculators.credit-card-repayment');
+    Route::get('/calculators/loan-prepayment', [\App\Http\Controllers\PublicCalculatorController::class, 'loanPrepayment'])->name('calculators.loan-prepayment');
+    Route::get('/calculators/take-home-salary', [\App\Http\Controllers\PublicCalculatorController::class, 'takeHomeSalary'])->name('calculators.take-home-salary');
+
+    // OTP: gated by auth + tenant. SMS/WhatsApp channels are paid-only (OtpService enforces this).
+    Route::middleware(['auth', 'tenant'])->group(function () {
+        Route::get('/otp/request', [OtpController::class, 'showRequest'])->name('otp.request');
+        Route::post('/otp/request', [OtpController::class, 'request'])->name('otp.send')->middleware('throttle:5,1');
+        Route::get('/otp/verify', [OtpController::class, 'showVerify'])->name('otp.verify');
+        Route::post('/otp/verify', [OtpController::class, 'verify'])->name('otp.check')->middleware('throttle:10,1');
+    });
+
+// Public free tools (no auth, no tenancy).
+Route::get('/free-invoice-generator', [\App\Http\Controllers\FreeInvoiceGeneratorController::class, 'show'])->name('tools.invoice-generator');
+Route::post('/free-invoice-generator', [\App\Http\Controllers\FreeInvoiceGeneratorController::class, 'generate'])->middleware('throttle:20,1')->name('tools.invoice-generator.generate');
