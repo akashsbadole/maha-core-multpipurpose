@@ -1,4 +1,4 @@
-{{-- Composition theme â€” configurable labels, print/PDF parity. --}}
+{{-- Composition theme  configurable labels, print/PDF parity. --}}
 {{-- All visible text is driven by InvoiceThemeConfig (tenant-overridable). Data comes from $invoice/$tenant. --}}
 <style>
     @page { size: A4; margin: 6mm 6mm 8mm 6mm; }

@@ -51,6 +51,7 @@
                     </div>
                 </div>
             </div>
+            <a href="{{ route('tools.invoice-generator') }}" @class(['is-active' => request()->routeIs('tools.invoice-generator*')])>Free Invoice</a>
         </nav>
         <div class="lp-header-actions">
             <span class="lp-lang" aria-label="{{ __('messages.language') }}">
@@ -112,6 +113,7 @@
                     <a href="{{ route('calculators.take-home-salary') }}" @click="open = false">{{ __('calculators.take_home_salary_title') }}</a>
                 </div>
             </div>
+            <a href="{{ route('tools.invoice-generator') }}" @click="open = false" @class(['is-active' => request()->routeIs('tools.invoice-generator*')])>Free Invoice</a>
             @auth
                 <a href="{{ route('otp.request') }}" @click="open = false">{{ __('landing.nav_otp') }}</a>
             @endauth

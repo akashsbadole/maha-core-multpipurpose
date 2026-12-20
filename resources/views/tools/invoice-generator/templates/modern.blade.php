@@ -9,7 +9,7 @@
 <head>
     <meta charset="utf-8">
     <style>
-        body { font-family: mukta, sans-serif; font-size: 10pt; color: #1f2937; margin: 0; }
+        body { font-family: mukta, DejaVu Sans, sans-serif; font-size: 10pt; color: #1f2937; margin: 0; }
         @page { margin: 0; }
         .page { padding: 0; }
         .hero { background: #4f46e5; color: #ffffff; padding: 26px 28px 22px 28px; }
@@ -33,8 +33,8 @@
         .totals .grand td { background: #4f46e5; color: #ffffff; font-size: 12pt; font-weight: 700; padding: 10px 10px; }
         .notes-title { font-size: 8pt; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px 0; }
         .notes { font-size: 9pt; color: #475467; white-space: pre-line; margin: 0; }
-        .ad { margin: 18px 28px 0 28px; padding: 10px 0 18px 0; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #667085; text-align: center; }
-        .ad strong { color: #4f46e5; }
+        .credit { margin: 18px 28px 0 28px; padding: 10px 0 18px 0; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #667085; text-align: center; }
+        .logo { max-height: 52px; max-width: 150px; margin-bottom: 8px; display: block; }
     </style>
 </head>
 <body>
@@ -43,6 +43,9 @@
         <table>
             <tr>
                 <td style="width:60%; vertical-align:top;">
+                    @if (!empty($logo_data_uri))
+                        <img class="logo" src="{{ $logo_data_uri }}" alt="Logo">
+                    @endif
                     <p class="hero-title">INVOICE</p>
                     <p class="hero-sub">{{ $e($seller['name']) }}</p>
                     @if (filled($seller['address']))<p class="hero-sub" style="white-space:pre-line;">{{ $e($seller['address']) }}</p>@endif
@@ -118,7 +121,7 @@
                             <tr><td class="label">Discount</td><td class="r">- {{ $fmt($discount) }}</td></tr>
                         @endif
                         @if ($hasTax)
-                            <tr><td class="label">Tax ({{ rtrim(rtrim(number_format((float) $tax_percent, 2, '.', ''), '0'), '.') }}%)</td><td class="r">{{ $fmt($tax) }}</td></tr>
+                            <tr><td class="label">{{ $e($tax_label ?? 'Tax') }} ({{ rtrim(rtrim(number_format((float) $tax_percent, 2, '.', ''), '0'), '.') }}%)</td><td class="r">{{ $fmt($tax) }}</td></tr>
                         @endif
                         <tr class="grand"><td>Total Due</td><td class="r">{{ $fmt($total) }}</td></tr>
                     </table>
@@ -127,9 +130,7 @@
         </table>
     </div>
 
-    <div class="ad">
-        Invoice created with <strong>appixen.com</strong> — Free GST billing, udhari ledger &amp; WhatsApp reminders for small businesses.
-    </div>
+    <div class="credit">appixen.com</div>
 </div>
 </body>
 </html>

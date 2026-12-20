@@ -14,9 +14,10 @@
                 <a href="{{ route('home') }}#modules">{{ __('landing.nav_modules') }}</a>
                 <a href="{{ route('home') }}#how">{{ __('landing.nav_how') }}</a>
                 <a href="{{ route('home') }}#faq">{{ __('landing.nav_faq') }}</a>
+                <a href="{{ route('tools.invoice-generator') }}">Free Invoice</a>
 
-                <span class="lp-footer-calc-heading">{{ __('landing.calculators') }}</span>
                 <div class="lp-footer-calc-row">
+                    <span class="lp-footer-calc-heading">{{ __('landing.calculators') }}:</span>
                     <a href="{{ route('calculators.emi') }}">{{ __('calculators.emi_title') }}</a>
                     <a href="{{ route('calculators.gst') }}">{{ __('calculators.gst_title') }}</a>
                     <a href="{{ route('calculators.interest') }}">{{ __('calculators.interest_title') }}</a>
@@ -64,7 +65,7 @@
         <div class="lp-footer-bottom">
             <span>{{ __('landing.copyright', ['year' => date('Y'), 'name' => config('app.name')]) }}</span>
             <span>{{ __('landing.footer_made_prefix') }} <span lang="mr">{{ __('landing.footer_made_mr') }}</span> {{ __('landing.footer_made_suffix') }}</span>
-            <span class="lp-footer-brand">{{ __('messages.powered_by') }} <strong>appixen.com</strong> Â· {{ __('messages.free_trial_cta') }}</span>
+            <span class="lp-footer-brand">{{ __('messages.powered_by') }} <strong>appixen.com</strong>A· {{ __('messages.free_trial_cta') }}</span>
         </div>
     </div>
 </footer>

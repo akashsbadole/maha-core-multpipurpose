@@ -9,7 +9,7 @@
 <head>
     <meta charset="utf-8">
     <style>
-        body { font-family: mukta, sans-serif; font-size: 10pt; color: #111827; }
+        body { font-family: mukta, DejaVu Sans, sans-serif; font-size: 10pt; color: #111827; }
         @page { margin: 14mm 14mm 16mm 14mm; }
         table { width: 100%; border-collapse: collapse; }
         .muted { color: #6b7280; font-size: 9pt; }
@@ -28,14 +28,17 @@
         .totals .grand td { border-top: 1px solid #111827; font-size: 12pt; font-weight: 700; padding-top: 10px; }
         .notes-title { font-size: 8pt; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 4px 0; }
         .notes { font-size: 9pt; color: #4b5563; white-space: pre-line; margin: 0; }
-        .ad { margin-top: 22px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #6b7280; text-align: center; }
-        .ad strong { color: #111827; }
+        .credit { margin-top: 22px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #6b7280; text-align: center; }
+        .logo { max-height: 48px; max-width: 140px; margin-bottom: 8px; display: block; }
     </style>
 </head>
 <body>
     <table>
         <tr>
             <td style="width:60%; vertical-align:top;">
+                @if (!empty($logo_data_uri))
+                    <img class="logo" src="{{ $logo_data_uri }}" alt="Logo">
+                @endif
                 <p class="doc-title">Invoice</p>
                 <div class="inv-no"># {{ $e($invoice_number) }}</div>
             </td>
@@ -110,7 +113,7 @@
                         <tr><td class="k">Discount</td><td class="r">- {{ $fmt($discount) }}</td></tr>
                     @endif
                     @if ($hasTax)
-                        <tr><td class="k">Tax ({{ rtrim(rtrim(number_format((float) $tax_percent, 2, '.', ''), '0'), '.') }}%)</td><td class="r">{{ $fmt($tax) }}</td></tr>
+                        <tr><td class="k">{{ $e($tax_label ?? 'Tax') }} ({{ rtrim(rtrim(number_format((float) $tax_percent, 2, '.', ''), '0'), '.') }}%)</td><td class="r">{{ $fmt($tax) }}</td></tr>
                     @endif
                     <tr class="grand"><td>Total</td><td class="r">{{ $fmt($total) }}</td></tr>
                 </table>
@@ -118,8 +121,6 @@
         </tr>
     </table>
 
-    <div class="ad">
-        Created with <strong>appixen.com</strong> · Free invoice generator for small businesses
-    </div>
+    <div class="credit">appixen.com</div>
 </body>
 </html>

@@ -231,4 +231,5 @@ Route::get('/calculators/step-up-sip', [\App\Http\Controllers\PublicCalculatorCo
 
 // Public free tools (no auth, no tenancy).
 Route::get('/free-invoice-generator', [\App\Http\Controllers\FreeInvoiceGeneratorController::class, 'show'])->name('tools.invoice-generator');
+Route::post('/free-invoice-generator/preview', [\App\Http\Controllers\FreeInvoiceGeneratorController::class, 'preview'])->middleware('throttle:30,1')->name('tools.invoice-generator.preview');
 Route::post('/free-invoice-generator', [\App\Http\Controllers\FreeInvoiceGeneratorController::class, 'generate'])->middleware('throttle:20,1')->name('tools.invoice-generator.generate');

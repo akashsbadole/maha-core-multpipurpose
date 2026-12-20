@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $tenant->name }} â€” {{ __('catalogue.title') }}</title>
+<title>{{ $tenant->name }} {{ __('catalogue.title') }}</title>
 @php $cssV = @filemtime(public_path('css/app.css')) ?: 1; $lpV = @filemtime(public_path('css/landing.css')) ?: 1; @endphp
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ $cssV }}">
 <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ $lpV }}">

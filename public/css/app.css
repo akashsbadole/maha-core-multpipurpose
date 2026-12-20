@@ -556,7 +556,6 @@ input[type="checkbox"] {
 /* ---------- Buttons & badges ---------- */
 .btn {
     display: inline-flex;
-    margin-top: 10px;
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
