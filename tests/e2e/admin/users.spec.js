@@ -38,7 +38,9 @@ test('create platform user -> listed -> toggle active -> delete', async ({ page 
     await tapButton(page, page.getByRole('button', { name: 'Filters' }));
   }
   await search.fill(name);
-  await tapButton(page, page.getByRole('button', { name: /Search|Filter/ }).first());
+  // Click the filter form's submit button ("Filter"), not the
+  // "Filters" toggle — the regex .first() would match the toggle.
+  await tapButton(page, page.getByRole('button', { name: 'Filter', exact: true }));
   await expect(page.locator('body')).toContainText(name);
 });
 

@@ -174,8 +174,10 @@ return [
     'share_statement' => 'Send statement on WhatsApp',
     'link_note' => 'This link works for 7 days.',
     'pdf_unavailable' => 'PDF support is not enabled. Run "composer require mpdf/mpdf" on the server.',
-    'bill_share_text' => 'Hello :name, your bill :number (:amount) from :business: :url',
-    'statement_share_text' => 'Hello :name, your account statement from :business (balance :amount): :url',
+    'bill_share_text' => 'Hello :name, your bill :number (:amount) from :business: :url — Powered by appixen.com. Start 6 months free — GST billing & udhari ledger.',
+    'statement_share_text' => 'Hello :name, your account statement from :business (balance :amount): :url — Powered by appixen.com. Start 6 months free — GST billing & udhari ledger.',
+    'powered_by' => 'Powered by',
+    'free_trial_cta' => 'Start 6 months free — GST billing & udhari ledger',
     'page' => 'Page',
     'no_phone' => 'This customer has no mobile number.',
 

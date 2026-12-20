@@ -174,8 +174,10 @@ return [
     'share_statement' => 'विवरण WhatsApp पर भेजें',
     'link_note' => 'यह लिंक 7 दिनों तक चलेगा।',
     'pdf_unavailable' => 'PDF सुविधा चालू नहीं है। सर्वर पर "composer require mpdf/mpdf" चलाएँ।',
-    'bill_share_text' => 'नमस्ते :name, :business की ओर से आपका बिल :number (:amount): :url',
-    'statement_share_text' => 'नमस्ते :name, :business की ओर से आपका खाता विवरण (बकाया :amount): :url',
+    'bill_share_text' => 'नमस्ते :name, :business की ओर से आपका बिल :number (:amount): :url — Powered by appixen.com. 6 महीने मुफ्त — GST बिलिंग और उधारी खाता.',
+    'statement_share_text' => 'नमस्ते :name, :business की ओर से आपका खाता विवरण (बकाया :amount): :url — Powered by appixen.com. 6 महीने मुफ्त — GST बिलिंग और उधारी खाता.',
+    'powered_by' => 'संचालित',
+    'free_trial_cta' => '6 महीने मुफ्त शुरू करें — GST बिलिंग और उधारी खाता',
     'page' => 'पृष्ठ',
     'no_phone' => 'इस ग्राहक का मोबाइल नंबर नहीं है।',
 

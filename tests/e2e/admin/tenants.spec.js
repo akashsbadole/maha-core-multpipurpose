@@ -34,7 +34,9 @@ test('create tenant with owner login -> Saved, listed, toggle active', async ({ 
     await tapButton(page, page.getByRole('button', { name: 'Filters' }));
   }
   await search.fill(business);
-  await tapButton(page, page.getByRole('button', { name: /Search|Filter/ }).first());
+  // Click the filter form's submit button ("Filter"), not the
+  // "Filters" toggle — the regex .first() would match the toggle.
+  await tapButton(page, page.getByRole('button', { name: 'Filter', exact: true }));
   await expect(page.locator('body')).toContainText(business);
 });
 
