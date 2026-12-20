@@ -328,9 +328,18 @@
                     <td class="footer-col" style="width:66%">
                         <h3 class="footer-title">{{ $labels['terms_title'] }}</h3>
                         <p class="footer-terms">{{ $labels['terms_body'] }}</p>
+                        @if (filled($labels['bank_details'] ?? ''))
+                            <div style="margin-top:8px">
+                                <h3 class="footer-title">{{ $labels['bank_details_label'] ?? 'Bank Details' }}</h3>
+                                <p class="footer-terms" style="white-space:pre-line">{{ $labels['bank_details'] }}</p>
+                            </div>
+                        @endif
                     </td>
                     <td class="footer-col signatory" style="width:34%">
                         <p class="signatory-title">{{ $labels['signatory_prefix'] }} {{ $invoice->supplier_name ?? $tenant?->name }}</p>
+                        @if (filled($labels['signatory_name'] ?? ''))
+                            <p class="signatory-label" style="margin:6px 0 8px 0">{{ $labels['signatory_name'] }}</p>
+                        @endif
                         <div class="signatory-line"></div>
                         <p class="signatory-label">{{ $labels['signatory_label'] }}</p>
                     </td>

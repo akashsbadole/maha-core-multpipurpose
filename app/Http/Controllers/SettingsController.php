@@ -30,6 +30,14 @@ class SettingsController extends Controller
         $termsTitle = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_title');
         $termsBody = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_body');
         $signatoryLabel = InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_label');
+        $bankDetails = InvoiceThemeConfig::get($tenant, 'driving-school', 'bank_details');
+        $signatoryName = InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_name');
+
+        $fy = \App\Support\FinancialYear::label(now());
+        $seq = \App\Models\InvoiceSequence::where('fy', $fy)->first();
+        $nextSeq = ($seq?->last ?? 0) + 1;
+        $prefix = filled($tenant->invoice_prefix) ? strtoupper($tenant->invoice_prefix) : 'INV';
+        $nextNumberPreview = sprintf('%s/%s/%04d', $prefix, $fy, $nextSeq);
 
         return view('settings.edit', [
             'biz' => $tenant,
@@ -37,6 +45,10 @@ class SettingsController extends Controller
             'termsTitle' => $termsTitle,
             'termsBody' => $termsBody,
             'signatoryLabel' => $signatoryLabel,
+            'bankDetails' => $bankDetails,
+            'signatoryName' => $signatoryName,
+            'nextNumberPreview' => $nextNumberPreview,
+            'invoiceFy' => $fy,
         ]);
     }
 
@@ -85,6 +97,8 @@ class SettingsController extends Controller
             'terms_title' => ['nullable', 'string', 'max:100'],
             'terms_body' => ['nullable', 'string', 'max:2000'],
             'signatory_label' => ['nullable', 'string', 'max:100'],
+            'bank_details' => ['nullable', 'string', 'max:1000'],
+            'signatory_name' => ['nullable', 'string', 'max:120'],
         ]);
 
         $phone = null;
@@ -160,6 +174,12 @@ class SettingsController extends Controller
         }
         if (array_key_exists('signatory_label', $data) && $data['signatory_label'] !== null) {
             $themeConfig['driving-school']['signatory_label'] = $data['signatory_label'];
+        }
+        if (array_key_exists('bank_details', $data) && $data['bank_details'] !== null) {
+            $themeConfig['driving-school']['bank_details'] = $data['bank_details'];
+        }
+        if (array_key_exists('signatory_name', $data) && $data['signatory_name'] !== null) {
+            $themeConfig['driving-school']['signatory_name'] = $data['signatory_name'];
         }
         $biz->update(['invoice_theme_config' => $themeConfig]);
 

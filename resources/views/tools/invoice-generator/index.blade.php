@@ -132,7 +132,11 @@
 
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem">
                             <h3 class="ig-subhead" style="margin:0">Line items</h3>
-                            <button type="button" class="btn secondary" id="ig-add-row">+ Add item</button>
+                            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                                <button type="button" class="btn secondary" id="ig-save-items">Save items</button>
+                                <button type="button" class="btn secondary" id="ig-load-items">Load saved items</button>
+                                <button type="button" class="btn secondary" id="ig-add-row">+ Add item</button>
+                            </div>
                         </div>
                         <div class="table-scroll">
                             <table class="ig-items-table" id="ig-items-table">
@@ -191,7 +195,14 @@
                     <div class="ig-actions">
                         <button type="submit" class="btn lp-btn lp-btn-primary" formaction="{{ route('tools.invoice-generator.generate') }}" formtarget="_blank">Download PDF</button>
                         <button type="submit" class="btn secondary" id="ig-preview-btn" formaction="{{ route('tools.invoice-generator.preview') }}" formtarget="ig-preview-frame">Refresh preview</button>
-                        <span class="ig-muted">Free. No account. Your data is not stored on our servers.</span>
+                        <button type="button" class="btn secondary" id="ig-save-preset">Save business preset</button>
+                        <button type="button" class="btn secondary" id="ig-save-client">Save client</button>
+                        <button type="button" class="btn secondary" id="ig-load-client">Load client</button>
+                        <button type="button" class="btn secondary" id="ig-next-number">Next invoice no.</button>
+                        <button type="button" class="btn secondary" id="ig-whatsapp-share">WhatsApp share</button>
+                        <button type="button" class="btn secondary" id="ig-email-share">Email draft</button>
+                        <button type="button" class="btn secondary" id="ig-reset-draft">Reset sample data</button>
+                        <span class="ig-muted">Free. No account. Draft/preset saved only in this browser.</span>
                     </div>
                 </div>
 
@@ -363,8 +374,303 @@
     taxPctEl.addEventListener('input', recalc);
     currencyEl.addEventListener('input', recalc);
     taxLabelEl.addEventListener('change', function () { syncTaxLabel(); recalc(); });
+    const DRAFT_KEY = 'ig_free_invoice_draft_v1';
+    const PRESET_KEY = 'ig_free_invoice_preset_v1';
+    const CLIENTS_KEY = 'ig_free_invoice_clients_v1';
+    const ITEMS_KEY = 'ig_free_invoice_items_v1';
+    const SEQ_KEY = 'ig_free_invoice_seq_v1';
+    const hasServerErrors = {{ isset($errors) && $errors->any() ? 'true' : 'false' }};
+
+    function saveDraft() {
+        try {
+            const data = {};
+            form.querySelectorAll('input, textarea, select').forEach(function (el) {
+                if (!el.name || el.type === 'file' || el.type === 'submit' || el.type === 'button') return;
+                if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; return; }
+                data[el.name] = el.value;
+            });
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function restoreDraft() {
+        if (hasServerErrors) return false;
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            if (!data || typeof data !== 'object') return false;
+
+            // Restore simple fields first.
+            form.querySelectorAll('input, textarea, select').forEach(function (el) {
+                if (!el.name || el.type === 'file' || el.type === 'submit' || el.type === 'button') return;
+                if (el.type === 'radio') return;
+                if (!(el.name in data)) return;
+                if (el.name.startsWith('items[')) return;
+                el.value = data[el.name];
+            });
+
+            // Restore template.
+            if (data.template) {
+                const radio = form.querySelector('input[name="template"][value="' + CSS.escape(data.template) + '"]');
+                if (radio) radio.checked = true;
+            }
+
+            // Restore items.
+            const itemNames = Object.keys(data).filter(function (k) { return /^items\[\d+\]\[description\]$/.test(k); });
+            if (itemNames.length) {
+                body.innerHTML = '';
+                itemNames.forEach(function (k, i) {
+                    const idx = k.match(/^items\[(\d+)\]/)[1];
+                    const tr = document.createElement('tr');
+                    tr.className = 'ig-item-row';
+                    tr.innerHTML = ''
+                        + '<td><input name="items[' + i + '][description]" required maxlength="200" placeholder="Item description"></td>'
+                        + '<td><input name="items[' + i + '][qty]" type="number" step="0.01" min="0.01" required value="1" class="ig-qty"></td>'
+                        + '<td><input name="items[' + i + '][rate]" type="number" step="0.01" min="0" required value="0" class="ig-rate"></td>'
+                        + '<td class="right ig-amount">0.00</td>'
+                        + '<td class="right"><button type="button" class="ig-remove" aria-label="Remove item" title="Remove">&times;</button></td>';
+                    body.appendChild(tr);
+                    tr.querySelector('[name="items[' + i + '][description]"]').value = data['items[' + idx + '][description]'] || '';
+                    tr.querySelector('[name="items[' + i + '][qty]"]').value = data['items[' + idx + '][qty]'] || '1';
+                    tr.querySelector('[name="items[' + i + '][rate]"]').value = data['items[' + idx + '][rate]'] || '0';
+                });
+            }
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function applyPreset() {
+        try {
+            const raw = localStorage.getItem(PRESET_KEY);
+            if (!raw) return false;
+            const p = JSON.parse(raw);
+            if (!p || typeof p !== 'object') return false;
+            ['seller_name','seller_email','seller_phone','seller_address','seller_gstin','currency','tax_label','notes'].forEach(function (k) {
+                if (p[k] !== undefined) {
+                    const el = form.querySelector('[name="' + k + '"]');
+                    if (el) el.value = p[k];
+                }
+            });
+            return true;
+        } catch (e) { return false; }
+    }
+
+    const restored = restoreDraft();
+    if (!restored) { applyPreset(); }
     syncTaxLabel();
     recalc();
+
+    form.addEventListener('input', function () { saveDraft(); recalc(); });
+    form.addEventListener('change', function () { saveDraft(); });
+
+    document.getElementById('ig-reset-draft').addEventListener('click', function () {
+        localStorage.removeItem(DRAFT_KEY);
+        window.location.href = '{{ route('tools.invoice-generator') }}';
+    });
+
+    document.getElementById('ig-save-preset').addEventListener('click', function () {
+        const preset = {};
+        ['seller_name','seller_email','seller_phone','seller_address','seller_gstin','currency','tax_label','notes'].forEach(function (k) {
+            const el = form.querySelector('[name="' + k + '"]');
+            if (el) preset[k] = el.value;
+        });
+        localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
+        this.textContent = 'Preset saved';
+        const btn = this;
+        setTimeout(function(){ btn.textContent = 'Save business preset'; }, 1500);
+    });
+
+    function loadClients() {
+        try { return JSON.parse(localStorage.getItem(CLIENTS_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+    function saveClients(list) {
+        localStorage.setItem(CLIENTS_KEY, JSON.stringify(list.slice(0, 20)));
+    }
+    document.getElementById('ig-save-client').addEventListener('click', function () {
+        const client = {};
+        ['client_name','client_email','client_phone','client_address','client_gstin'].forEach(function (k) {
+            const el = form.querySelector('[name="' + k + '"]'); if (el) client[k] = el.value;
+        });
+        if (!client.client_name) { alert('Enter client name first.'); return; }
+        const list = loadClients().filter(function (c) { return c.client_name !== client.client_name; });
+        list.unshift(client);
+        saveClients(list);
+        this.textContent = 'Client saved';
+        const btn = this; setTimeout(function(){ btn.textContent = 'Save client'; }, 1500);
+    });
+    document.getElementById('ig-load-client').addEventListener('click', function () {
+        const list = loadClients();
+        if (!list.length) { alert('No saved clients yet. Fill client details and click Save client.'); return; }
+        const names = list.map(function (c, i) { return (i + 1) + '. ' + c.client_name; }).join('\n');
+        const pick = prompt('Select client number:\n' + names, '1');
+        const idx = parseInt(pick || '', 10) - 1;
+        if (!list[idx]) return;
+        Object.keys(list[idx]).forEach(function (k) {
+            const el = form.querySelector('[name="' + k + '"]'); if (el) el.value = list[idx][k];
+        });
+        saveDraft(); recalc();
+    });
+
+    function readItems() {
+        return Array.prototype.map.call(body.querySelectorAll('.ig-item-row'), function (row) {
+            return {
+                description: row.querySelector('[name*="[description]"]').value || '',
+                qty: row.querySelector('[name*="[qty]"]').value || '1',
+                rate: row.querySelector('[name*="[rate]"]').value || '0'
+            };
+        }).filter(function (it) { return it.description || parseFloat(it.rate) > 0; });
+    }
+    function loadItemSets() {
+        try { return JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]') || []; } catch (e) { return []; }
+    }
+    document.getElementById('ig-save-items').addEventListener('click', function () {
+        const items = readItems();
+        if (!items.length) { alert('Add at least one item first.'); return; }
+        const name = prompt('Name for this item set (e.g. Website package):', items[0].description || 'My items');
+        if (!name) return;
+        const list = loadItemSets().filter(function (s) { return s.name !== name; });
+        list.unshift({ name: name, items: items });
+        localStorage.setItem(ITEMS_KEY, JSON.stringify(list.slice(0, 20)));
+        this.textContent = 'Items saved';
+        const btn = this; setTimeout(function(){ btn.textContent = 'Save items'; }, 1500);
+    });
+    document.getElementById('ig-load-items').addEventListener('click', function () {
+        const list = loadItemSets();
+        if (!list.length) { alert('No saved item sets yet.'); return; }
+        const names = list.map(function (s, i) { return (i + 1) + '. ' + s.name + ' (' + s.items.length + ' items)'; }).join('\n');
+        const pick = prompt('Load item set number:\n' + names, '1');
+        const idx = parseInt(pick || '', 10) - 1;
+        if (!list[idx]) return;
+        body.innerHTML = '';
+        list[idx].items.forEach(function (item, i) {
+            const tr = document.createElement('tr');
+            tr.className = 'ig-item-row';
+            tr.innerHTML = ''
+                + '<td><input name="items[' + i + '][description]" required maxlength="200" placeholder="Item description"></td>'
+                + '<td><input name="items[' + i + '][qty]" type="number" step="0.01" min="0.01" required value="1" class="ig-qty"></td>'
+                + '<td><input name="items[' + i + '][rate]" type="number" step="0.01" min="0" required value="0" class="ig-rate"></td>'
+                + '<td class="right ig-amount">0.00</td>'
+                + '<td class="right"><button type="button" class="ig-remove" aria-label="Remove item" title="Remove">&times;</button></td>';
+            body.appendChild(tr);
+            tr.querySelector('[name="items[' + i + '][description]"]').value = item.description || '';
+            tr.querySelector('[name="items[' + i + '][qty]"]').value = item.qty || '1';
+            tr.querySelector('[name="items[' + i + '][rate]"]').value = item.rate || '0';
+        });
+        saveDraft(); recalc();
+    });
+
+    document.getElementById('ig-next-number').addEventListener('click', function () {
+        const el = form.querySelector('[name="invoice_number"]');
+        const cur = (el.value || '').trim();
+        const m = cur.match(/^(.*?)(\d+)(\D*)$/);
+        if (m) {
+            const next = String(parseInt(m[2], 10) + 1).padStart(m[2].length, '0');
+            el.value = m[1] + next + m[3];
+        } else {
+            el.value = cur ? cur + '-2' : 'INV-001';
+        }
+        try { localStorage.setItem(SEQ_KEY, el.value); } catch(e) {}
+        saveDraft();
+    });
+
+    function shareSummary() {
+        const inv = (form.querySelector('[name="invoice_number"]').value || 'Invoice').trim();
+        const client = (form.querySelector('[name="client_name"]').value || 'Customer').trim();
+        const seller = (form.querySelector('[name="seller_name"]').value || '').trim();
+        const due = (form.querySelector('[name="due_date"]').value || '').trim();
+        const total = totalEl.textContent || '';
+        let msg = 'Invoice ' + inv + ' from ' + seller + ' for ' + client + '. Total: ' + total + '.';
+        if (due) msg += ' Due: ' + due + '.';
+        msg += ' Generated via appixen.com';
+        return msg;
+    }
+
+    document.getElementById('ig-whatsapp-share').addEventListener('click', async function () {
+        const btn = this;
+        const msg = shareSummary();
+        const original = btn.textContent;
+        btn.textContent = 'Preparing PDF...';
+        btn.disabled = true;
+        try {
+            const formData = new FormData(form);
+            // Ensure selected template and current values are included (they are in the form).
+            const res = await fetch('{{ route('tools.invoice-generator.generate') }}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!res.ok) throw new Error('PDF generation failed');
+            const blob = await res.blob();
+            const inv = (form.querySelector('[name="invoice_number"]').value || 'invoice').trim() || 'invoice';
+            const fileName = inv.replace(/[^A-Za-z0-9._-]+/g, '-') + '.pdf';
+            const file = new File([blob], fileName, { type: 'application/pdf' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title: 'Invoice ' + inv,
+                    text: msg,
+                    files: [file]
+                });
+            } else {
+                // Fallback: download PDF, then open WhatsApp with text.
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = fileName;
+                document.body.appendChild(a); a.click(); a.remove();
+                URL.revokeObjectURL(url);
+                window.open('https://wa.me/?text=' + encodeURIComponent(msg + '\n\n(PDF downloaded — please attach it in WhatsApp.)'), '_blank', 'noopener');
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        } finally {
+            btn.textContent = original;
+            btn.disabled = false;
+        }
+    });
+
+    document.getElementById('ig-email-share').addEventListener('click', async function () {
+        const btn = this;
+        const original = btn.textContent;
+        btn.textContent = 'Preparing PDF...';
+        btn.disabled = true;
+        try {
+            const formData = new FormData(form);
+            const res = await fetch('{{ route('tools.invoice-generator.generate') }}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!res.ok) throw new Error('PDF generation failed');
+            const blob = await res.blob();
+            const inv = (form.querySelector('[name="invoice_number"]').value || 'invoice').trim() || 'invoice';
+            const fileName = inv.replace(/[^A-Za-z0-9._-]+/g, '-') + '.pdf';
+            const file = new File([blob], fileName, { type: 'application/pdf' });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: 'Invoice ' + inv, text: shareSummary(), files: [file] });
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = fileName;
+                document.body.appendChild(a); a.click(); a.remove();
+                URL.revokeObjectURL(url);
+                const subject = 'Invoice ' + inv;
+                const body = shareSummary() + '\n\nPDF downloaded — please attach it to this email.';
+                const email = (form.querySelector('[name="client_email"]').value || '').trim();
+                window.location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            const inv = (form.querySelector('[name="invoice_number"]').value || 'Invoice').trim();
+            const email = (form.querySelector('[name="client_email"]').value || '').trim();
+            window.location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('Invoice ' + inv) + '&body=' + encodeURIComponent(shareSummary());
+        } finally {
+            btn.textContent = original;
+            btn.disabled = false;
+        }
+    });
 
     // Refresh preview when template changes.
     form.querySelectorAll('input[name="template"]').forEach(function (r) {

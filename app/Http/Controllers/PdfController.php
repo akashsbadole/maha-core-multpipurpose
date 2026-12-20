@@ -11,6 +11,7 @@ use App\Support\Money;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
 class PdfController extends Controller
@@ -58,6 +59,22 @@ class PdfController extends Controller
         ], 'mr');
 
         return redirect()->away('https://wa.me/' . $invoice->party->phone . '?text=' . rawurlencode($text));
+    }
+
+    public function emailInvoice(Invoice $invoice, TenantContext $tenants): RedirectResponse
+    {
+        $invoice->loadMissing('party');
+
+        if (! PdfRenderer::available()) {
+            return back()->with('error', __('messages.pdf_unavailable'));
+        }
+
+        $url = URL::temporarySignedRoute('share.invoice', now()->addDays(self::LINK_DAYS), ['invoice' => $invoice->id]);
+        $subject = 'Invoice '.$invoice->number.' - '.$tenants->get()->name;
+        $body = "Hello {$invoice->party->name},\n\nPlease find your invoice {$invoice->number} for ".Money::inr($invoice->total_paise).".\n\nView/download PDF: {$url}\n\nThank you,\n".$tenants->get()->name;
+        $email = $invoice->party->email ?? '';
+
+        return redirect()->away('mailto:'.rawurlencode($email).'?subject='.rawurlencode($subject).'&body='.rawurlencode($body));
     }
 
     public function shareStatement(Party $party, LedgerService $ledger, TenantContext $tenants): RedirectResponse

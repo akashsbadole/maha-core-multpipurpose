@@ -1,11 +1,18 @@
 @extends('layouts.app')
 @section('title', $invoice->number)
 @section('content')
+@php $missingBiz = app(\App\Tenancy\TenantContext::class)->get()?->missingInvoiceProfileFields() ?? []; @endphp
+@if (!empty($missingBiz))
+    <div class="alert alert-warning no-print" style="margin-bottom:1rem">
+        Business profile incomplete ({{ implode(', ', $missingBiz) }}). <a href="{{ route('settings.edit') }}">Update settings</a> before sharing invoices.
+    </div>
+@endif
 <div class="actions no-print">
     <button class="btn" onclick="window.print()">{{ __('messages.print') }}</button>
     <a class="btn secondary" href="{{ route('invoices.pdf', $invoice) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a>
     @if ($invoice->party->phone)
         <form method="post" action="{{ route('invoices.share', $invoice) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_bill') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button></form>
+        <form method="post" action="{{ route('invoices.email', $invoice) }}" style="display:inline">@csrf<button class="btn secondary" type="submit">Email invoice</button></form>
     @endif
     <a class="btn secondary" href="{{ route('parties.show', $invoice->party) }}">{{ $invoice->party->name }}</a>
     @if ($invoice->status !== 'void')

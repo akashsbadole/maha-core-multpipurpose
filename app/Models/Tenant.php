@@ -51,4 +51,18 @@ class Tenant extends Model
     {
         return in_array($this->plan, ['basic', 'pro'], true);
     }
+
+    /**
+     * @return array<int, string>
+     */
+    public function missingInvoiceProfileFields(): array
+    {
+        $missing = [];
+        if (! filled($this->name)) $missing[] = 'Business name';
+        if (! filled($this->phone)) $missing[] = 'Phone';
+        if (! filled($this->address)) $missing[] = 'Address';
+        if (! filled($this->gstin)) $missing[] = 'GSTIN/Tax ID';
+        if (! filled($this->logo)) $missing[] = 'Logo';
+        return $missing;
+    }
 }

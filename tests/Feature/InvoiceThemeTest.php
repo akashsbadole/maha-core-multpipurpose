@@ -73,7 +73,7 @@ class InvoiceThemeTest extends TestCase
         $this->assertArrayHasKey('document_type', $defaults);
         $this->assertSame('Tax Invoice', $defaults['document_type']);
         $this->assertSame('₹', $defaults['currency_symbol']);
-        $this->assertSame('Total Value (No GST Charged Separately)', $defaults['total_value_label']);
+        $this->assertSame('Total Value', $defaults['total_value_label']);
     }
 
     public function test_theme_config_get_uses_tenant_override(): void
@@ -99,7 +99,7 @@ class InvoiceThemeTest extends TestCase
             ->assertDontSee('Composition Taxable Person, Not Eligible to Collect Tax on Supplies')
             ->assertSee('Billed To')
             ->assertSee('Minal Lengure')
-            ->assertSee('Total Value (No GST Charged Separately)')
+            ->assertSee('Total Value')
             ->assertSee('Amount in Words')
             ->assertSee('Four Thousand Rupees Only')
             ->assertSee('₹4,000.00');

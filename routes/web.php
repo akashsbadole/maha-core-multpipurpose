@@ -140,6 +140,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
     Route::middleware('permission:reports.summary')->group(function () {
         Route::get('/summary', [\App\Http\Controllers\SummaryController::class, 'index'])->name('summary.index');
+        Route::get('/reports/outstanding', [\App\Http\Controllers\ReportsController::class, 'outstanding'])->name('reports.outstanding');
+        Route::get('/reports/sales', [\App\Http\Controllers\ReportsController::class, 'sales'])->name('reports.sales');
+        Route::get('/reports/party-ledger', [\App\Http\Controllers\ReportsController::class, 'partyLedger'])->name('reports.party-ledger');
     });
 
     Route::middleware('permission:staff.manage')->group(function () {
@@ -185,6 +188,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 Route::middleware(['auth', 'tenant', 'permission:pdf.share'])->group(function () {
     Route::get('/invoices/{invoice}/pdf', [\App\Http\Controllers\PdfController::class, 'invoice'])->name('invoices.pdf');
     Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\PdfController::class, 'shareInvoice'])->name('invoices.share');
+    Route::post('/invoices/{invoice}/email', [\App\Http\Controllers\PdfController::class, 'emailInvoice'])->name('invoices.email');
     Route::get('/parties/{party}/statement/pdf', [\App\Http\Controllers\PdfController::class, 'statement'])->name('parties.statement.pdf');
     Route::post('/parties/{party}/statement/share', [\App\Http\Controllers\PdfController::class, 'shareStatement'])->name('parties.statement.share');
 });

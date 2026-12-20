@@ -3,10 +3,13 @@
 @section('content')
 <div class="inv-head">
     <h1>{{ __('summary.title') }} — {{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</h1>
-    <form method="get" class="no-print" style="display:flex;gap:.4rem;align-items:center">
+    <form method="get" class="no-print" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
         <input type="date" name="date" aria-label="{{ __('messages.date') }}" value="{{ $date }}" max="{{ now()->toDateString() }}" style="width:auto">
         <button class="btn secondary">{{ __('messages.search') }}</button>
         <a class="btn secondary" href="{{ route('summary.index') }}">{{ __('clinic.today') }}</a>
+        <a class="btn secondary" href="{{ route('reports.outstanding') }}">Outstanding</a>
+        <a class="btn secondary" href="{{ route('reports.sales') }}">Sales/Tax</a>
+        <a class="btn secondary" href="{{ route('reports.party-ledger') }}">Party ledger</a>
     </form>
 </div>
 

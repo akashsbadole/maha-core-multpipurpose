@@ -3,6 +3,15 @@
 @section('content')
 <h1>{{ __('messages.new_invoice') }}</h1>
 
+@php $missingBiz = app(\App\Tenancy\TenantContext::class)->get()?->missingInvoiceProfileFields() ?? []; @endphp
+@if (!empty($missingBiz))
+    <div class="card" style="border-color:#f5c2c7;background:#fff5f5;margin-bottom:1rem">
+        <strong>Complete business profile for better invoices:</strong>
+        <span class="muted">{{ implode(', ', $missingBiz) }} missing.</span>
+        <a href="{{ route('settings.edit') }}">Update settings</a>
+    </div>
+@endif
+
 <form class="card" method="post" action="{{ route('invoices.store') }}">
     @csrf
     @error('invoice')<p class="bad" role="alert">{{ $message }}</p>@enderror

@@ -27,6 +27,9 @@
             @if ($hasInvoices ?? false)
                 <p class="muted">{{ __('messages.invoice_prefix_hint') }}</p>
             @endif
+            @if (!empty($nextNumberPreview))
+                <p class="muted">Next invoice number ({{ $invoiceFy ?? '' }}): <strong>{{ $nextNumberPreview }}</strong></p>
+            @endif
         </div>
     </div>
     <label for="address">{{ __('messages.address') }}</label>
@@ -83,7 +86,15 @@
             <input id="signatory_label" name="signatory_label" maxlength="100" value="{{ old('signatory_label', $signatoryLabel ?? '') }}" @error('signatory_label') aria-invalid="true" @enderror>
             @error('signatory_label')<p class="bad" role="alert">{{ $message }}</p>@enderror
         </div>
+        <div style="min-width:260px">
+            <label for="signatory_name">Signatory name (printed)</label>
+            <input id="signatory_name" name="signatory_name" maxlength="120" value="{{ old('signatory_name', $signatoryName ?? '') }}" @error('signatory_name') aria-invalid="true" @enderror>
+            @error('signatory_name')<p class="bad" role="alert">{{ $message }}</p>@enderror
+        </div>
     </div>
+    <label for="bank_details">Bank / payment details (printed on invoice)</label>
+    <textarea id="bank_details" name="bank_details" rows="3" maxlength="1000" placeholder="Bank name, A/C no, IFSC, UPI..." @error('bank_details') aria-invalid="true" @enderror>{{ old('bank_details', $bankDetails ?? '') }}</textarea>
+    @error('bank_details')<p class="bad" role="alert">{{ $message }}</p>@enderror
     <div class="actions"><button class="btn">{{ __('messages.save') }}</button></div>
 </form>
 
