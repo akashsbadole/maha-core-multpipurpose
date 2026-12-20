@@ -12,6 +12,13 @@ class LocaleController extends Controller
         abort_unless(in_array($locale, ['mr', 'hi', 'en'], true), 404);
         $request->session()->put('locale', $locale);
 
-        return redirect()->back(fallback: route('dashboard'));
+        // Never follow an off-site Referer (open-redirect protection).
+        $previous = url()->previous();
+        $host = parse_url($previous, PHP_URL_HOST);
+        if (is_string($host) && strcasecmp($host, $request->getHost()) === 0) {
+            return redirect()->to($previous);
+        }
+
+        return redirect()->route('home');
     }
 }

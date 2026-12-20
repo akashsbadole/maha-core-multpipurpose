@@ -12,6 +12,7 @@
     @error('password')<p id="password-error" class="bad" role="alert">{{ $message }}</p>@enderror
     <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="remember" value="1" style="width:auto"> {{ __('messages.remember_me') }}</label>
     <div class="actions"><button class="btn">{{ __('messages.login') }}</button></div>
+    <p class="muted"><a href="{{ route('password.request') }}">{{ __('messages.forgot_password') }}</a></p>
     <p class="muted">{{ __('messages.no_account') }} <a href="{{ route('register') }}">{{ __('messages.register') }}</a></p>
 </form>
 @endsection

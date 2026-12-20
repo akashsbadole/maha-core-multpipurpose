@@ -2,6 +2,7 @@
 
 namespace App\Events\Models;
 
+use App\Support\Auditable;
 use App\Support\InvoiceCalculator;
 use App\Support\Money;
 use App\Tenancy\BelongsToTenant;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quote extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'events_quotes';
 

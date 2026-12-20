@@ -74,7 +74,7 @@ test.describe('Session (storageState)', () => {
     // destroys it server-side, so later projects must not reuse it.
     test.skip(testInfo.project.name !== 'chromium', 'single-use minted session: chromium only');
     await page.goto('/dashboard');
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Logout' }).click();
     await expect(page).toHaveURL(/\/login$/);
     // And the session is really gone: dashboard redirects to login again.
     await page.goto('/dashboard');

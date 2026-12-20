@@ -2,13 +2,14 @@
 
 namespace App\Society\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Complaint extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const CATEGORIES = ['plumbing', 'electrical', 'lift', 'security', 'cleaning', 'parking', 'other'];
     public const STATUSES = ['open', 'in_progress', 'resolved'];

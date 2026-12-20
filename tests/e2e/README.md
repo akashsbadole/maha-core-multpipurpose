@@ -33,6 +33,11 @@ Environment knobs: `PW_PORT` (default `8000`), `PW_BASE_URL` (external
 server instead of the managed `webServer`), `CI` (retries=2, HTML reporter
 with `open: 'never'`).
 
+`npm run test:e2e` runs the five projects one at a time through
+`tests/e2e/run-all.mjs` (chromium, firefox, webkit, mobile-chrome,
+mobile-safari). Each project invocation re-runs global-setup, so every
+project starts from its own fresh, seeded database.
+
 ## What happens before any test runs
 
 `playwright.config.js` starts `php artisan serve` on `PW_PORT` with
@@ -43,6 +48,8 @@ Laragon server already on the port would silently serve the dev DB).
 tenant and role-user fixtures + retail & agri fixtures + a throwaway logout user)
 and mints one `storageState` per role into `.auth/<role>.json`.
 Credentials live in `fixtures.js` (`ROLES`).
+Each project invocation (`run-all.mjs` loops over the projects) re-runs
+this setup, so no project sees another project's data.
 
 Two deliberate deviations from a naive setup, both forced by the app:
 
@@ -67,8 +74,9 @@ Two deliberate deviations from a naive setup, both forced by the app:
   **Never `waitForTimeout`.**
 - Every mutation test creates uniquely-named entities (see `suffix()` /
   `uniquePhone()` in `fixtures.js`). Tests must not assume an empty DB
-  or execution order: `workers: 1`, `fullyParallel: false` because all
-  projects share one SQLite file.
+  or execution order within a project: `workers: 1`,
+  `fullyParallel: false`. Each project runs with its own fresh database
+  (see `run-all.mjs`).
 - Native `confirm()` dialogs: call `acceptDialogs(page)` before clicking
   destructive buttons.
 - The logout spec uses a dedicated throwaway user: logout destroys the

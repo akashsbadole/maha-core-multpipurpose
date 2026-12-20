@@ -2,12 +2,13 @@
 
 namespace App\Society\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class ChargeHead extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const TYPES = ['fixed', 'per_sqft'];
 

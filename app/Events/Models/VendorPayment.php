@@ -2,6 +2,7 @@
 
 namespace App\Events\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Models\Payable;
 use App\Tenancy\BelongsToTenant;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VendorPayment extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'events_vendor_payments';
 

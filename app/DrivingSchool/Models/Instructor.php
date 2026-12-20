@@ -2,6 +2,7 @@
 
 namespace App\DrivingSchool\Models;
 
+use App\Support\Auditable;
 use App\Models\User;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Instructor extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'driving_instructors';
 

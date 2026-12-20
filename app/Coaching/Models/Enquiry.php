@@ -2,6 +2,7 @@
 
 namespace App\Coaching\Models;
 
+use App\Support\Auditable;
 use App\Support\Phone;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Enquiry extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'coaching_enquiries';
 

@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InvoiceAdjustment extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const REASONS = ['discount', 'write_off', 'cancellation', 'loyalty', 'scholarship', 'cash_discount', 'correction'];
 

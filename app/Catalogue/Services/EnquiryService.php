@@ -35,8 +35,12 @@ class EnquiryService
 
     public function submitPublic(Entry $entry, array $data): Enquiry
     {
-        return Enquiry::create([
-            'tenant_id' => $entry->tenant_id,
+        // Public catalogue visitors have no authenticated tenant; run the insert
+        // inside the entry's tenant context so the tenancy hook forces the right tenant_id.
+        $tenant = Tenant::findOrFail($entry->tenant_id);
+
+        return app(TenantContext::class)->run($tenant, fn () => Enquiry::create([
+            'tenant_id' => $tenant->id,
             'catalogue_entry_id' => $entry->id,
             'entry_title' => $entry->profile_name,
             'source' => 'public_form',
@@ -45,12 +49,12 @@ class EnquiryService
             'phone' => Phone::normalize($data['phone']) ?? $data['phone'],
             'message' => $data['message'],
             'status' => 'new',
-        ]);
+        ]));
     }
 
     public function submitGeneral(Tenant $tenant, array $data): Enquiry
     {
-        return Enquiry::create([
+        return app(TenantContext::class)->run($tenant, fn () => Enquiry::create([
             'tenant_id' => $tenant->id,
             'catalogue_entry_id' => null,
             'entry_title' => null,
@@ -60,7 +64,7 @@ class EnquiryService
             'phone' => Phone::normalize($data['phone']) ?? $data['phone'],
             'message' => $data['message'],
             'status' => 'new',
-        ]);
+        ]));
     }
 
     public function convert(Enquiry $enquiry): Party

@@ -16,9 +16,14 @@ test('create platform user -> listed -> toggle active -> delete', async ({ page 
   await page.getByLabel('Role').selectOption('staff');
   // A tenant is required for non-super-admin roles. Option labels include
   // the business type suffix, so select by contained text.
-  const tenantValue = await page.locator('#tenant_id').evaluate((sel) =>
-    [...sel.options].find((o) => o.text.includes('Demo Retail Store'))?.value,
-  );
+  const tenantValue = await page.locator('#tenant_id').evaluate((sel) => {
+    // Any real tenant satisfies the staff-role requirement; prefer the
+    // seeded Demo Retail Store when present.
+    return (
+      [...sel.options].find((o) => o.text.includes('Demo Retail Store'))?.value
+      ?? [...sel.options].find((o) => o.value !== '')?.value
+    );
+  });
   await page.locator('#tenant_id').selectOption(tenantValue);
   await page.getByLabel('New password').fill('user-pass-123');
   await page.getByLabel('Confirm password').fill('user-pass-123');
@@ -42,9 +47,14 @@ test('validation: duplicate phone is rejected', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill(`E2E Dup User ${suffix()}`);
   await page.getByLabel('Mobile number').fill('9000000101'); // seeded retail owner
   await page.getByLabel('Role').selectOption('staff');
-  const tenantValue = await page.locator('#tenant_id').evaluate((sel) =>
-    [...sel.options].find((o) => o.text.includes('Demo Retail Store'))?.value,
-  );
+  const tenantValue = await page.locator('#tenant_id').evaluate((sel) => {
+    // Any real tenant satisfies the staff-role requirement; prefer the
+    // seeded Demo Retail Store when present.
+    return (
+      [...sel.options].find((o) => o.text.includes('Demo Retail Store'))?.value
+      ?? [...sel.options].find((o) => o.value !== '')?.value
+    );
+  });
   await page.locator('#tenant_id').selectOption(tenantValue);
   await page.getByLabel('New password').fill('user-pass-123');
   await page.getByLabel('Confirm password').fill('user-pass-123');

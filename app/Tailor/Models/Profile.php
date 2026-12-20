@@ -2,6 +2,7 @@
 
 namespace App\Tailor\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Profile extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'tailor_profiles';
 

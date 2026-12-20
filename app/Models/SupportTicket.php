@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Support\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupportTicket extends Model
 {
+    use Auditable;
+
     public const CATEGORIES = ['general', 'billing', 'bug', 'how_to', 'account'];
 
     public const PRIORITIES = ['low', 'normal', 'high'];

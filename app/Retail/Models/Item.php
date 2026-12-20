@@ -2,12 +2,13 @@
 
 namespace App\Retail\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const UNITS = ['pcs', 'kg', 'litre', 'box', 'dozen', 'metre'];
 

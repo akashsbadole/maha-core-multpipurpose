@@ -2,6 +2,7 @@
 
 namespace App\Transport\Models;
 
+use App\Support\Auditable;
 use App\Models\Payable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TripExpense extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'transport_expenses';
 

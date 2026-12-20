@@ -2,15 +2,21 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
+use App\Support\Auditable;
+use App\Support\Email;
 use App\Support\Permissions;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use Auditable, HasFactory, Notifiable;
 
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
@@ -40,6 +46,45 @@ class User extends Authenticatable
             'permissions' => 'array',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (User $user): void {
+            if (! $user->isDirty('email')) {
+                return;
+            }
+
+            $oldEmail = $user->getOriginal('email');
+            if (! is_string($oldEmail) || $oldEmail === '') {
+                return;
+            }
+
+            try {
+                $table = (string) config('auth.passwords.users.table', 'password_reset_tokens');
+                DB::table($table)->where('email', $oldEmail)->delete();
+            } catch (Throwable) {
+                // Token cleanup is best-effort and must not block the save.
+            }
+        });
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => Email::normalize($value),
+        );
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        // Inactive accounts must never receive a reset link, even though the
+        // broker looked them up; the controller still answers generically.
+        if (! $this->is_active || blank($this->email)) {
+            return;
+        }
+
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     public function isSuperAdmin(): bool

@@ -156,4 +156,7 @@ return [
     'guard_sole_owner_delete' => 'You cannot delete the sole owner of this business. Transfer ownership first.',
     'guard_sole_owner_demote' => 'You cannot demote the sole owner of this business. Transfer ownership to another user first.',
     'guard_owner_delete' => 'You cannot delete a tenant owner. Transfer ownership to another user first.',
+
+    'nav_audit' => 'Audit log',
+    'audit_title' => 'Audit log',
 ];

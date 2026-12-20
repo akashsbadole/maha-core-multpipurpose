@@ -121,10 +121,10 @@ Demo data (local/testing only): `php artisan demo:seed` → logins `919000000101
   Add a cron entry: `* * * * * php /path/to/artisan schedule:run`
 
 ## Known limitations (MVP)
-- No "forgot password" for the owner (it needs SMS/WhatsApp OTP): every user can change their own password at `/account/password`, and the owner resets staff passwords.
+- Password reset is self-service via e-mail (optional account e-mail) using Laravel's password broker; configure real `MAIL_*` in production. Phone stays the login identifier. Every user can also change their own password at `/account/password`, and the owner resets staff passwords.
 - Cannot void an invoice that has payments (paid/partial invoices can only have due date/notes edited); no credit notes.
 - No subscription billing; `plan` / `trial_ends_at` are stored but not enforced.
-- Super admin panel has no audit log of admin actions.
+- Audit log (tenant `/audit`, platform `/admin/audit`) records model changes and login/logout/password events; secrets are redacted.
 
 ## Module 1: Housing society (`app/Society`, `routes/society.php`)
 Available to tenants registered with business type *Housing society* (others get a 404).
@@ -210,7 +210,7 @@ Available to tenants registered with business type *Clinic* (others get a 404). 
 
 **Patient data is sensitive personal data.** Before real use: serve the app over HTTPS only, restrict who gets a login,
 take regular encrypted backups, and get advice on your obligations under India's Digital Personal Data Protection Act.
-This MVP has no audit log, role-based access or per-doctor separation.
+This MVP has no per-doctor separation; access follows the standard tenant roles/permissions and the app-level audit log.
 
 Not built yet (deliberately, MVP): multiple doctors and per-doctor schedules, time-slot conflict checks, medicine
 database/auto-complete, lab-report and file uploads, doctor registration number and signature on the prescription,

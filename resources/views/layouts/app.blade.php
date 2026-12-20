@@ -190,6 +190,12 @@
                     <span>{{ __('settings.title') }}</span>
                 </a>
             @endif
+            @if (auth()->user()?->hasPermission('settings.manage'))
+                <a class="app-side-link" href="{{ route('audit.index') }}" @if (request()->routeIs('audit.index')) aria-current="page" @endif>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+                    <span>{{ __('messages.audit_log') }}</span>
+                </a>
+            @endif
             @php
                 $supportUnread = \Illuminate\Support\Facades\Schema::hasTable('support_tickets') && isset($tenant->id) ? app(\App\Services\SupportService::class)->tenantUnreadCount((int) $tenant->id) : 0;
                 $catalogNew = \Illuminate\Support\Facades\Schema::hasTable('catalogue_enquiries') && isset($tenant->id) ? \App\Catalogue\Models\Enquiry::where('status', 'new')->count() : 0;

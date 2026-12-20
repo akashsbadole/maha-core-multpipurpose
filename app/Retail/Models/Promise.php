@@ -2,6 +2,7 @@
 
 namespace App\Retail\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** "Customer promised to pay on this date" — the core of udhari follow-up. */
 class Promise extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const STATUS_PENDING = 'pending';
 

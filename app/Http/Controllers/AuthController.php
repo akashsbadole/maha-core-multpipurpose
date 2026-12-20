@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AuditLogger;
+use App\Support\Email;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +24,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, AuditLogger $audit): RedirectResponse
     {
         $request->validate(['phone' => ['required', 'string'], 'password' => ['required', 'string']]);
 
@@ -37,11 +40,14 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['phone' => __('messages.auth_inactive')]);
         }
 
-        Auth::user()->update(['last_login_at' => now()]);
+        $user = Auth::user();
+        $user->update(['last_login_at' => now()]);
 
         $request->session()->regenerate();
 
-        if (Auth::user()->isSuperAdmin()) {
+        $audit->record(AuditLog::EVENT_LOGIN, $user);
+
+        if ($user->isSuperAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -53,7 +59,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(Request $request, AuditLogger $audit): RedirectResponse
     {
         $phone = Phone::normalize($request->input('phone'));
         if ($phone === null) {
@@ -61,11 +67,15 @@ class AuthController extends Controller
         }
         $request->merge(['phone' => $phone]);
 
+        $rawEmail = $request->input('email');
+        $request->merge(['email' => is_string($rawEmail) ? Email::normalize($rawEmail) : $rawEmail]);
+
         $data = $request->validate([
             'business_name' => ['required', 'string', 'max:120'],
             'business_type' => ['required', Rule::in(Tenant::TYPES)],
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'unique:users,phone'],
+            'email' => ['nullable', 'email', 'max:120', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -82,6 +92,7 @@ class AuthController extends Controller
                 'tenant_id' => $tenant->id,
                 'name' => $data['name'],
                 'phone' => $data['phone'],
+                'email' => $data['email'] ?? null,
                 'role' => 'owner',
                 'password' => $data['password'],
             ]);
@@ -90,11 +101,17 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $audit->record(AuditLog::EVENT_LOGIN, $user);
+
         return redirect()->route('dashboard');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request, AuditLogger $audit): RedirectResponse
     {
+        if (Auth::user() !== null) {
+            $audit->record(AuditLog::EVENT_LOGOUT, Auth::user());
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -47,4 +47,8 @@ return [
     'back_to_settings' => 'Back to settings',
     'logo' => 'Business logo (invoice header)',
     'clear_logo' => 'Remove logo',
+
+    'account_email' => 'Account e-mail',
+    'account_email_help' => 'This e-mail is used only for password reset. Your mobile number stays your login.',
+    'save_email' => 'Save e-mail',
 ];

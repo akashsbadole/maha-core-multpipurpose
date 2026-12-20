@@ -2,17 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\Tenant;
+use App\Services\AuditLogger;
+use App\Support\Email;
 use App\Support\Gstin;
 use App\Support\IndianStates;
 use App\Support\InvoiceThemeConfig;
 use App\Support\Phone;
+use App\Support\UserSessions;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -39,6 +45,30 @@ class SettingsController extends Controller
         return view('account.password', ['user' => Auth::user()]);
     }
 
+    public function updateEmail(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        $rawEmail = $request->input('email');
+        $email = is_string($rawEmail) ? Email::normalize($rawEmail) : $rawEmail;
+        $request->merge(['email' => $email]);
+
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages(['current_password' => __('settings.current_password_wrong')]);
+        }
+
+        $newEmail = $data['email'] ?? null;
+        if ($user->email !== $newEmail) {
+            $user->update(['email' => $newEmail]);
+        }
+
+        return back()->with('status', __('messages.saved'));
+    }
+
     public function update(Request $request, TenantContext $tenants): RedirectResponse
     {
         $data = $request->validate([
@@ -47,7 +77,7 @@ class SettingsController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
             'invoice_prefix' => ['required_unless:theme_only,1', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
-            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'clear_logo' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
             'whatsapp_token' => ['nullable', 'string', 'max:1000'],
@@ -136,7 +166,7 @@ class SettingsController extends Controller
         return redirect()->route('settings.edit')->with('status', __('messages.saved'));
     }
 
-    public function password(Request $request): RedirectResponse
+    public function password(Request $request, AuditLogger $audit): RedirectResponse
     {
         $data = $request->validate([
             'current_password' => ['required', 'string'],
@@ -149,7 +179,15 @@ class SettingsController extends Controller
             throw ValidationException::withMessages(['current_password' => __('settings.current_password_wrong')]);
         }
 
-        $user->update(['password' => $data['password']]);
+        $user->forceFill([
+            'password' => $data['password'],
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        UserSessions::forgetUser($user->id, $request->session()->getId());
+        $request->session()->regenerate();
+
+        $audit->record(AuditLog::EVENT_PASSWORD_CHANGED, $user);
 
         return back()->with('status', __('settings.password_changed'));
     }

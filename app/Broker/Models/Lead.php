@@ -2,6 +2,7 @@
 
 namespace App\Broker\Models;
 
+use App\Support\Auditable;
 use App\Support\Phone;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Lead extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'broker_leads';
 

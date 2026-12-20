@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AuditLogger;
+use App\Support\Email;
 use App\Support\Permissions;
 use App\Support\Phone;
+use App\Support\UserSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -105,10 +109,11 @@ class AdminUserController extends Controller
         return view('admin.users.edit', array_merge(['user' => $user], $this->formData()));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(Request $request, User $user, AuditLogger $audit): RedirectResponse
     {
         $data = $this->validateUser($request, $user, false);
         $newIsActive = $request->boolean('is_active');
+        $passwordChanged = filled($data['password'] ?? null);
         $isDeactivating = $user->is_active && ! $newIsActive;
         $isSelf = $user->id === auth()->id();
 
@@ -143,7 +148,7 @@ class AdminUserController extends Controller
             throw ValidationException::withMessages(['tenant_id' => __('admin.tenant_required')]);
         }
 
-        DB::transaction(function () use ($request, $user, $data, $newIsActive, $isDeactivating) {
+        DB::transaction(function () use ($request, $user, $data, $newIsActive, $isDeactivating, $passwordChanged, $audit) {
             if ($data['role'] === User::ROLE_OWNER && $data['tenant_id'] !== null) {
                 $this->transferOwnership((int) $data['tenant_id'], $user->id);
             }
@@ -158,14 +163,22 @@ class AdminUserController extends Controller
                 'permissions' => $this->resolvePermissions($request, $data, $user),
             ];
 
-            if (filled($data['password'] ?? null)) {
+            if ($passwordChanged) {
                 $attributes['password'] = $data['password'];
             }
 
-            $user->update($attributes);
+            $user->fill($attributes);
+            if ($isDeactivating || $passwordChanged) {
+                $user->forceFill(['remember_token' => Str::random(60)]);
+            }
+            $user->save();
 
-            if ($isDeactivating) {
-                $this->deleteSessions($user->id);
+            if ($isDeactivating || $passwordChanged) {
+                UserSessions::forgetUser($user->id);
+            }
+
+            if ($passwordChanged) {
+                $audit->record(AuditLog::EVENT_ADMIN_PASSWORD_RESET, $user);
             }
         });
 
@@ -179,7 +192,7 @@ class AdminUserController extends Controller
         }
 
         DB::transaction(function () use ($user) {
-            $this->deleteSessions($user->id);
+            UserSessions::forgetUser($user->id);
             $user->delete();
         });
 
@@ -195,25 +208,33 @@ class AdminUserController extends Controller
         }
 
         DB::transaction(function () use ($user, $deactivating) {
-            $user->update(['is_active' => ! $deactivating]);
-
             if ($deactivating) {
-                $this->deleteSessions($user->id);
+                $user->forceFill([
+                    'is_active' => false,
+                    'remember_token' => Str::random(60),
+                ])->save();
+                UserSessions::forgetUser($user->id);
+            } else {
+                $user->update(['is_active' => true]);
             }
         });
 
         return back()->with('status', __('messages.saved'));
     }
 
-    public function resetPassword(Request $request, User $user): RedirectResponse
+    public function resetPassword(Request $request, User $user, AuditLogger $audit): RedirectResponse
     {
         $data = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        DB::transaction(function () use ($user, $data) {
-            $user->update(['password' => $data['password']]);
-            $this->deleteSessions($user->id);
+        DB::transaction(function () use ($user, $data, $audit) {
+            $user->forceFill([
+                'password' => $data['password'],
+                'remember_token' => Str::random(60),
+            ])->save();
+            UserSessions::forgetUser($user->id);
+            $audit->record(AuditLog::EVENT_ADMIN_PASSWORD_RESET, $user);
         });
 
         return back()->with('status', __('settings.password_changed'));
@@ -230,6 +251,9 @@ class AdminUserController extends Controller
         }
         $request->merge(['phone' => $phone]);
 
+        $rawEmail = $request->input('email');
+        $request->merge(['email' => is_string($rawEmail) ? Email::normalize($rawEmail) : $rawEmail]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', Rule::unique('users', 'phone')->ignore($user?->id)],
@@ -245,7 +269,7 @@ class AdminUserController extends Controller
             'permissions_submitted' => ['nullable'],
         ]);
 
-        $data['email'] = filled($data['email'] ?? null) ? trim($data['email']) : null;
+        $data['email'] = $data['email'] ?? null;
         $data['tenant_id'] = $data['role'] === User::ROLE_SUPER_ADMIN
             ? null
             : (isset($data['tenant_id']) ? (int) $data['tenant_id'] : null);
@@ -329,13 +353,6 @@ class AdminUserController extends Controller
         }
 
         return null;
-    }
-
-    private function deleteSessions(int $userId): void
-    {
-        if (Schema::hasTable('sessions')) {
-            DB::table('sessions')->where('user_id', $userId)->delete();
-        }
     }
 
     /**

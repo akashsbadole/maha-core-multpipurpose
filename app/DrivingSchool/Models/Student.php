@@ -2,6 +2,7 @@
 
 namespace App\DrivingSchool\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'driving_students';
 

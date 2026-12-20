@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class PayablePayment extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const KIND_PAYABLE = 'payable';
     public const KIND_REFUND = 'refund';

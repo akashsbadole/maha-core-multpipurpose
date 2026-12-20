@@ -2,6 +2,7 @@
 
 namespace App\Agri\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Support\Phone;
 use App\Tenancy\BelongsToTenant;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FarmerProfile extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'agri_profiles';
 

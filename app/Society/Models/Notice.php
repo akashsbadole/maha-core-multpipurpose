@@ -2,12 +2,13 @@
 
 namespace App\Society\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Notice extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $fillable = ['title', 'body', 'posted_on', 'pinned'];
 

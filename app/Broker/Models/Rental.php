@@ -2,6 +2,7 @@
 
 namespace App\Broker\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Rental extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'broker_rentals';
 

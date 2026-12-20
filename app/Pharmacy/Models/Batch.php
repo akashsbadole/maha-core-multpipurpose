@@ -2,13 +2,14 @@
 
 namespace App\Pharmacy\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Batch extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $fillable = ['product_id', 'batch_no', 'expiry_date', 'mrp_paise', 'purchase_paise', 'qty_in_stock'];
 

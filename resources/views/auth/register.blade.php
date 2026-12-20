@@ -21,6 +21,10 @@
     <label for="phone">{{ __('messages.phone') }}</label>
     <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" value="{{ old('phone') }}" required @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
     @error('phone')<p id="phone-error" class="bad" role="alert">{{ $message }}</p>@enderror
+    <label for="email">{{ __('messages.email_optional') }}</label>
+    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" maxlength="120" aria-describedby="email-hint @error('email') email-error @enderror" @error('email') aria-invalid="true" @enderror>
+    <p id="email-hint" class="muted">{{ __('messages.email_hint') }}</p>
+    @error('email')<p id="email-error" class="bad" role="alert">{{ $message }}</p>@enderror
     <label for="password">{{ __('messages.password') }}</label>
     <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
     @error('password')<p id="password-error" class="bad" role="alert">{{ $message }}</p>@enderror

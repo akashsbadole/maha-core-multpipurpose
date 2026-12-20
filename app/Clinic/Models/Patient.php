@@ -2,6 +2,7 @@
 
 namespace App\Clinic\Models;
 
+use App\Support\Auditable;
 use App\Clinic\Support\PatientAge;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Patient extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const SEX = ['male', 'female', 'other'];
 

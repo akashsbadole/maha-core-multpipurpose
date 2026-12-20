@@ -2,6 +2,7 @@
 
 namespace App\Agri\Models;
 
+use App\Support\Auditable;
 use App\Models\Invoice;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CreditSale extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'agri_credit_sales';
 

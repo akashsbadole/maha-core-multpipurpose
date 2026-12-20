@@ -110,7 +110,7 @@ class ProjectController extends Controller
             'spent_on' => ['required', 'date'],
             'paid_now' => ['nullable', 'numeric', 'min:0'],
             'method' => ['nullable', Rule::in(Payment::METHODS)],
-            'bill_photo' => ['nullable', 'file', 'max:10240'],
+            'bill_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
         ]);
 
         try {
@@ -192,7 +192,7 @@ class ProjectController extends Controller
             'on_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'photos' => ['nullable', 'array'],
-            'photos.*' => ['file', 'max:10240'],
+            'photos.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
         ]);
 
         $service->store($project, $data['on_date'], $data['notes'] ?? null, $request->file('photos', []));

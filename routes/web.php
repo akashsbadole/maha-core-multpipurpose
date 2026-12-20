@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceThemeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PartyController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:6,1')->name('password.update');
 });
 
 Route::middleware(['auth', 'tenant'])->group(function () {
@@ -117,6 +124,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('/account/password', [\App\Http\Controllers\SettingsController::class, 'passwordForm'])->name('account.password.edit');
     Route::post('/account/password', [\App\Http\Controllers\SettingsController::class, 'password'])
         ->middleware('throttle:6,1')->name('account.password');
+    Route::post('/account/email', [\App\Http\Controllers\SettingsController::class, 'updateEmail'])
+        ->middleware('throttle:10,1')->name('account.email');
 
     Route::middleware('permission:settings.manage')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'edit'])->name('settings.edit');
@@ -124,6 +133,8 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
         Route::get('/settings/invoice-theme', [InvoiceThemeController::class, 'edit'])->name('invoice-theme.edit');
         Route::put('/settings/invoice-theme', [InvoiceThemeController::class, 'update'])->name('invoice-theme.update');
+
+        Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
     });
 
     Route::middleware('permission:reports.summary')->group(function () {

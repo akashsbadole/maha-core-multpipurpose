@@ -2,6 +2,7 @@
 
 namespace App\Dairy\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Models\Payable;
 use App\Tenancy\BelongsToTenant;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cycle extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'dairy_cycles';
 

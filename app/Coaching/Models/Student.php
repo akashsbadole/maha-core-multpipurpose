@@ -2,6 +2,7 @@
 
 namespace App\Coaching\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Support\Phone;
 use App\Tenancy\BelongsToTenant;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'coaching_students';
 

@@ -2,13 +2,14 @@
 
 namespace App\DrivingSchool\Models;
 
+use App\Support\Auditable;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LicenseMilestone extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const KINDS = ['learner', 'permanent'];
     public const STATUSES = ['not_started', 'in_progress', 'completed'];

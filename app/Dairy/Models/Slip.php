@@ -2,6 +2,7 @@
 
 namespace App\Dairy\Models;
 
+use App\Support\Auditable;
 use App\Models\Invoice;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Slip extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'dairy_slips';
 

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Support\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Reachable only through its (tenant-scoped) invoice. */
 class InvoiceItem extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'description', 'hsn_sac_code', 'qty', 'unit', 'rate_paise', 'mrp_paise', 'gst_rate',
         'amount_paise', 'tax_paise', 'cgst_paise', 'sgst_paise', 'igst_paise',

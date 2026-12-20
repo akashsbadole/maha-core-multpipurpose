@@ -2,6 +2,7 @@
 
 namespace App\Builder\Models;
 
+use App\Support\Auditable;
 use App\Models\Invoice;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RunningBill extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'builder_running_bills';
 

@@ -2,6 +2,7 @@
 
 namespace App\DrivingSchool\Models;
 
+use App\Support\Auditable;
 use App\Models\User;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LessonAttendance extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     public const STATUS_ATTENDED = 'attended';
     public const STATUS_ABSENT = 'absent';

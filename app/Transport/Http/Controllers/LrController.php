@@ -89,7 +89,7 @@ class LrController extends Controller
     public function pod(Request $request, Lr $lr): RedirectResponse
     {
         $data = $request->validate([
-            'pod_photo' => ['required', 'file', 'max:10240'],
+            'pod_photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
         ]);
 
         $path = $request->file('pod_photo')->store('transport/pod', 'local');

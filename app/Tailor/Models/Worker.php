@@ -2,6 +2,7 @@
 
 namespace App\Tailor\Models;
 
+use App\Support\Auditable;
 use App\Support\Phone;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Worker extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $table = 'tailor_workers';
 

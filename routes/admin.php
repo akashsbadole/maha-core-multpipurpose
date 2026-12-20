@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminTenantController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ErrorController;
 use App\Http\Controllers\Admin\SupportController;
@@ -41,4 +42,6 @@ Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->gro
     Route::get('/errors', [ErrorController::class, 'index'])->name('errors.index');
     Route::get('/errors/{error}', [ErrorController::class, 'show'])->name('errors.show');
     Route::put('/errors/{error}', [ErrorController::class, 'update'])->name('errors.update');
+
+    Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
 });

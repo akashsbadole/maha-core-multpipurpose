@@ -60,8 +60,12 @@ class PublicShareController extends Controller
         $from = (string) request()->query('from', today()->startOfMonth()->toDateString());
         $to = (string) request()->query('to', today()->toDateString());
         // Clamp absurd ranges so a shared link cannot force a huge render.
-        $fromDate = \Illuminate\Support\Carbon::parse($from);
-        $toDate = \Illuminate\Support\Carbon::parse($to);
+        try {
+            $fromDate = \Illuminate\Support\Carbon::parse($from);
+            $toDate = \Illuminate\Support\Carbon::parse($to);
+        } catch (\Throwable) {
+            abort(404);
+        }
         if ($toDate->diffInDays($fromDate) > 366) {
             $fromDate = $toDate->copy()->subDays(366);
             $from = $fromDate->toDateString();

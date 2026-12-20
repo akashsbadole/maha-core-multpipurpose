@@ -2,6 +2,7 @@
 
 namespace App\Pharmacy\Models;
 
+use App\Support\Auditable;
 use App\Models\Party;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Refill extends Model
 {
-    use BelongsToTenant;
+    use Auditable, BelongsToTenant;
 
     protected $fillable = ['party_id', 'product_id', 'due_on', 'status', 'reminded_at'];
 
