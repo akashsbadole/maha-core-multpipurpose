@@ -26,6 +26,14 @@
             </select>
         </div>
         <div>
+            <label for="document_type">Document type</label>
+            <select id="document_type" name="document_type">
+                @foreach (['invoice' => 'Tax Invoice', 'estimate' => 'Estimate / Quotation', 'proforma' => 'Proforma Invoice'] as $val => $label)
+                    <option value="{{ $val }}" @selected(old('document_type', 'invoice') === $val)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label for="issue_date">{{ __('messages.issue_date') }}</label>
             <input id="issue_date" type="date" name="issue_date" value="{{ old('issue_date', now()->toDateString()) }}" required>
         </div>
@@ -81,7 +89,31 @@
             <tbody></tbody>
         </table>
     </div>
-    <div class="actions"><button type="button" id="addLine" class="btn secondary">+ {{ __('messages.add_line') }}</button></div>
+    <div class="actions" style="gap:.75rem;align-items:end;flex-wrap:wrap">
+        <button type="button" id="addLine" class="btn secondary">+ {{ __('messages.add_line') }}</button>
+        @if (!empty($itemPresets) && $itemPresets->count())
+            <div style="min-width:260px">
+                <label for="itemPreset">Item preset</label>
+                <select id="itemPreset">
+                    <option value="">Select saved item...</option>
+                    @foreach ($itemPresets as $it)
+                        <option value="{{ $it->id }}"
+                            data-description="{{ e($it->description ?: $it->name) }}"
+                            data-hsn="{{ e($it->hsn_sac_code ?? '') }}"
+                            data-unit="{{ e($it->unit ?? 'nos') }}"
+                            data-rate="{{ \App\Support\Money::fromPaise($it->rate_paise) }}"
+                            data-gst="{{ $it->gst_percent }}">
+                            {{ $it->name }} (₹{{ \App\Support\Money::fromPaise($it->rate_paise) }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="button" id="applyItemPreset" class="btn secondary">Add preset to line</button>
+        @endif
+        @can('settings.manage')
+            <a class="btn secondary" href="{{ route('items.index') }}">Manage items</a>
+        @endcan
+    </div>
 
     <table class="totals" aria-live="polite" role="status">
         <tr><th scope="row">{{ __('messages.subtotal') }}</th><td class="right" id="t-sub">0.00</td></tr>
@@ -203,5 +235,31 @@
 
     initial.forEach(addRow);
 })();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('applyItemPreset');
+    const sel = document.getElementById('itemPreset');
+    if (!btn || !sel) return;
+    btn.addEventListener('click', function () {
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+        const rows = document.querySelectorAll('#lines tr');
+        let row = rows[rows.length - 1];
+        const desc = row ? row.querySelector('input[name*="[description]"]') : null;
+        if (desc && desc.value.trim() !== '') {
+            document.getElementById('addLine').click();
+            const rows2 = document.querySelectorAll('#lines tr');
+            row = rows2[rows2.length - 1];
+        }
+        if (!row) return;
+        const set = (name, val) => { const el = row.querySelector(`[name*="[${name}]"]`); if (el) { el.value = val; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); } };
+        set('description', opt.dataset.description || '');
+        set('hsn_sac_code', opt.dataset.hsn || '');
+        set('unit', opt.dataset.unit || 'nos');
+        set('rate', opt.dataset.rate || '0');
+        set('gst_percent', opt.dataset.gst || '0');
+    });
+});
 </script>
 @endsection

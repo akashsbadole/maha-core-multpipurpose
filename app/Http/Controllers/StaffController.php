@@ -21,7 +21,19 @@ class StaffController extends Controller
 {
     public function index(TenantContext $tenants): View
     {
-        return view('staff.index', ['users' => User::where('tenant_id', $tenants->id())->orderBy('id')->get()]);
+        $users = User::where('tenant_id', $tenants->id())->orderBy('id')->get();
+        $recentActivity = AuditLog::with('user')
+            ->where('tenant_id', $tenants->id())
+            ->latest('id')
+            ->limit(20)
+            ->get();
+
+        return view('staff.index', [
+            'users' => $users,
+            'roles' => \App\Support\Permissions::roles(),
+            'permissionCatalogue' => \App\Support\Permissions::catalogue(),
+            'recentActivity' => $recentActivity,
+        ]);
     }
 
     public function store(Request $request, TenantContext $tenants): RedirectResponse
@@ -39,7 +51,10 @@ class StaffController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'unique:users,phone'],
             'email' => ['nullable', 'email', 'max:120', 'unique:users,email'],
+            'role' => ['required', Rule::in(['staff', 'accountant', 'viewer'])],
             'password' => ['required', 'string', 'min:8'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(\App\Support\Permissions::all())],
         ]);
 
         User::create([
@@ -47,8 +62,9 @@ class StaffController extends Controller
             'name' => $data['name'],
             'phone' => $data['phone'],
             'email' => $data['email'] ?? null,
-            'role' => 'staff',
+            'role' => $data['role'],
             'password' => $data['password'],
+            'permissions' => !empty($data['permissions']) ? array_values($data['permissions']) : null,
         ]);
 
         return back()->with('status', __('messages.saved'));
@@ -56,7 +72,7 @@ class StaffController extends Controller
 
     public function update(Request $request, int $user, TenantContext $tenants): RedirectResponse
     {
-        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+        $staff = User::where('tenant_id', $tenants->id())->whereIn('role', ['staff', 'accountant', 'viewer'])->findOrFail($user);
 
         $phone = Phone::normalize($request->input('phone'));
         if ($phone === null) {
@@ -72,12 +88,18 @@ class StaffController extends Controller
             'phone' => ['required', 'string', Rule::unique('users', 'phone')
                 ->ignore($staff->id)],
             'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($staff->id)],
+            'role' => ['required', Rule::in(['staff', 'accountant', 'viewer'])],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in(\App\Support\Permissions::all())],
+            'clear_permissions' => ['nullable', 'boolean'],
         ]);
 
         $staff->update([
             'name' => $data['name'],
             'phone' => $data['phone'],
             'email' => $data['email'] ?? null,
+            'role' => $data['role'],
+            'permissions' => $request->boolean('clear_permissions') ? null : (!empty($data['permissions']) ? array_values($data['permissions']) : $staff->permissions),
         ]);
 
         return back()->with('status', __('messages.saved'));
@@ -85,7 +107,7 @@ class StaffController extends Controller
 
     public function resetPassword(Request $request, int $user, TenantContext $tenants, AuditLogger $audit): RedirectResponse
     {
-        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+        $staff = User::where('tenant_id', $tenants->id())->whereIn('role', ['staff', 'accountant', 'viewer'])->findOrFail($user);
 
         $data = $request->validate(['password' => ['required', 'string', 'min:8']]);
         $staff->forceFill([
@@ -100,7 +122,7 @@ class StaffController extends Controller
 
     public function destroy(Request $request, int $user, TenantContext $tenants): RedirectResponse
     {
-        $staff = User::where('tenant_id', $tenants->id())->where('role', 'staff')->findOrFail($user);
+        $staff = User::where('tenant_id', $tenants->id())->whereIn('role', ['staff', 'accountant', 'viewer'])->findOrFail($user);
         UserSessions::forgetUser($staff->id);
         $staff->delete();
 

@@ -17,8 +17,8 @@ class Tenant extends Model
     ];
 
     protected $fillable = [
-        'name', 'slug', 'business_type', 'phone', 'gstin', 'address', 'logo',
-        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'plan', 'trial_ends_at', 'is_active', 'catalog_published', 'invoice_theme_config',
+        'name', 'slug', 'business_type', 'phone', 'gstin', 'address', 'bank_details', 'signatory_name', 'upi_id', 'logo',
+        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'default_invoice_theme', 'plan', 'trial_ends_at', 'is_active', 'catalog_published', 'require_complete_profile_for_share', 'invoice_theme_config',
     ];
 
     protected $hidden = ['whatsapp_token'];

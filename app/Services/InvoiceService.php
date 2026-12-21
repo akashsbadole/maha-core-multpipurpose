@@ -80,6 +80,8 @@ class InvoiceService
                 'total_paise' => $calc['total_paise'] + $adjustmentPaise,
                 'paid_paise' => 0,
                 'status' => Invoice::STATUS_UNPAID,
+                'document_type' => in_array(($data['document_type'] ?? 'invoice'), ['invoice','estimate','proforma'], true) ? ($data['document_type'] ?? 'invoice') : 'invoice',
+                'converted_from_id' => $data['converted_from_id'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'tax_inclusive' => (bool) ($data['tax_inclusive'] ?? false),
                 'reverse_charge' => (bool) ($data['reverse_charge'] ?? false),

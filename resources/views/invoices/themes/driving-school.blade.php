@@ -165,7 +165,7 @@
         <div class="doc-wrap">
             <!-- Document Top Bar -->
             <table class="top-bar"><tr>
-                <td class="top-bar-inner doc-type">Tax Invoice / Fee Receipt</td>
+                <td class="top-bar-inner doc-type">{{ $invoice->documentTypeLabel() === 'Invoice' ? 'Tax Invoice / Fee Receipt' : $invoice->documentTypeLabel() }}</td>
                 <td class="top-bar-inner doc-number">{{ $invoice->number }}</td>
             </tr></table>
 
@@ -423,6 +423,16 @@
                             <li>{{ $term }}</li>
                         @endforeach
                     </ol>
+                    @if (filled($labels['bank_details'] ?? '') || filled($tenant->upi_id ?? null))
+                        <div style="margin-top:8px;font-size:10px;color:#1B1B1E">
+                            @if (filled($labels['bank_details'] ?? ''))
+                                <div style="margin-bottom:4px"><strong>Bank/Payment:</strong><br><span style="white-space:pre-line">{{ $labels['bank_details'] }}</span></div>
+                            @endif
+                            @if (filled($tenant->upi_id ?? null))
+                                <div><strong>UPI:</strong> {{ $tenant->upi_id }}</div>
+                            @endif
+                        </div>
+                    @endif
                 </td>
                 <td class="footer-col-course">
                     <h3 class="footer-title">Course Schedule</h3>

@@ -24,6 +24,10 @@
                 <td class="right">@inr($p->amount_paise)</td>
                 <td>{{ $p->reference ?? '—' }}</td>
                 <td class="right" style="white-space:nowrap">
+                    <a class="btn secondary" href="{{ route('payments.receipt.pdf', $p) }}">Receipt</a>
+                    @if ($party->phone)
+                        <form method="post" action="{{ route('payments.receipt.share', $p) }}" style="display:inline" target="_blank">@csrf<button class="btn secondary" type="submit">Share</button></form>
+                    @endif
                     <a class="btn secondary" href="{{ route('payments.edit', $p) }}" aria-label="{{ __('messages.edit_payment_on', ['date' => $p->paid_on->format('d/m/Y')]) }}">{{ __('messages.edit') }}</a>
                     <form method="post" action="{{ route('payments.destroy', $p) }}" style="display:inline" onsubmit="return confirm(@js(__('messages.payment_delete_confirm')))">
                         @csrf @method('DELETE')

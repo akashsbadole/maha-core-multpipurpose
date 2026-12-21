@@ -15,6 +15,11 @@ use InvalidArgumentException;
 
 class CreditNoteController extends Controller
 {
+    public function index(): \Illuminate\View\View
+    {
+        $notes = CreditNote::with('invoice.party')->orderByDesc('issue_date')->orderByDesc('id')->paginate(30);
+        return view('credit-notes.index', compact('notes'));
+    }
     public function store(Request $request, Invoice $invoice, CreditNoteService $service): RedirectResponse
     {
         $data = $request->validate([
@@ -42,5 +47,45 @@ class CreditNoteController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . str_replace('/', '-', $creditNote->number) . '.pdf"',
         ]);
+    }
+
+    public function update(Request $request, CreditNote $creditNote): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:issued,applied,refunded'],
+            'refund_reference' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $creditNote->loadMissing('invoice.party');
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($creditNote, $data) {
+            $creditNote->update([
+                'status' => $data['status'],
+                'refund_reference' => $data['refund_reference'] ?? $creditNote->refund_reference,
+                'refunded_at' => $data['status'] === 'refunded' ? ($creditNote->refunded_at ?? now()) : null,
+            ]);
+
+            if ($data['status'] === 'refunded' && $creditNote->invoice?->party) {
+                $ref = 'credit-note:'.$creditNote->id;
+                $exists = \App\Models\PayablePayment::where('reference', $ref)
+                    ->where('payee_type', $creditNote->invoice->party::class)
+                    ->where('payee_id', $creditNote->invoice->party_id)
+                    ->exists();
+                if (! $exists) {
+                    \App\Models\PayablePayment::create([
+                        'payee_type' => $creditNote->invoice->party::class,
+                        'payee_id' => $creditNote->invoice->party_id,
+                        'kind' => \App\Models\PayablePayment::KIND_REFUND,
+                        'amount_paise' => (int) $creditNote->amount_paise,
+                        'method' => 'cash',
+                        'paid_on' => now()->toDateString(),
+                        'reference' => $ref,
+                        'notes' => 'Refund for credit note '.$creditNote->number.($data['refund_reference'] ? ' ('.$data['refund_reference'].')' : ''),
+                    ]);
+                }
+            }
+        });
+
+        return back()->with('status', 'Credit note updated.');
     }
 }

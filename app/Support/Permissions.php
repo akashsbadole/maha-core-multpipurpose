@@ -83,7 +83,13 @@ final class Permissions
                 self::tenantModuleKeys(),
                 ['settings.manage', 'staff.manage', 'reports.summary']
             )),
-            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'support.use'],
+            'accountant' => [
+                'parties.view', 'parties.create', 'parties.edit',
+                'invoices.view', 'invoices.create', 'invoices.edit',
+                'payments.view', 'payments.create', 'payments.edit',
+                'reminders.manage', 'pdf.share', 'reports.summary', 'support.use',
+            ],
+            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'reports.summary', 'support.use'],
             default => [],
         };
     }
@@ -97,6 +103,7 @@ final class Permissions
             'super_admin' => 'Super admin',
             'owner' => 'Owner',
             'staff' => 'Staff',
+            'accountant' => 'Accountant',
             'viewer' => 'Viewer',
         ];
     }

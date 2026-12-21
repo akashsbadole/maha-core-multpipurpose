@@ -45,6 +45,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
     Route::resource('parties', PartyController::class)->except(['store', 'update', 'destroy']);
     Route::post('/parties', [PartyController::class, 'store'])->name('parties.store')->middleware('permission:parties.create');
+    Route::post('/parties/import-csv', [PartyController::class, 'importCsv'])->name('parties.import-csv')->middleware('permission:parties.create');
     Route::match(['put', 'patch'], '/parties/{party}', [PartyController::class, 'update'])->name('parties.update')->middleware('permission:parties.edit');
     Route::delete('/parties/{party}', [PartyController::class, 'destroy'])->name('parties.destroy')->middleware('permission:parties.delete');
 
@@ -55,8 +56,14 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('permission:invoices.edit');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void')->middleware('permission:invoices.void');
+    Route::post('/invoices/{invoice}/convert-to-invoice', [InvoiceController::class, 'convertToInvoice'])->name('invoices.convert')->middleware('permission:invoices.create');
     Route::post('/invoices/{invoice}/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'store'])->name('invoices.credit-notes.store')->middleware('permission:invoices.edit');
+    Route::post('/invoices/{invoice}/attachments', [\App\Http\Controllers\InvoiceAttachmentController::class, 'store'])->name('invoices.attachments.store')->middleware('permission:invoices.edit');
+    Route::get('/invoice-attachments/{attachment}/download', [\App\Http\Controllers\InvoiceAttachmentController::class, 'download'])->name('invoices.attachments.download');
+    Route::delete('/invoice-attachments/{attachment}', [\App\Http\Controllers\InvoiceAttachmentController::class, 'destroy'])->name('invoices.attachments.destroy')->middleware('permission:invoices.edit');
+    Route::get('/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'index'])->name('credit-notes.index');
     Route::get('/credit-notes/{creditNote}/pdf', [\App\Http\Controllers\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf');
+    Route::patch('/credit-notes/{creditNote}', [\App\Http\Controllers\CreditNoteController::class, 'update'])->name('credit-notes.update')->middleware('permission:invoices.edit');
 
     Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create');
@@ -136,6 +143,18 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::put('/settings/invoice-theme', [InvoiceThemeController::class, 'update'])->name('invoice-theme.update');
 
         Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
+
+        Route::get('/recurring-invoices', [\App\Http\Controllers\RecurringInvoiceController::class, 'index'])->name('recurring-invoices.index');
+        Route::post('/recurring-invoices', [\App\Http\Controllers\RecurringInvoiceController::class, 'store'])->name('recurring-invoices.store');
+        Route::put('/recurring-invoices/{recurringInvoice}', [\App\Http\Controllers\RecurringInvoiceController::class, 'update'])->name('recurring-invoices.update');
+        Route::patch('/recurring-invoices/{recurringInvoice}/toggle', [\App\Http\Controllers\RecurringInvoiceController::class, 'toggle'])->name('recurring-invoices.toggle');
+        Route::delete('/recurring-invoices/{recurringInvoice}', [\App\Http\Controllers\RecurringInvoiceController::class, 'destroy'])->name('recurring-invoices.destroy');
+
+        Route::get('/items', [\App\Http\Controllers\ItemController::class, 'index'])->name('items.index');
+        Route::post('/items', [\App\Http\Controllers\ItemController::class, 'store'])->name('items.store');
+        Route::post('/items/import-csv', [\App\Http\Controllers\ItemController::class, 'importCsv'])->name('items.import-csv');
+        Route::put('/items/{item}', [\App\Http\Controllers\ItemController::class, 'update'])->name('items.update');
+        Route::delete('/items/{item}', [\App\Http\Controllers\ItemController::class, 'destroy'])->name('items.destroy');
     });
 
     Route::middleware('permission:reports.summary')->group(function () {
@@ -189,14 +208,18 @@ Route::middleware(['auth', 'tenant', 'permission:pdf.share'])->group(function ()
     Route::get('/invoices/{invoice}/pdf', [\App\Http\Controllers\PdfController::class, 'invoice'])->name('invoices.pdf');
     Route::post('/invoices/{invoice}/share', [\App\Http\Controllers\PdfController::class, 'shareInvoice'])->name('invoices.share');
     Route::post('/invoices/{invoice}/email', [\App\Http\Controllers\PdfController::class, 'emailInvoice'])->name('invoices.email');
+    Route::post('/invoices/{invoice}/send-email', [\App\Http\Controllers\PdfController::class, 'sendInvoiceEmail'])->name('invoices.send-email');
     Route::get('/parties/{party}/statement/pdf', [\App\Http\Controllers\PdfController::class, 'statement'])->name('parties.statement.pdf');
     Route::post('/parties/{party}/statement/share', [\App\Http\Controllers\PdfController::class, 'shareStatement'])->name('parties.statement.share');
+    Route::get('/payments/{payment}/receipt/pdf', [\App\Http\Controllers\PdfController::class, 'receipt'])->name('payments.receipt.pdf');
+    Route::post('/payments/{payment}/receipt/share', [\App\Http\Controllers\PdfController::class, 'shareReceipt'])->name('payments.receipt.share');
 });
 
 // ...and customers open the 7-day signed links that were sent to them (no login).
 Route::middleware(['signed', 'throttle:60,1'])->prefix('s')->group(function () {
     Route::get('/invoice/{invoice}', [\App\Http\Controllers\PublicShareController::class, 'invoice'])->name('share.invoice');
     Route::get('/statement/{party}', [\App\Http\Controllers\PublicShareController::class, 'statement'])->name('share.statement');
+    Route::get('/receipt/{payment}', [\App\Http\Controllers\PublicShareController::class, 'receipt'])->name('share.receipt');
     Route::get('/doc/{kind}/{id}', [\App\Http\Controllers\PublicShareController::class, 'document'])->name('share.doc');
 });
 

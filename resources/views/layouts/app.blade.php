@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('app.name'))</title>
+    <meta name="theme-color" content="#0f766e">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.ico') }}">
     @php
         $cssV = @filemtime(public_path('css/app.css')) ?: 1;
         $jsV = @filemtime(public_path('js/alpine.min.js')) ?: 1;
@@ -263,5 +266,10 @@
 })();
 </script>
 <script defer src="{{ asset('js/alpine.min.js') }}?v={{ $jsV }}"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>

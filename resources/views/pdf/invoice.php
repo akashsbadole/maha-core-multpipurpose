@@ -21,7 +21,8 @@ $css = 'body{font-family:mukta,sans-serif;font-size:9pt;color:#1B1B1E}@page{marg
 <html lang="<?= e(app()->getLocale()) ?>"><head><meta charset="utf-8"><style><?= $css.$base ?></style></head><body>
 <!-- Document Top Bar -->
 <table class="plain"><tr>
-<td style="width:55%"><h2><?= e(__('messages.tax_invoice')) ?></h2>
+<?php $docTypeLabel = method_exists($invoice,'documentTypeLabel') ? $invoice->documentTypeLabel() : ($labels['document_type'] ?? __('messages.tax_invoice')); ?>
+<td style="width:55%"><h2><?= e($docTypeLabel) ?></h2>
 <div class="muted"><?= ($invoice->supplier_address ?? $tenant->address) ? e($invoice->supplier_address ?? $tenant->address).'<br>' : '' ?><?= ($invoice->supplier_phone ?? $tenant->phone) ? '+'.e($invoice->supplier_phone ?? $tenant->phone) : '' ?><?= ($invoice->supplier_gstin ?? $tenant->gstin) ? '<br>GSTIN: '.e($invoice->supplier_gstin ?? $tenant->gstin) : '' ?></div></td>
 <td class="r"><?= e(__('messages.invoice_no')) ?>: <b><?= e($invoice->number) ?></b><br>
 <?= e(__('messages.issue_date')) ?>: <?= e($invoice->issue_date->format('d/m/Y')) ?><br>
@@ -117,6 +118,13 @@ $count = count($termsArr);
 <li><?= e($termsArr[$i]) ?></li>
 <?php } ?>
 </ol>
+<?php $upi = $tenant->upi_id ?? null; $bank = $tenant->bank_details ?? ($labels['bank_details'] ?? null); ?>
+<?php if (filled($bank) || filled($upi)): ?>
+<div style="margin-top:6px;font-size:8pt;color:#1B1B1E">
+    <?php if (filled($bank)): ?><div><span style="font-weight:700;color:#031839">Bank/Payment:</span> <?= nl2br(e($bank)) ?></div><?php endif; ?>
+    <?php if (filled($upi)): ?><div><span style="font-weight:700;color:#031839">UPI ID:</span> <?= e($upi) ?><?php if (($invoice->status ?? '') !== 'void' && ($invoice->duePaise() ?? 0) > 0): ?> | <span style="color:#44474E">Pay: upi://pay?pa=<?= e(rawurlencode($upi)) ?>&amp;am=<?= e(number_format($invoice->duePaise()/100,2,'.','')) ?>&amp;cu=INR&amp;tn=<?= e(rawurlencode('Invoice '.$invoice->number)) ?></span><?php endif; ?></div><?php endif; ?>
+</div>
+<?php endif; ?>
 </td>
 <td style="width:34%;vertical-align:top;text-align:center">
 <p class="signatory-title"><?= e($labels['signatory_prefix'] ?? 'For') ?> <?= e($invoice->supplier_name ?? $tenant?->name) ?></p>

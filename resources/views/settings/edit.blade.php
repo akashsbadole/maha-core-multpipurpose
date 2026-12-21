@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('settings.title'))
 @section('content')
-<h1>{{ __('settings.title') }}</h1>
+<div class="page-head"><div><h1>{{ __('settings.title') }}</h1></div><div class="page-head-actions"><a class="btn secondary" href="{{ route('items.index') }}">Items / Services</a><a class="btn secondary" href="{{ route('recurring-invoices.index') }}">Recurring invoices</a></div></div>
 
 <form class="card" method="post" action="{{ route('settings.update') }}" enctype="multipart/form-data">
     @csrf @method('PUT')
@@ -30,6 +30,17 @@
             @if (!empty($nextNumberPreview))
                 <p class="muted">Next invoice number ({{ $invoiceFy ?? '' }}): <strong>{{ $nextNumberPreview }}</strong></p>
             @endif
+        </div>
+        <div>
+            <label for="default_invoice_theme">Default invoice template</label>
+            <select id="default_invoice_theme" name="default_invoice_theme">
+                @php $themes = ['default'=>'Default','minimal'=>'Minimal','colorful'=>'Colorful','modern'=>'Modern','composition'=>'Composition','driving-school'=>'Driving School']; @endphp
+                <option value="">Auto (by business type)</option>
+                @foreach ($themes as $val => $label)
+                    <option value="{{ $val }}" @selected(old('default_invoice_theme', $biz->default_invoice_theme) === $val)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <p class="muted">Used as default for new invoices (can be changed per invoice).</p>
         </div>
     </div>
     <label for="address">{{ __('messages.address') }}</label>
@@ -60,6 +71,13 @@
     @if ($biz->hasWhatsAppApi())
         <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="clear_whatsapp" value="1" style="width:auto"> {{ __('settings.clear_whatsapp') }}</label>
     @endif
+
+    <h2 style="margin-top:1.2rem">Sharing guard</h2>
+    <label style="display:flex;gap:.5rem;align-items:center">
+        <input type="checkbox" name="require_complete_profile_for_share" value="1" style="width:auto" @checked(old('require_complete_profile_for_share', $requireCompleteProfileForShare ?? false))>
+        Require complete business profile before sharing invoices (address, phone, GST/bank details as applicable)
+    </label>
+    <p class="muted">When enabled, invoice share/email actions are blocked until missing profile fields are filled.</p>
 
     <div class="actions"><button class="btn">{{ __('messages.save') }}</button></div>
 </form>
@@ -95,6 +113,14 @@
     <label for="bank_details">Bank / payment details (printed on invoice)</label>
     <textarea id="bank_details" name="bank_details" rows="3" maxlength="1000" placeholder="Bank name, A/C no, IFSC, UPI..." @error('bank_details') aria-invalid="true" @enderror>{{ old('bank_details', $bankDetails ?? '') }}</textarea>
     @error('bank_details')<p class="bad" role="alert">{{ $message }}</p>@enderror
+
+    <div class="row" style="margin-top:.75rem">
+        <div style="min-width:260px">
+            <label for="upi_id">UPI ID (for payment QR/link on invoices)</label>
+            <input id="upi_id" name="upi_id" maxlength="120" value="{{ old('upi_id', $biz->upi_id ?? '') }}" placeholder="yourname@bank" @error('upi_id') aria-invalid="true" @enderror>
+            @error('upi_id')<p class="bad" role="alert">{{ $message }}</p>@enderror
+        </div>
+    </div>
     <div class="actions"><button class="btn">{{ __('messages.save') }}</button></div>
 </form>
 

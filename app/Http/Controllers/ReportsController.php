@@ -20,7 +20,7 @@ class ReportsController extends Controller
         $onlyOverdue = $request->boolean('overdue');
 
         $query = Invoice::with('party')
-            ->whereIn('status', [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL])
+            ->whereIn('status', [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL])->where(fn($q)=>$q->where('document_type','invoice')->orWhereNull('document_type'))
             ->when($onlyOverdue, fn ($qq) => $qq->overdue())
             ->when($q !== '', function ($qq) use ($q) {
                 $like = '%'.addcslashes($q, '%_\\').'%';
@@ -56,7 +56,19 @@ class ReportsController extends Controller
             'due_paise' => (int) (clone $query)->selectRaw('COALESCE(SUM(total_paise - paid_paise),0) as due')->value('due'),
         ];
 
-        return view('reports.outstanding', compact('invoices', 'totals', 'q', 'onlyOverdue'));
+        $today = today();
+        $base = Invoice::whereIn('status', [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL]);
+        $aging = [
+            'due_today' => (int) (clone $base)->whereDate('due_date', $today)->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'upcoming_7' => (int) (clone $base)->whereDate('due_date', '>', $today)->whereDate('due_date', '<=', $today->copy()->addDays(7))->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'overdue_1_7' => (int) (clone $base)->whereDate('due_date', '<', $today)->whereDate('due_date', '>=', $today->copy()->subDays(7))->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'overdue_8_30' => (int) (clone $base)->whereDate('due_date', '<', $today->copy()->subDays(7))->whereDate('due_date', '>=', $today->copy()->subDays(30))->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'overdue_31_60' => (int) (clone $base)->whereDate('due_date', '<', $today->copy()->subDays(30))->whereDate('due_date', '>=', $today->copy()->subDays(60))->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'overdue_60_plus' => (int) (clone $base)->whereDate('due_date', '<', $today->copy()->subDays(60))->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+            'no_due_date' => (int) (clone $base)->whereNull('due_date')->selectRaw('COALESCE(SUM(total_paise-paid_paise),0) as d')->value('d'),
+        ];
+
+        return view('reports.outstanding', compact('invoices', 'totals', 'q', 'onlyOverdue', 'aging'));
     }
 
     public function sales(Request $request): View|StreamedResponse
@@ -67,7 +79,7 @@ class ReportsController extends Controller
 
         $invoiceQuery = Invoice::with('party')
             ->whereBetween('issue_date', [$from, $to])
-            ->where('status', '!=', Invoice::STATUS_VOID)
+            ->where('status', '!=', Invoice::STATUS_VOID)->where(fn($q)=>$q->where('document_type','invoice')->orWhereNull('document_type'))
             ->orderBy('issue_date')->orderBy('id');
 
         $paymentQuery = Payment::with('party')

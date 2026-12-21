@@ -11,11 +11,11 @@ class CreditNote extends Model
 {
     use Auditable, BelongsToTenant;
 
-    protected $fillable = ['invoice_id', 'number', 'issue_date', 'amount_paise', 'reason'];
+    protected $fillable = ['invoice_id', 'number', 'issue_date', 'amount_paise', 'reason', 'status', 'refunded_at', 'refund_reference'];
 
     protected function casts(): array
     {
-        return ['issue_date' => 'date', 'amount_paise' => 'integer'];
+        return ['issue_date' => 'date', 'amount_paise' => 'integer', 'refunded_at' => 'datetime'];
     }
 
     public function invoice(): BelongsTo

@@ -22,11 +22,14 @@ class InvoiceController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $type = $request->query('type');
         $q = trim((string) $request->query('q', ''));
 
         $invoices = Invoice::with('party')
             ->when(in_array($status, [Invoice::STATUS_UNPAID, Invoice::STATUS_PARTIAL, Invoice::STATUS_PAID, Invoice::STATUS_VOID], true),
                 fn ($query) => $query->where('invoices.status', $status))
+            ->when(in_array($type, ['invoice','estimate','proforma'], true),
+                fn ($query) => $query->where('invoices.document_type', $type))
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.addcslashes($q, '%_\\').'%';
                 $query->where(fn ($w) => $w
@@ -37,7 +40,7 @@ class InvoiceController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('invoices.index', ['invoices' => $invoices, 'status' => $status, 'q' => $q]);
+        return view('invoices.index', ['invoices' => $invoices, 'status' => $status, 'q' => $q, 'type' => $type]);
     }
 
     public function create(Request $request): View
@@ -48,7 +51,13 @@ class InvoiceController extends Controller
             ? Gstin::stateCode((string) $tenant->gstin)
             : null;
         $selectedParty = $selected ? Party::find($selected) : null;
-        $defaultTheme = $tenant?->business_type === 'driving_school' ? 'driving-school' : 'default';
+        $allowedThemes = ['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'];
+        $defaultTheme = $tenant?->default_invoice_theme;
+        if (! in_array($defaultTheme, $allowedThemes, true)) {
+            $defaultTheme = $tenant?->business_type === 'driving_school' ? 'driving-school' : 'default';
+        }
+
+        $items = \App\Models\Item::where('is_active', true)->orderBy('name')->get(['id','name','description','hsn_sac_code','unit','rate_paise','gst_percent']);
 
         return view('invoices.create', [
             'parties' => Party::orderBy('name')->get(['id', 'name', 'state_code', 'gstin']),
@@ -58,6 +67,7 @@ class InvoiceController extends Controller
             'defaultPlaceOfSupply' => $selectedParty?->state_code
                 ?: (filled($selectedParty?->gstin) ? Gstin::stateCode((string) $selectedParty->gstin) : $supplierState),
             'defaultTheme' => $defaultTheme,
+            'itemPresets' => $items,
         ]);
     }
 
@@ -67,6 +77,7 @@ class InvoiceController extends Controller
 
         $data = $request->validate([
             'party_id' => ['required', 'integer', Rule::exists('parties', 'id')->where('tenant_id', $tenantId)],
+            'document_type' => ['nullable', 'string', Rule::in(['invoice', 'estimate', 'proforma'])],
             'issue_date' => ['required', 'date', 'before_or_equal:today'],
             'due_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -187,11 +198,15 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice, TenantContext $tenants): View
     {
-        $invoice->load(['items', 'party', 'creditNotes']);
+        $invoice->load(['items', 'party', 'creditNotes', 'attachments']);
+        $deliveries = \App\Models\InvoiceDelivery::where('invoice_id', $invoice->id)->latest('id')->limit(10)->get();
+        $signedShareUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('share.invoice', now()->addDays(7), ['invoice' => $invoice->id]);
 
         return view('invoices.show', [
             'invoice' => $invoice,
             'tenant' => $tenants->get(),
+            'deliveries' => $deliveries,
+            'signedShareUrl' => $signedShareUrl,
         ]);
     }
 
@@ -200,5 +215,42 @@ class InvoiceController extends Controller
         $ok = $service->void($invoice);
 
         return back()->with($ok ? 'status' : 'error', $ok ? __('messages.void_done') : __('messages.void_blocked'));
+    }
+
+    public function convertToInvoice(Invoice $invoice, InvoiceService $service): RedirectResponse
+    {
+        if (! $invoice->isEstimate()) {
+            return back()->with('error', 'Only an estimate/proforma can be converted.');
+        }
+        if ($invoice->converted_to_id) {
+            return redirect()->route('invoices.show', $invoice->converted_to_id)->with('status', 'Already converted to invoice.');
+        }
+
+        $invoice->loadMissing('items', 'party');
+        $data = [
+            'issue_date' => today()->toDateString(),
+            'due_date' => $invoice->due_date?->toDateString(),
+            'notes' => $invoice->notes,
+            'tax_inclusive' => (bool) $invoice->tax_inclusive,
+            'reverse_charge' => (bool) $invoice->reverse_charge,
+            'place_of_supply_code' => $invoice->place_of_supply_code,
+            'theme' => $invoice->theme,
+            'document_type' => Invoice::TYPE_INVOICE,
+            'converted_from_id' => $invoice->id,
+            'lines' => $invoice->items->map(fn ($it) => [
+                'description' => $it->description,
+                'hsn_sac_code' => $it->hsn_sac_code,
+                'unit' => $it->unit,
+                'qty' => $it->qty,
+                'rate' => ((int) $it->rate_paise) / 100,
+                'gst_percent' => $it->gst_percent,
+                'discount_percent' => $it->discount_percent ?? 0,
+            ])->values()->all(),
+        ];
+
+        $new = $service->create($invoice->party, $data);
+        $invoice->update(['converted_to_id' => $new->id]);
+
+        return redirect()->route('invoices.show', $new)->with('status', 'Converted to invoice.');
     }
 }

@@ -334,6 +334,12 @@
                                 <p class="footer-terms" style="white-space:pre-line">{{ $labels['bank_details'] }}</p>
                             </div>
                         @endif
+                        @if (filled($tenant->upi_id ?? null))
+                            <div style="margin-top:8px">
+                                <h3 class="footer-title">UPI</h3>
+                                <p class="footer-terms">{{ $tenant->upi_id }}</p>
+                            </div>
+                        @endif
                     </td>
                     <td class="footer-col signatory" style="width:34%">
                         <p class="signatory-title">{{ $labels['signatory_prefix'] }} {{ $invoice->supplier_name ?? $tenant?->name }}</p>

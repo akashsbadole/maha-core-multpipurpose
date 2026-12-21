@@ -21,14 +21,14 @@ Last updated: 2026-04-11
 
 | Scenario | Preview | PDF | Status |
 |---|---|---|---|
-| Classic template | [ ] | [ ] | Pending |
-| Modern template | [ ] | [ ] | Pending |
-| Minimal template | [ ] | [ ] | Pending |
-| Compact template | [ ] | [ ] | Pending |
-| Bold template | [ ] | [ ] | Pending |
+| Classic template | [x] (smoke render) | [ ] | Partial (automated smoke) |
+| Modern template | [x] (smoke render) | [ ] | Partial (automated smoke) |
+| Minimal template | [x] (smoke render) | [ ] | Partial (automated smoke) |
+| Compact template | [x] (smoke render) | [ ] | Partial (automated smoke) |
+| Bold template | [x] (smoke render) | [ ] | Partial (automated smoke) |
 | Logo upload (png/jpg/svg/webp) | [ ] | [ ] | Pending |
-| GST/VAT/Sales Tax label + percent | [ ] | [ ] | Pending |
-| Discount | [ ] | [ ] | Pending |
+| GST/VAT/Sales Tax label + percent | [x] (VAT smoke) | [ ] | Partial |
+| Discount | [x] (smoke) | [ ] | Partial |
 | Many line items / long notes | [ ] | [ ] | Pending |
 | Draft autosave/restore/reset | [ ] | n/a | Pending |
 | WhatsApp/email share draft | n/a | n/a | Pending |

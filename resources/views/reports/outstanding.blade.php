@@ -9,6 +9,7 @@
     <div class="page-head-actions">
         <a class="btn secondary" href="{{ route('reports.sales') }}">Sales report</a>
         <a class="btn secondary" href="{{ route('reports.party-ledger') }}">Party ledger</a>
+        <a class="btn secondary" href="{{ route('credit-notes.index') }}">Credit notes</a>
         <a class="btn secondary" href="{{ route('reports.outstanding', array_merge(request()->query(), ['export' => 'csv'])) }}">Export CSV</a>
     </div>
 </div>
@@ -19,6 +20,21 @@
     <div class="card"><div class="muted">Received</div><div style="font-size:1.4rem;font-weight:800">₹{{ \App\Support\Money::fromPaise($totals['paid_paise']) }}</div></div>
     <div class="card"><div class="muted">Due</div><div style="font-size:1.4rem;font-weight:800;color:#b42318">₹{{ \App\Support\Money::fromPaise($totals['due_paise']) }}</div></div>
 </div>
+
+@if (!empty($aging))
+<div class="card" style="margin-bottom:1rem">
+    <h2 style="margin:0 0 .75rem;font-size:1rem">Collections / Aging</h2>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><div class="muted">Due today</div><div style="font-weight:800">₹{{ \App\Support\Money::fromPaise($aging['due_today']) }}</div></div>
+        <div><div class="muted">Upcoming (7 days)</div><div style="font-weight:800">₹{{ \App\Support\Money::fromPaise($aging['upcoming_7']) }}</div></div>
+        <div><div class="muted">Overdue 1-7 days</div><div style="font-weight:800;color:#b42318">₹{{ \App\Support\Money::fromPaise($aging['overdue_1_7']) }}</div></div>
+        <div><div class="muted">Overdue 8-30 days</div><div style="font-weight:800;color:#b42318">₹{{ \App\Support\Money::fromPaise($aging['overdue_8_30']) }}</div></div>
+        <div><div class="muted">Overdue 31-60 days</div><div style="font-weight:800;color:#b42318">₹{{ \App\Support\Money::fromPaise($aging['overdue_31_60']) }}</div></div>
+        <div><div class="muted">Overdue 60+ days</div><div style="font-weight:800;color:#b42318">₹{{ \App\Support\Money::fromPaise($aging['overdue_60_plus']) }}</div></div>
+        <div><div class="muted">No due date</div><div style="font-weight:800">₹{{ \App\Support\Money::fromPaise($aging['no_due_date']) }}</div></div>
+    </div>
+</div>
+@endif
 
 <form method="get" class="card" style="margin-bottom:1rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:end">
     <div>

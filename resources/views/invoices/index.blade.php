@@ -11,9 +11,13 @@
 
 <div class="actions no-print">
     <a class="btn" href="{{ route('invoices.create') }}">+ {{ __('messages.new_invoice') }}</a>
-    <a class="btn secondary" href="{{ route('invoices.index', array_filter(['q' => $q ?? null])) }}" @if (empty($status)) aria-current="page" @endif>{{ __('messages.all') }}</a>
+    <a class="btn secondary" href="{{ route('invoices.index', array_filter(['q' => $q ?? null, 'type' => $type ?? null])) }}" @if (empty($status)) aria-current="page" @endif>{{ __('messages.all') }}</a>
     @foreach (['unpaid', 'partial', 'paid', 'void'] as $s)
-        <a class="btn secondary" href="{{ route('invoices.index', array_filter(['status' => $s, 'q' => $q ?? null])) }}" @if (($status ?? null) === $s) aria-current="page" @endif>{{ __('messages.status_' . $s) }}</a>
+        <a class="btn secondary" href="{{ route('invoices.index', array_filter(['status' => $s, 'q' => $q ?? null, 'type' => $type ?? null])) }}" @if (($status ?? null) === $s) aria-current="page" @endif>{{ __('messages.status_' . $s) }}</a>
+    @endforeach
+    <span class="muted" style="margin-left:.5rem">Type:</span>
+    @foreach (['invoice' => 'Invoices', 'estimate' => 'Estimates', 'proforma' => 'Proformas'] as $k => $label)
+        <a class="btn secondary" href="{{ route('invoices.index', array_filter(['status' => $status ?? null, 'q' => $q ?? null, 'type' => $k])) }}" @if (($type ?? null) === $k) aria-current="page" @endif>{{ $label }}</a>
     @endforeach
 </div>
 
@@ -28,7 +32,7 @@
         <tbody>
         @forelse ($invoices as $i)
             <tr>
-                <td><a href="{{ route('invoices.show', $i) }}">{{ $i->number }}</a></td>
+                <td><a href="{{ route('invoices.show', $i) }}">{{ $i->number }}</a>@if(($i->document_type ?? 'invoice') !== 'invoice') <span class="muted" style="font-size:.8em">({{ ucfirst($i->document_type) }})</span>@endif</td>
                 <td>{{ $i->party->name }}</td>
                 <td>{{ $i->issue_date->format('d/m/Y') }}</td>
                 <td>{{ $i->due_date?->format('d/m/Y') ?? '—' }}</td>

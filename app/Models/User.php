@@ -26,7 +26,9 @@ class User extends Authenticatable
 
     public const ROLE_VIEWER = 'viewer';
 
-    public const ROLES = ['super_admin', 'owner', 'staff', 'viewer'];
+    public const ROLE_ACCOUNTANT = 'accountant';
+
+    public const ROLES = ['super_admin', 'owner', 'staff', 'accountant', 'viewer'];
 
     protected $attributes = [
         'is_active' => true,

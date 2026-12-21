@@ -30,8 +30,8 @@ class SettingsController extends Controller
         $termsTitle = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_title');
         $termsBody = InvoiceThemeConfig::get($tenant, 'driving-school', 'terms_body');
         $signatoryLabel = InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_label');
-        $bankDetails = InvoiceThemeConfig::get($tenant, 'driving-school', 'bank_details');
-        $signatoryName = InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_name');
+        $bankDetails = $tenant->bank_details ?: InvoiceThemeConfig::get($tenant, 'driving-school', 'bank_details');
+        $signatoryName = $tenant->signatory_name ?: InvoiceThemeConfig::get($tenant, 'driving-school', 'signatory_name');
 
         $fy = \App\Support\FinancialYear::label(now());
         $seq = \App\Models\InvoiceSequence::where('fy', $fy)->first();
@@ -49,6 +49,7 @@ class SettingsController extends Controller
             'signatoryName' => $signatoryName,
             'nextNumberPreview' => $nextNumberPreview,
             'invoiceFy' => $fy,
+            'requireCompleteProfileForShare' => (bool) $tenant->require_complete_profile_for_share,
         ]);
     }
 
@@ -89,6 +90,7 @@ class SettingsController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'gstin' => ['nullable', 'string', 'max:20'],
             'invoice_prefix' => ['required_unless:theme_only,1', 'string', 'regex:/^[A-Za-z0-9]{1,3}$/'],
+            'default_invoice_theme' => ['nullable', 'string', Rule::in(['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'])],
             'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'clear_logo' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
@@ -99,6 +101,8 @@ class SettingsController extends Controller
             'signatory_label' => ['nullable', 'string', 'max:100'],
             'bank_details' => ['nullable', 'string', 'max:1000'],
             'signatory_name' => ['nullable', 'string', 'max:120'],
+            'upi_id' => ['nullable', 'string', 'max:120', 'regex:/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/'],
+            'require_complete_profile_for_share' => ['nullable', 'boolean'],
         ]);
 
         $phone = null;
@@ -138,6 +142,19 @@ class SettingsController extends Controller
         if (array_key_exists('invoice_prefix', $data)) {
             $update['invoice_prefix'] = strtoupper($data['invoice_prefix']);
         }
+        if (array_key_exists('default_invoice_theme', $data)) {
+            $update['default_invoice_theme'] = $data['default_invoice_theme'] ?: null;
+        }
+        if (array_key_exists('bank_details', $data)) {
+            $update['bank_details'] = $data['bank_details'];
+        }
+        if (array_key_exists('signatory_name', $data)) {
+            $update['signatory_name'] = $data['signatory_name'];
+        }
+        if (array_key_exists('upi_id', $data)) {
+            $update['upi_id'] = $data['upi_id'] ?: null;
+        }
+        $update['require_complete_profile_for_share'] = $request->boolean('require_complete_profile_for_share');
 
         if ($request->boolean('clear_logo')) {
             $update['logo'] = null;

@@ -41,6 +41,18 @@ class PublicShareController extends Controller
         return $this->pdf($pdf, 'statement-' . $row->id . '.pdf');
     }
 
+    public function receipt(int $payment, PdfDocuments $docs, TenantContext $context): Response
+    {
+        abort_unless(PdfRenderer::available(), 503);
+
+        $row = \App\Models\Payment::withoutGlobalScopes()->findOrFail($payment);
+        $tenant = Tenant::findOrFail($row->tenant_id);
+
+        $pdf = $context->run($tenant, fn () => $docs->receipt(\App\Models\Payment::findOrFail($row->id), $tenant, 'mr'));
+
+        return $this->pdf($pdf, PdfDocuments::receiptFileName($row));
+    }
+
     /** Generic signed documents: dairy passbook (party id) and events booking confirmation. */
     public function document(string $kind, int $id, TenantContext $context): Response
     {

@@ -5,6 +5,7 @@ namespace App\Services\Pdf;
 use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Party;
+use App\Models\Payment;
 use App\Models\Tenant;
 use App\Services\LedgerService;
 use App\Support\InvoiceThemeConfig;
@@ -36,6 +37,8 @@ class PdfDocuments
 
             if (in_array($theme, $bladeThemes, true)) {
                 $labels = InvoiceThemeConfig::all($tenant, $theme);
+                if (filled($tenant?->bank_details)) $labels['bank_details'] = $tenant->bank_details;
+                if (filled($tenant?->signatory_name)) $labels['signatory_name'] = $tenant->signatory_name;
                 $amountInWords = filled($labels['amount_in_words'] ?? null)
                     ? $labels['amount_in_words']
                     : Money::inWords((int) $invoice->total_paise);
@@ -102,9 +105,35 @@ class PdfDocuments
         }
     }
 
+    public function receipt(Payment $payment, Tenant $tenant, string $locale): string
+    {
+        $original = App::getLocale();
+        App::setLocale($locale);
+
+        try {
+            $payment->loadMissing(['party', 'allocations.invoice']);
+            $html = view('pdf.receipt', [
+                'tenant' => $tenant,
+                'payment' => $payment,
+                'party' => $payment->party,
+                'allocations' => $payment->allocations,
+                'generatedOn' => now()->timezone(config('app.timezone'))->format('d/m/Y'),
+            ])->render();
+
+            return $this->renderer->render($html);
+        } finally {
+            App::setLocale($original);
+        }
+    }
+
     public static function invoiceFileName(Invoice $invoice): string
     {
         return str_replace(['/', '\\'], '-', $invoice->number).'.pdf';
+    }
+
+    public static function receiptFileName(Payment $payment): string
+    {
+        return 'receipt-'.$payment->id.'.pdf';
     }
 }
 
