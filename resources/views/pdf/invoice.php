@@ -2,6 +2,7 @@
 /** @var Tenant $tenant @var \App\Models\Invoice $invoice @var string $theme */
 use App\Models\Tenant;
 use App\Support\IndianStates;
+use App\Support\InvoiceAssets;
 use App\Support\InvoiceThemeConfig;
 use App\Support\Money;
 use Illuminate\Support\Facades\Storage;
@@ -15,8 +16,10 @@ $amountInWords = filled($labels['amount_in_words'] ?? null)
 $inr = fn (int $paise) => Money::inr($paise);
 $inr1 = fn (int $paise) => Money::inr1($paise);
 $logoPath = filled($tenant->logo) ? Storage::url($tenant->logo) : null;
+$stampSrc = InvoiceAssets::imageSrc($tenant?->stamp_image, true);
+$signatureSrc = InvoiceAssets::imageSrc($tenant?->signature_image, true);
 $base = 'table{width:100%;border-collapse:collapse}th,td{padding:4px 6px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top;font-size:8pt}th{background:#1B2D4F;color:#fff;font-size:8pt;text-transform:uppercase}.r{text-align:right}.muted{color:#667085;font-size:8pt}.plain td{border:0;padding:2px 4px}.bad{color:#c92a2a}.center{text-align:center}';
-$css = 'body{font-family:mukta,sans-serif;font-size:9pt;color:#1B1B1E}@page{margin:10mm 10mm 12mm 10mm}h1{font-size:15pt;margin:0;color:#031839}h2{font-size:10pt;margin:0 0 3px;color:#031839}.doc-type{font-weight:700;text-transform:uppercase;font-size:11pt;color:#fff}.doc-gstin{font-weight:500;font-size:11pt;color:#fff}.banner{background:#FFEDE3;color:#4D2600;padding:4px 12px;border-bottom:1px solid #C5C6CF;text-align:center;margin:0;font-weight:600;font-size:9pt;text-transform:uppercase}.brand{padding:8px 12px;}.brand-table{width:100%;}.brand-name{font-size:17pt;font-weight:700;color:#031839;margin:0}.brand-sub{font-size:9pt;color:#44474E;margin:2px 0}.brand-loc{font-size:9pt;color:#1B1B1E;margin:2px 0}.contact-label{font-weight:600;color:#44474E;font-size:9pt}.info-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.info-table{width:100%;}.info-card{padding:6px 0;vertical-align:top}.info-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 4px 0}.info-name{font-size:10pt;font-weight:600;color:#1B1B1E;margin:0 0 2px 0}.info-text{font-size:9pt;color:#44474E;margin:0 0 2px 0}.info-label{font-weight:600;color:#44474E;font-size:9pt}.summary-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.summary-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 6px 0}.summary-text{font-size:9pt;color:#1B1B1E;margin:0 0 2px 0}.summary-muted{color:#44474E;font-size:8pt}.summary-table{width:100%;}.summary-label{font-size:9pt;color:#44474E}.summary-value{font-weight:500;color:#1B1B1E}.summary-primary{font-weight:600;color:#031839}.footer-section{padding:6px 12px}.footer-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 4px 0}.footer-terms{font-size:8pt;color:#44474E;margin:0}.signatory-title{font-weight:600;color:#031839;font-size:9pt;margin:0 0 2px 0}.signatory-label{font-weight:600;color:#44474E;font-size:8pt}.signatory-line{width:100%;border-top:1px solid #C5C6CF;padding-top:4px;margin-bottom:2px}';
+$css = 'body{font-family:mukta,sans-serif;font-size:9pt;color:#1B1B1E}@page{margin:10mm 10mm 12mm 10mm}h1{font-size:15pt;margin:0;color:#031839}h2{font-size:10pt;margin:0 0 3px;color:#031839}.doc-type{font-weight:700;text-transform:uppercase;font-size:11pt;color:#fff}.doc-gstin{font-weight:500;font-size:11pt;color:#fff}.banner{background:#FFEDE3;color:#4D2600;padding:4px 12px;border-bottom:1px solid #C5C6CF;text-align:center;margin:0;font-weight:600;font-size:9pt;text-transform:uppercase}.brand{padding:8px 12px;}.brand-table{width:100%;}.brand-name{font-size:17pt;font-weight:700;color:#031839;margin:0}.brand-sub{font-size:9pt;color:#44474E;margin:2px 0}.brand-loc{font-size:9pt;color:#1B1B1E;margin:2px 0}.contact-label{font-weight:600;color:#44474E;font-size:9pt}.info-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.info-table{width:100%;}.info-card{padding:6px 0;vertical-align:top}.info-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 4px 0}.info-name{font-size:10pt;font-weight:600;color:#1B1B1E;margin:0 0 2px 0}.info-text{font-size:9pt;color:#44474E;margin:0 0 2px 0}.info-label{font-weight:600;color:#44474E;font-size:9pt}.summary-section{border-bottom:1px solid #C5C6CF;padding:6px 12px}.summary-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 6px 0}.summary-text{font-size:9pt;color:#1B1B1E;margin:0 0 2px 0}.summary-muted{color:#44474E;font-size:8pt}.summary-table{width:100%;}.summary-label{font-size:9pt;color:#44474E}.summary-value{font-weight:500;color:#1B1B1E}.summary-primary{font-weight:600;color:#031839}.footer-section{padding:6px 12px}.footer-title{font-weight:700;color:#031839;text-transform:uppercase;font-size:9pt;margin:0 0 4px 0}.footer-terms{font-size:8pt;color:#44474E;margin:0}.signatory-title{font-weight:600;color:#031839;font-size:9pt;margin:0 0 2px 0}.signatory-label{font-weight:600;color:#44474E;font-size:8pt}.signatory-line{width:100%;border-top:1px solid #C5C6CF;padding-top:4px;margin-bottom:2px}.signatory-assets{margin:4px 0 4px 0;text-align:center}.signatory-assets img{display:inline-block;vertical-align:middle;margin:0 3px;width:auto;height:auto}.signatory-stamp{max-width:68px;max-height:68px}.signatory-signature{max-width:112px;max-height:48px}';
 ?><!doctype html>
 <html lang="<?= e(app()->getLocale()) ?>"><head><meta charset="utf-8"><style><?= $css.$base ?></style></head><body>
 <!-- Document Top Bar -->
@@ -128,6 +131,14 @@ $count = count($termsArr);
 </td>
 <td style="width:34%;vertical-align:top;text-align:center">
 <p class="signatory-title"><?= e($labels['signatory_prefix'] ?? 'For') ?> <?= e($invoice->supplier_name ?? $tenant?->name) ?></p>
+<?php $legacySignatoryName = filled($labels['signatory_name'] ?? null) ? $labels['signatory_name'] : ($tenant->signatory_name ?? null); ?>
+<?php if (filled($legacySignatoryName)): ?><p class="signatory-label" style="margin:0 0 4px 0"><?= e($legacySignatoryName) ?></p><?php endif; ?>
+<?php if ($stampSrc || $signatureSrc): ?>
+<div class="signatory-assets">
+    <?php if ($stampSrc): ?><img src="<?= e($stampSrc) ?>" class="signatory-stamp" alt="Company stamp"><?php endif; ?>
+    <?php if ($signatureSrc): ?><img src="<?= e($signatureSrc) ?>" class="signatory-signature" alt="Authorised signature"><?php endif; ?>
+</div>
+<?php endif; ?>
 <div class="signatory-line"></div>
 <p class="signatory-label"><?= e($labels['signatory_label'] ?? 'Authorised Signatory') ?></p>
 </td>

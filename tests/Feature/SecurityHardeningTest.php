@@ -338,22 +338,44 @@ class SecurityHardeningTest extends TestCase
         $tenantB = $this->makeTenant('retail');
         $owner = $this->makeUser($tenantA, 'owner');
 
-        // Staff creation always forces role=staff, own tenant, active.
+        // Privileged role escalation is rejected (only staff/accountant/viewer allowed).
         $this->actingAs($owner)->post(route('staff.store'), [
-            'name' => 'New Staff',
+            'name' => 'Bad Role',
             'phone' => '9822012345',
             'password' => 'secret-pass-1',
             'role' => 'owner',
             'is_active' => '0',
             'tenant_id' => $tenantB->id,
-            'permissions' => ['settings.manage'],
+        ])->assertSessionHasErrors('role');
+        $this->assertNull(User::where('phone', Phone::normalize('9822012345'))->first());
+
+        // Invalid custom permission is rejected.
+        $this->actingAs($owner)->post(route('staff.store'), [
+            'name' => 'New Staff',
+            'phone' => '9822012346',
+            'password' => 'secret-pass-1',
+            'role' => 'accountant',
+            'is_active' => '0',
+            'tenant_id' => $tenantB->id,
+            'permissions' => ['reports.summary', 'not.a.real.permission'],
+        ])->assertSessionHasErrors('permissions.1');
+
+        // Valid staff creation forces own tenant/active and accepts only allowed custom permissions.
+        $this->actingAs($owner)->post(route('staff.store'), [
+            'name' => 'New Staff',
+            'phone' => '9822012346',
+            'password' => 'secret-pass-1',
+            'role' => 'accountant',
+            'is_active' => '0',
+            'tenant_id' => $tenantB->id,
+            'permissions' => ['reports.summary', 'payments.view'],
         ])->assertRedirect();
 
-        $staff = User::where('phone', Phone::normalize('9822012345'))->firstOrFail();
-        $this->assertSame('staff', $staff->role);
+        $staff = User::where('phone', Phone::normalize('9822012346'))->firstOrFail();
+        $this->assertSame('accountant', $staff->role);
         $this->assertTrue($staff->is_active);
         $this->assertSame($tenantA->id, (int) $staff->tenant_id);
-        $this->assertNull($staff->permissions);
+        $this->assertSame(['reports.summary', 'payments.view'], $staff->permissions);
 
         // Tenant settings cannot change plan/active status/catalogue publishing.
         $before = Tenant::findOrFail($tenantA->id);

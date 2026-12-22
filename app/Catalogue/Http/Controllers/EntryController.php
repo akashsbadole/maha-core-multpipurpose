@@ -94,6 +94,28 @@ class EntryController extends Controller
             ->with('status', $published ? __('catalogue.published') : __('catalogue.unpublished'));
     }
 
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $tenant = app(TenantContext::class)->get();
+        $data = $request->validate([
+            'catalog_theme' => ['required', 'in:classic,modern,minimal,bold,spotlight'],
+            'catalog_hero_title' => ['nullable', 'string', 'max:160'],
+            'catalog_tagline' => ['nullable', 'string', 'max:255'],
+            'catalog_about' => ['nullable', 'string', 'max:3000'],
+            'catalog_contact_email' => ['nullable', 'email', 'max:190'],
+            'catalog_whatsapp' => ['nullable', 'string', 'max:30'],
+            'catalog_address' => ['nullable', 'string', 'max:500'],
+            'catalog_map_embed_url' => ['nullable', 'url', 'max:1000', 'starts_with:https://'],
+            'catalog_cta_label' => ['nullable', 'string', 'max:60'],
+            'catalog_show_prices' => ['nullable', 'boolean'],
+        ]);
+        $data['catalog_show_prices'] = $request->boolean('catalog_show_prices');
+        $data['catalog_whatsapp'] = filled($data['catalog_whatsapp'] ?? null) ? preg_replace('/\D+/', '', (string) $data['catalog_whatsapp']) : null;
+        $tenant->update($data);
+
+        return redirect()->route('catalogue.entries.index')->with('status', __('catalogue.settings_updated'));
+    }
+
     private function validateEntry(Request $request): array
     {
         $data = $request->validate([

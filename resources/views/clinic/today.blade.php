@@ -12,7 +12,7 @@
 
 <div class="card table-scroll">
     <table><caption class="visually-hidden">{{ __('clinic.today_title') }}</caption>
-        <thead><tr><th scope="col">{{ __('clinic.token') }}</th><th scope="col">{{ __('clinic.patient') }}</th><th scope="col">{{ __('clinic.reason') }}</th><th scope="col">{{ __('messages.status') }}</th><th scope="col" class="no-print"><span class="visually-hidden">{{ __('messages.actions') }}</span></th></tr></thead>
+        <thead><tr><th scope="col">{{ __('clinic.token') }}</th><th scope="col">{{ __('clinic.patient') }}</th><th scope="col">{{ __('clinic.doctor') }} / {{ __('clinic.department') }}</th><th scope="col">{{ __('clinic.reason') }}</th><th scope="col">{{ __('messages.status') }}</th><th scope="col" class="no-print"><span class="visually-hidden">{{ __('messages.actions') }}</span></th></tr></thead>
         <tbody>
         @forelse ($appointments as $a)
             <tr>
@@ -21,6 +21,11 @@
                     <a href="{{ route('clinic.patients.show', $a->patient) }}">{{ $a->patient->party->name }}</a>
                     <div class="muted">{{ $a->patient->age !== null ? $a->patient->age . ' ' . __('clinic.yrs') : '' }}{{ $a->patient->sex ? ' · ' . __('clinic.sex_' . $a->patient->sex) : '' }}</div>
                     @if ($a->patient->allergies)<div class="bad">⚠ {{ $a->patient->allergies }}</div>@endif
+                </td>
+                <td>
+                    @if ($a->doctor)<div><strong>{{ $a->doctor->name }}</strong></div>@endif
+                    @if ($a->department)<div class="muted">{{ $a->department->name }}</div>@endif
+                    @if (! $a->doctor && ! $a->department)—@endif
                 </td>
                 <td>{{ $a->reason ?? '—' }}</td>
                 <td><span class="badge {{ $a->status === 'done' ? 'paid' : ($a->status === 'arrived' ? 'partial' : ($a->status === 'booked' ? '' : 'void')) }}">{{ __('clinic.status_' . $a->status) }}</span></td>
@@ -38,7 +43,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="5" class="muted">{{ __('clinic.no_appointments') }}</td></tr>
+            <tr><td colspan="6" class="muted">{{ __('clinic.no_appointments') }}</td></tr>
         @endforelse
         </tbody>
     </table>
@@ -61,6 +66,26 @@
     </div>
     <label for="new_allergies">{{ __('clinic.allergies') }}</label>
     <input id="new_allergies" name="new_allergies" maxlength="500" value="{{ old('new_allergies') }}">
+    <div class="row">
+        <div>
+            <label for="doctor_id">{{ __('clinic.doctor') }}</label>
+            <select id="doctor_id" name="doctor_id">
+                <option value="">{{ __('clinic.any_doctor') }}</option>
+                @foreach ($doctors as $d)
+                    <option value="{{ $d->id }}" @selected((string) old('doctor_id') === (string) $d->id)>{{ $d->name }}@if ($d->department) — {{ $d->department->name }}@endif</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="department_id">{{ __('clinic.department') }}</label>
+            <select id="department_id" name="department_id">
+                <option value="">{{ __('clinic.any_department') }}</option>
+                @foreach ($departments as $dept)
+                    <option value="{{ $dept->id }}" @selected((string) old('department_id') === (string) $dept->id)>{{ $dept->name }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
     <div class="row">
         <div><label for="appointment_date">{{ __('messages.date') }}</label><input id="appointment_date" name="appointment_date" type="date" min="{{ now()->toDateString() }}" required value="{{ old('appointment_date', max($date, now()->toDateString())) }}"></div>
         <div><label for="time">{{ __('clinic.time_optional') }}</label><input id="time" name="time" type="time" value="{{ old('time') }}"></div>

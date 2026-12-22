@@ -17,8 +17,8 @@ class Tenant extends Model
     ];
 
     protected $fillable = [
-        'name', 'slug', 'business_type', 'phone', 'gstin', 'address', 'bank_details', 'signatory_name', 'upi_id', 'logo',
-        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'default_invoice_theme', 'plan', 'trial_ends_at', 'is_active', 'catalog_published', 'require_complete_profile_for_share', 'invoice_theme_config',
+        'name', 'slug', 'business_type', 'phone', 'gstin', 'address', 'bank_details', 'signatory_name', 'upi_id', 'logo', 'stamp_image', 'signature_image',
+        'whatsapp_phone_number_id', 'whatsapp_token', 'invoice_prefix', 'default_invoice_theme', 'plan', 'trial_ends_at', 'is_active', 'catalog_published', 'catalog_theme', 'catalog_hero_title', 'catalog_tagline', 'catalog_about', 'catalog_contact_email', 'catalog_whatsapp', 'catalog_address', 'catalog_map_embed_url', 'catalog_cta_label', 'catalog_show_prices', 'require_complete_profile_for_share', 'invoice_theme_config',
     ];
 
     protected $hidden = ['whatsapp_token'];
@@ -30,6 +30,7 @@ class Tenant extends Model
             'trial_ends_at' => 'datetime',
             'is_active' => 'boolean',
             'catalog_published' => 'boolean',
+            'catalog_show_prices' => 'boolean',
             'invoice_theme_config' => 'array',
         ];
     }

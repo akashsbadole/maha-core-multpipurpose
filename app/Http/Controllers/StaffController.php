@@ -51,11 +51,12 @@ class StaffController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'unique:users,phone'],
             'email' => ['nullable', 'email', 'max:120', 'unique:users,email'],
-            'role' => ['required', Rule::in(['staff', 'accountant', 'viewer'])],
+            'role' => ['nullable', Rule::in(['staff', 'accountant', 'viewer'])],
             'password' => ['required', 'string', 'min:8'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in(\App\Support\Permissions::all())],
         ]);
+        $data['role'] = $data['role'] ?? 'staff';
 
         User::create([
             'tenant_id' => $tenants->id(),
@@ -88,7 +89,7 @@ class StaffController extends Controller
             'phone' => ['required', 'string', Rule::unique('users', 'phone')
                 ->ignore($staff->id)],
             'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($staff->id)],
-            'role' => ['required', Rule::in(['staff', 'accountant', 'viewer'])],
+            'role' => ['nullable', Rule::in(['staff', 'accountant', 'viewer'])],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in(\App\Support\Permissions::all())],
             'clear_permissions' => ['nullable', 'boolean'],
@@ -98,7 +99,7 @@ class StaffController extends Controller
             'name' => $data['name'],
             'phone' => $data['phone'],
             'email' => $data['email'] ?? null,
-            'role' => $data['role'],
+            'role' => $data['role'] ?? $staff->role,
             'permissions' => $request->boolean('clear_permissions') ? null : (!empty($data['permissions']) ? array_values($data['permissions']) : $staff->permissions),
         ]);
 

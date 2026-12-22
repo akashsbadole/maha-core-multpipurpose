@@ -68,7 +68,7 @@
                                             </div>
                                         @endforeach
                                     </details>
-                                    <div class="actions"><button class="btn secondary" type="submit">{{ __('messages.save') }}</button></div>
+                                    <div class="actions"><button class="btn secondary" type="submit" aria-label="{{ __('messages.edit_staff_named', ['name' => $u->name]) }}">{{ __('messages.save') }}</button></div>
                                 </form>
                                 <form method="post" action="{{ route('staff.password', $u->id) }}" style="margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:end">
                                     @csrf
@@ -77,7 +77,7 @@
                                 </form>
                                 <form method="post" action="{{ route('staff.destroy', $u->id) }}" style="margin-top:.5rem" onsubmit="return confirm(@js(__('settings.remove_confirm')))">
                                     @csrf @method('DELETE')
-                                    <button class="btn link" type="submit">{{ __('messages.remove') }}</button>
+                                    <button class="btn link" type="submit" aria-label="{{ __('messages.delete_staff_named', ['name' => $u->name]) }}">{{ __('messages.remove') }}</button>
                                 </form>
                             </div>
                         </details>

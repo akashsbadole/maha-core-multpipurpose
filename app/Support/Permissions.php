@@ -89,7 +89,7 @@ final class Permissions
                 'payments.view', 'payments.create', 'payments.edit',
                 'reminders.manage', 'pdf.share', 'reports.summary', 'support.use',
             ],
-            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'reports.summary', 'support.use'],
+            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'support.use'],
             default => [],
         };
     }

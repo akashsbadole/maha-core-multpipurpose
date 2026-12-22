@@ -93,6 +93,10 @@ class SettingsController extends Controller
             'default_invoice_theme' => ['nullable', 'string', Rule::in(['default', 'minimal', 'colorful', 'modern', 'driving-school', 'composition'])],
             'logo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'clear_logo' => ['nullable', 'boolean'],
+            'stamp_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'clear_stamp_image' => ['nullable', 'boolean'],
+            'signature_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'clear_signature_image' => ['nullable', 'boolean'],
             'whatsapp_phone_number_id' => ['nullable', 'string', 'max:40', 'regex:/^\d+$/'],
             'whatsapp_token' => ['nullable', 'string', 'max:1000'],
             'clear_whatsapp' => ['nullable', 'boolean'],
@@ -160,6 +164,18 @@ class SettingsController extends Controller
             $update['logo'] = null;
         } elseif ($request->hasFile('logo')) {
             $update['logo'] = $request->file('logo')->store('tenant-logos/'.$biz->id, 'public');
+        }
+
+        if ($request->boolean('clear_stamp_image')) {
+            $update['stamp_image'] = null;
+        } elseif ($request->hasFile('stamp_image')) {
+            $update['stamp_image'] = $request->file('stamp_image')->store('tenant-stamps/'.$biz->id, 'public');
+        }
+
+        if ($request->boolean('clear_signature_image')) {
+            $update['signature_image'] = null;
+        } elseif ($request->hasFile('signature_image')) {
+            $update['signature_image'] = $request->file('signature_image')->store('tenant-signatures/'.$biz->id, 'public');
         }
 
         if ($request->boolean('clear_whatsapp')) {

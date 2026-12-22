@@ -83,6 +83,10 @@
     .inv-composition .footer-terms { font-size: 10px; line-height: 14px; font-weight: 400; color: #44474E; margin: 0; }
     .inv-composition .signatory { padding: 8px 0; text-align: center; }
     .inv-composition .signatory-title { font-family: 'Red Hat Display', mukta, sans-serif; font-size: 11px; line-height: 15px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 4px 0; }
+    .inv-composition .signatory-assets { width: auto; margin: 6px auto 2px auto; border-collapse: collapse; }
+    .inv-composition .signatory-assets td { padding: 0 4px; text-align: center; vertical-align: middle; border: 0; background: transparent; }
+    .inv-composition .signatory-stamp { display: block; width: auto; height: auto; max-width: 68px; max-height: 68px; margin: 0 auto; }
+    .inv-composition .signatory-signature { display: block; width: auto; height: auto; max-width: 112px; max-height: 48px; margin: 0 auto; }
     .inv-composition .signatory-line { width: 100%; border-top: 1px solid #C5C6CF; padding-top: 6px; }
     .inv-composition .signatory-label { font-size: 10px; line-height: 13px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
     .inv-composition .footer-branding { width: 100%; border-collapse: collapse; }
@@ -342,9 +346,23 @@
                         @endif
                     </td>
                     <td class="footer-col signatory" style="width:34%">
+                        @php
+                            $stampSrc = \App\Support\InvoiceAssets::imageSrc($tenant->stamp_image ?? null, $pdf ?? false);
+                            $signatureSrc = \App\Support\InvoiceAssets::imageSrc($tenant->signature_image ?? null, $pdf ?? false);
+                        @endphp
                         <p class="signatory-title">{{ $labels['signatory_prefix'] }} {{ $invoice->supplier_name ?? $tenant?->name }}</p>
                         @if (filled($labels['signatory_name'] ?? ''))
                             <p class="signatory-label" style="margin:6px 0 8px 0">{{ $labels['signatory_name'] }}</p>
+                        @endif
+                        @if ($stampSrc || $signatureSrc)
+                            <table class="signatory-assets"><tr>
+                                @if ($stampSrc)
+                                    <td><img src="{{ $stampSrc }}" class="signatory-stamp" alt="Company stamp"></td>
+                                @endif
+                                @if ($signatureSrc)
+                                    <td><img src="{{ $signatureSrc }}" class="signatory-signature" alt="Authorised signature"></td>
+                                @endif
+                            </tr></table>
                         @endif
                         <div class="signatory-line"></div>
                         <p class="signatory-label">{{ $labels['signatory_label'] }}</p>

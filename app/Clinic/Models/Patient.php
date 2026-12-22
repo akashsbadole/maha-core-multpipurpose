@@ -17,7 +17,12 @@ class Patient extends Model
 
     public const SEX = ['male', 'female', 'other'];
 
-    protected $fillable = ['party_id', 'birth_year', 'sex', 'allergies'];
+    public const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    protected $fillable = [
+        'party_id', 'birth_year', 'sex', 'allergies', 'blood_group',
+        'emergency_contact_name', 'emergency_contact_phone',
+    ];
 
     protected function age(): Attribute
     {

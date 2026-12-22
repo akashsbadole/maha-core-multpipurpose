@@ -117,6 +117,9 @@
     .inv-driving .signatory-title { font-size: 13px; line-height: 18px; letter-spacing: 0.1px; font-weight: 600; color: #031839; margin: 0 0 10px 0; }
     .inv-driving .stamp { width: 84px; margin: 0 auto; }
     .inv-driving .stamp svg { display: block; width: 84px; height: 84px; margin: 0 auto; }
+    .inv-driving .stamp-img { display: block; width: auto; height: auto; max-width: 78px; max-height: 78px; margin: 0 auto; }
+    .inv-driving .signature-image { margin: 6px auto 0 auto; text-align: center; }
+    .inv-driving .signature-image img { display: inline-block; width: auto; height: auto; max-width: 118px; max-height: 48px; }
     .inv-driving .signatory-rule { width: 100%; border-collapse: collapse; margin: 14px 0 8px 0; }
     .inv-driving .signatory-rule td { border-bottom: 1px solid #C5C6CF; height: 1px; line-height: 1px; font-size: 1px; padding: 0; }
     .inv-driving .signatory-label { font-size: 12px; line-height: 16px; letter-spacing: 0.4px; font-weight: 600; color: #44474E; margin: 0; }
@@ -158,6 +161,8 @@
             $logoSrc = \Illuminate\Support\Facades\Storage::url($tenant->logo);
         }
     }
+    $stampSrc = \App\Support\InvoiceAssets::imageSrc($tenant->stamp_image ?? null, $pdf ?? false);
+    $signatureSrc = \App\Support\InvoiceAssets::imageSrc($tenant->signature_image ?? null, $pdf ?? false);
 @endphp
 
 <div class="inv-driving">
@@ -465,13 +470,24 @@
                         }
                         $stampStateSize = mb_strlen($stampState) > 12 ? 8.5 : (mb_strlen($stampState) > 10 ? 9.5 : 10);
                     @endphp
-                    <div class="stamp" aria-label="Official School Stamp">
-                        <svg viewBox="0 0 100 100" width="84" height="84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ $stampSchool }} {{ $stampState }}">
-                            <circle cx="50" cy="50" r="46" fill="none" stroke="#1B2D4F" stroke-width="2.5"></circle>
-                            <text x="50" y="46" text-anchor="middle" font-family="mukta" font-size="10" font-weight="bold" fill="#031839">{{ $stampSchool }}</text>
-                            <text x="50" y="61" text-anchor="middle" font-family="mukta" font-size="{{ $stampStateSize }}" font-weight="bold" fill="#031839">{{ $stampState }}</text>
-                        </svg>
-                    </div>
+                    @if ($stampSrc)
+                        <div class="stamp">
+                            <img src="{{ $stampSrc }}" class="stamp-img" alt="Company stamp">
+                        </div>
+                    @else
+                        <div class="stamp" aria-label="Official School Stamp">
+                            <svg viewBox="0 0 100 100" width="84" height="84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{{ $stampSchool }} {{ $stampState }}">
+                                <circle cx="50" cy="50" r="46" fill="none" stroke="#1B2D4F" stroke-width="2.5"></circle>
+                                <text x="50" y="46" text-anchor="middle" font-family="mukta" font-size="10" font-weight="bold" fill="#031839">{{ $stampSchool }}</text>
+                                <text x="50" y="61" text-anchor="middle" font-family="mukta" font-size="{{ $stampStateSize }}" font-weight="bold" fill="#031839">{{ $stampState }}</text>
+                            </svg>
+                        </div>
+                    @endif
+                    @if ($signatureSrc)
+                        <div class="signature-image">
+                            <img src="{{ $signatureSrc }}" alt="Authorised signature">
+                        </div>
+                    @endif
                     <table class="signatory-rule"><tr><td>&nbsp;</td></tr></table>
                     <p class="signatory-label">{{ $labels['signatory_label'] ?? 'Authorised Signatory' }}</p>
                 </td>

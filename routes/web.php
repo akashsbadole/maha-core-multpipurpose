@@ -195,6 +195,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::delete('/catalogue/{entry}', [\App\Catalogue\Http\Controllers\EntryController::class, 'destroy'])->name('catalogue.entries.destroy');
         Route::post('/catalogue/{entry}/toggle-active', [\App\Catalogue\Http\Controllers\EntryController::class, 'toggleActive'])->name('catalogue.entries.toggle-active');
         Route::post('/catalogue/publish-toggle', [\App\Catalogue\Http\Controllers\EntryController::class, 'publish'])->name('catalogue.publish');
+        Route::put('/catalogue/settings', [\App\Catalogue\Http\Controllers\EntryController::class, 'updateSettings'])->name('catalogue.settings.update');
 
         Route::get('/catalogue/enquiries-create', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'create'])->name('catalogue.enquiries.create');
         Route::post('/catalogue/enquiries', [\App\Catalogue\Http\Controllers\EnquiryController::class, 'store'])->name('catalogue.enquiries.store');
@@ -227,6 +228,7 @@ Route::middleware(['signed', 'throttle:60,1'])->prefix('s')->group(function () {
 Route::get('/catalog/{slug}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'show'])->name('catalogue.public.show');
 Route::post('/catalog/{slug}/enquiries', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'store'])->middleware('throttle:10,1')->name('catalogue.public.store');
 Route::get('/catalog/{slug}/photo/{entry}', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'photo'])->name('catalogue.public.photo');
+Route::get('/catalog/{slug}/doctor/{doctor}/photo', [\App\Catalogue\Http\Controllers\PublicCatalogController::class, 'doctorPhoto'])->name('catalogue.public.doctor-photo');
 
 // Public financial calculators (SEO funnel — no auth, no tenancy).
 Route::get('/calculators/emi', [\App\Http\Controllers\PublicCalculatorController::class, 'emi'])->name('calculators.emi');

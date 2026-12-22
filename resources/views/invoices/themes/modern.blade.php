@@ -111,4 +111,6 @@
 
     @if ($invoice->tax_inclusive)<div class="notes">{{ __('messages.prices_incl_note') }}</div>@endif
     @if ($invoice->notes)<div class="notes">{{ $invoice->notes }}</div>@endif
+
+    @include('invoices.partials.signature-block')
 </div>

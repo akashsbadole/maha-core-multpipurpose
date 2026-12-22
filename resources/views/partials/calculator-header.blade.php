@@ -55,11 +55,11 @@
         </nav>
         <div class="lp-header-actions">
             <span class="lp-lang" aria-label="{{ __('messages.language') }}">
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}" @if ($locale === 'mr') aria-current="true" @endif>{{ __('messages.language_marathi') }}</a>
+                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}" aria-label="Switch language to Marathi" @if ($locale === 'mr') aria-current="true" @endif>{{ __('messages.language_marathi') }}</a>
                 <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}" @if ($locale === 'hi') aria-current="true" @endif>{{ __('messages.language_hindi') }}</a>
+                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}" aria-label="हिंदीत भाषा बदला" @if ($locale === 'hi') aria-current="true" @endif>{{ __('messages.language_hindi') }}</a>
                 <span class="lp-lang-sep" aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}" @if ($locale === 'en') aria-current="true" @endif>{{ __('messages.language_english') }}</a>
+                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}" aria-label="भाषा अंग्रेज़ी में बदलें" @if ($locale === 'en') aria-current="true" @endif>{{ __('messages.language_english') }}</a>
             </span>
             @guest
                 <a class="btn lp-btn lp-btn-ghost" href="{{ route('login') }}">{{ __('landing.login') }}</a>
@@ -118,11 +118,11 @@
                 <a href="{{ route('otp.request') }}" @click="open = false">{{ __('landing.nav_otp') }}</a>
             @endauth
             <span class="lp-mobile-lang">
-                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}">{{ __('messages.language_marathi') }}</a>
+                <a href="{{ route('lang.switch', 'mr') }}" lang="mr" class="{{ $locale === 'mr' ? 'lp-lang-active' : '' }}" aria-label="Switch language to Marathi">{{ __('messages.language_marathi') }}</a>
                 <span aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}">{{ __('messages.language_hindi') }}</a>
+                <a href="{{ route('lang.switch', 'hi') }}" lang="hi" class="{{ $locale === 'hi' ? 'lp-lang-active' : '' }}" aria-label="हिंदीत भाषा बदला">{{ __('messages.language_hindi') }}</a>
                 <span aria-hidden="true">|</span>
-                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}">{{ __('messages.language_english') }}</a>
+                <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ $locale === 'en' ? 'lp-lang-active' : '' }}" aria-label="भाषा अंग्रेज़ी में बदलें">{{ __('messages.language_english') }}</a>
             </span>
         </nav>
     </div>

@@ -78,7 +78,10 @@
             @if (($tenant->business_type ?? null) === 'clinic')
                 <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
                 <a class="app-side-link" href="{{ route('clinic.today') }}" @if (request()->routeIs('clinic.today')) aria-current="page" @endif><strong>{{ __('clinic.nav_today') }}</strong></a>
-                <a class="app-side-link" href="{{ route('clinic.patients.index') }}" @if (request()->routeIs('clinic.patients.index')) aria-current="page" @endif>{{ __('clinic.patients_title') }}</a>
+                <a class="app-side-link" href="{{ route('clinic.patients.index') }}" @if (request()->routeIs('clinic.patients.*')) aria-current="page" @endif>{{ __('clinic.patients_title') }}</a>
+                <a class="app-side-link" href="{{ route('clinic.doctors.index') }}" @if (request()->routeIs('clinic.doctors.*')) aria-current="page" @endif>{{ __('clinic.doctors_title') }}</a>
+                <a class="app-side-link" href="{{ route('clinic.departments.index') }}" @if (request()->routeIs('clinic.departments.*')) aria-current="page" @endif>{{ __('clinic.departments_title') }}</a>
+                <a class="app-side-link" href="{{ route('clinic.services.index') }}" @if (request()->routeIs('clinic.services.*')) aria-current="page" @endif>{{ __('clinic.services_title') }}</a>
                 <a class="app-side-link" href="{{ route('clinic.reminders.index') }}" @if (request()->routeIs('clinic.reminders.index')) aria-current="page" @endif>{{ __('clinic.reminders_title') }}</a>
             @endif
             @if (($tenant->business_type ?? null) === 'coaching')

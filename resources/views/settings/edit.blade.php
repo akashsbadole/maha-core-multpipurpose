@@ -110,6 +110,34 @@
             @error('signatory_name')<p class="bad" role="alert">{{ $message }}</p>@enderror
         </div>
     </div>
+    <div class="row" style="margin-top:.75rem">
+        <div style="min-width:260px">
+            <label for="stamp_image">{{ __('settings.stamp_image') }}</label>
+            <input id="stamp_image" name="stamp_image" type="file" accept="image/*" @error('stamp_image') aria-invalid="true" aria-describedby="stamp_image-error" @enderror>
+            @error('stamp_image')<p id="stamp_image-error" class="bad" role="alert">{{ $message }}</p>@enderror
+            <p class="muted">{{ __('settings.invoice_image_help') }}</p>
+            @if ($biz->stamp_image)
+                @php $stampPreview = \App\Support\InvoiceAssets::imageSrc($biz->stamp_image); @endphp
+                @if ($stampPreview)
+                    <img src="{{ $stampPreview }}" alt="{{ __('settings.stamp_image') }}" style="max-height:72px;max-width:150px;margin-top:6px;border:1px solid #C5C6CF;border-radius:4px;background:#fff">
+                @endif
+                <label style="display:flex;gap:.5rem;align-items:center;margin-top:6px"><input type="checkbox" name="clear_stamp_image" value="1" style="width:auto"> {{ __('settings.clear_stamp_image') }}</label>
+            @endif
+        </div>
+        <div style="min-width:260px">
+            <label for="signature_image">{{ __('settings.signature_image') }}</label>
+            <input id="signature_image" name="signature_image" type="file" accept="image/*" @error('signature_image') aria-invalid="true" aria-describedby="signature_image-error" @enderror>
+            @error('signature_image')<p id="signature_image-error" class="bad" role="alert">{{ $message }}</p>@enderror
+            <p class="muted">{{ __('settings.invoice_image_help') }}</p>
+            @if ($biz->signature_image)
+                @php $signaturePreview = \App\Support\InvoiceAssets::imageSrc($biz->signature_image); @endphp
+                @if ($signaturePreview)
+                    <img src="{{ $signaturePreview }}" alt="{{ __('settings.signature_image') }}" style="max-height:72px;max-width:180px;margin-top:6px;border:1px solid #C5C6CF;border-radius:4px;background:#fff">
+                @endif
+                <label style="display:flex;gap:.5rem;align-items:center;margin-top:6px"><input type="checkbox" name="clear_signature_image" value="1" style="width:auto"> {{ __('settings.clear_signature_image') }}</label>
+            @endif
+        </div>
+    </div>
     <label for="bank_details">Bank / payment details (printed on invoice)</label>
     <textarea id="bank_details" name="bank_details" rows="3" maxlength="1000" placeholder="Bank name, A/C no, IFSC, UPI..." @error('bank_details') aria-invalid="true" @enderror>{{ old('bank_details', $bankDetails ?? '') }}</textarea>
     @error('bank_details')<p class="bad" role="alert">{{ $message }}</p>@enderror
