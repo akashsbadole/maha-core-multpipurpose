@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { logout } from "@/app/logout/action";
 
 const NAV = [
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex items-center justify-between h-12 px-6 border-b border-zinc-200">
           <span className="font-semibold text-foreground">MahaCore</span>
+          <LanguageSwitcher />
           <button
             onClick={() => setOpen(false)}
             className="sm:hidden rounded p-1.5 text-zinc-400 hover:text-foreground hover:bg-zinc-100 focus:outline-none"
