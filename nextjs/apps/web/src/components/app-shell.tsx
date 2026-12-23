@@ -23,7 +23,17 @@ const NAV = [
   { href: "/reminders", label: "Reminders", icon: "clock" },
   { href: "/coaching", label: "Coaching", icon: "book" },
   { href: "/gym", label: "Gym", icon: "dumbbell" },
-  { href: "/tailor", label: "Tailor", icon: "scissors" },
+  { href: "/society", label: "Society", icon: "home" },
+  { href: "/driving-school", label: "Driving School", icon: "car" },
+  { href: "/broker", label: "Broker", icon: "briefcase" },
+  { href: "/photographer", label: "Photographer", icon: "camera" },
+  { href: "/builder", label: "Builder", icon: "building" },
+  { href: "/transport", label: "Transport", icon: "truck" },
+  { href: "/dairy", label: "Dairy", icon: "droplet" },
+  { href: "/agri", label: "Agri", icon: "leaf" },
+  { href: "/salon", label: "Salon", icon: "scissors" },
+  { href: "/events", label: "Events", icon: "calendar" },
+  { href: "/admin", label: "Admin", icon: "settings" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

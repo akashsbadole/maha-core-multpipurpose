@@ -1,28 +1,43 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await requireSession();
   const tenantId = session.tenant?.id;
   if (!tenantId) {
     return NextResponse.json({ error: "No active tenant" }, { status: 403 });
   }
 
-  const items = await prisma.item.findMany({
-    where: { tenantId },
-    orderBy: { name: "asc" },
-    take: 200,
-    select: {
-      id: true,
-      name: true,
-      hsnSac: true,
-      defaultRatePaise: true,
-      defaultTaxRatePercent: true,
-      unit: true,
-      createdAt: true,
-    },
-  });
+  const { searchParams } = new URL(request.url);
+  const q = searchParams.get("q")?.trim() ?? "";
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") ?? "20")));
+  const skip = (page - 1) * limit;
 
-  return NextResponse.json(items);
+  const where = {
+    tenantId,
+    ...(q ? { name: { contains: q } } : {}),
+  };
+
+  const [items, total] = await Promise.all([
+    prisma.item.findMany({
+      where,
+      orderBy: { name: "asc" },
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        hsnSac: true,
+        defaultRatePaise: true,
+        defaultTaxRatePercent: true,
+        unit: true,
+        createdAt: true,
+      },
+    }),
+    prisma.item.count({ where }),
+  ]);
+
+  return NextResponse.json({ items, total, page, limit });
 }

@@ -26,12 +26,17 @@ export default function ItemsPage() {
   const [unit, setUnit] = useState("pcs");
   const [rate, setRate] = useState("");
   const [tax, setTax] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const limit = 20;
 
-  const load = async () => {
+  const load = async (q = search, p = page) => {
     try {
-      const res = await fetch("/api/items");
+      const res = await fetch(`/api/items?q=${encodeURIComponent(q)}&page=${p}&limit=${limit}`);
       const data = await res.json();
-      setItems(data);
+      setItems(data.items ?? []);
+      setTotal(data.total ?? 0);
     } catch {
       // ignored
     } finally {
@@ -41,8 +46,9 @@ export default function ItemsPage() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, []);
+    load(search, page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, page]);
 
   return (
     <AppShell>
@@ -60,13 +66,23 @@ export default function ItemsPage() {
           </Link>
         </div>
 
+        <div className="mb-4">
+          <input
+            type="text"
+            placeholder="Search items..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
         <div className="rounded border border-zinc-200 bg-white shadow-sm">
           <div className="px-4 py-3 border-b border-zinc-200 flex justify-between items-center">
             <h2 className="text-sm font-semibold text-foreground">Item list</h2>
             {loading ? (
               <span className="text-xs text-zinc-500">Loading...</span>
             ) : (
-              <span className="text-xs text-zinc-500">{items.length} items</span>
+              <span className="text-xs text-zinc-500">{total} items</span>
             )}
           </div>
           <div className="overflow-auto">
@@ -100,6 +116,26 @@ export default function ItemsPage() {
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="px-4 py-3 border-t border-zinc-200 flex justify-between items-center text-xs text-zinc-500">
+            <span>{total} total</span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="px-3 py-1 rounded border disabled:opacity-50"
+              >
+                Prev
+              </button>
+              <span>Page {page} of {Math.max(1, Math.ceil(total / limit))}</span>
+              <button
+                onClick={() => setPage((p) => (p * limit < total ? p + 1 : p))}
+                disabled={page * limit >= total}
+                className="px-3 py-1 rounded border disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
 

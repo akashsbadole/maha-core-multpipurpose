@@ -59,6 +59,30 @@ model Tenant {
   tailorCustomers         TailorCustomer[]
   tailorMeasurements      TailorMeasurement[]
   tailorOrders            TailorOrder[]
+  events                  Event[]
+  eventAttendees          EventAttendee[]
+  salonCustomers          SalonCustomer[]
+  salonAppointments       SalonAppointment[]
+  farms                   Farm[]
+  crops                   Crop[]
+  harvests                Harvest[]
+  cattle                  Cattle[]
+  milkRecords             MilkRecord[]
+  vehicles                Vehicle[]
+  trips                   Trip[]
+  drivers                 Driver[]
+  projects                Project[]
+  materials               Material[]
+  photoClients            PhotoClient[]
+  shoots                  Shoot[]
+  brokerLeads             BrokerLead[]
+  brokerDeals             BrokerDeal[]
+  brokerProperties        BrokerProperty[]
+  drivingStudents         DrivingStudent[]
+  drivingLessons          DrivingLesson[]
+  societyMembers          SocietyMember[]
+  societyMaintenance      SocietyMaintenance[]
+  societyComplaints       SocietyComplaint[]
 }
 
 model User {
@@ -573,4 +597,342 @@ model Reminder {
   invoice     Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status, scheduledAt])
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  title       String
+  date        DateTime
+  location    String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  attendees   EventAttendee[]
+
+  @@index([tenantId, date])
+}
+
+model EventAttendee {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  eventId     Int
+  name        String
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, eventId])
+}
+
+model SalonCustomer {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointments SalonAppointment[]
+
+  @@index([tenantId, name])
+}
+
+model SalonAppointment {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  customerId  Int
+  service     String
+  startAt     DateTime
+  endAt       DateTime
+  status      String   @default("scheduled")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer    SalonCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, startAt])
+}
+
+model Farm {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  location    String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crops       Crop[]
+
+  @@index([tenantId, name])
+}
+
+model Crop {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  farmId      Int
+  name        String
+  area        String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  harvests    Harvest[]
+
+  @@index([tenantId, farmId])
+}
+
+model Harvest {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  cropId      Int
+  quantity    Int      @default(0)
+  unit        String
+  harvestedAt DateTime
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crop        Crop     @relation(fields: [cropId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, harvestedAt])
+}
+
+model Cattle {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  tag         String
+  breed       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  milkRecords MilkRecord[]
+
+  @@index([tenantId, tag])
+}
+
+model MilkRecord {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  cattleId    Int
+  quantityMl      Int      @default(0)
+  recordedAt  DateTime
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  cattle      Cattle   @relation(fields: [cattleId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, recordedAt])
+}
+
+model Vehicle {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  number      String
+  type        String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  trips       Trip[]
+
+  @@index([tenantId, number])
+}
+
+model Driver {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  trips       Trip[]
+
+  @@index([tenantId, name])
+}
+
+model Trip {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  vehicleId   Int
+  driverId    Int?
+  startAt     DateTime?
+  endAt       DateTime?
+  status      String   @default("planned")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  driver      Driver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  status      String   @default("planned")
+  totalPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  materials   Material[]
+
+  @@index([tenantId, status])
+}
+
+model Material {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  projectId   Int
+  name        String
+  quantity    Int      @default(1)
+  ratePaise   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, projectId])
+}
+
+model PhotoClient {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shoots      Shoot[]
+
+  @@index([tenantId, name])
+}
+
+model Shoot {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  clientId    Int
+  eventDate   DateTime?
+  status      String   @default("booked")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  client      PhotoClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+}
+
+model BrokerLead {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  status      String   @default("new")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deals       BrokerDeal[]
+
+  @@index([tenantId, status])
+}
+
+model BrokerProperty {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  title       String
+  pricePaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, title])
+}
+
+model BrokerDeal {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  leadId      Int
+  propertyId  Int?
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lead        BrokerLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+}
+
+model DrivingStudent {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  licenseNo   String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lessons     DrivingLesson[]
+
+  @@index([tenantId, name])
+}
+
+model DrivingLesson {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  studentId   Int
+  scheduledAt DateTime
+  status      String   @default("scheduled")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student     DrivingStudent @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, scheduledAt])
+}
+
+model SocietyMember {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  flatNo      String?
+  phone       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  maintenance SocietyMaintenance[]
+  complaints  SocietyComplaint[]
+
+  @@index([tenantId, flatNo])
+}
+
+model SocietyMaintenance {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  memberId    Int
+  amountPaise Int      @default(0)
+  month       String
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      SocietyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, month])
+}
+
+model SocietyComplaint {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  memberId    Int
+  subject     String
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      SocietyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
 }
