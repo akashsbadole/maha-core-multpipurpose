@@ -28,3 +28,5 @@ tests/e2e/.auth/
 database/e2e.sqlite
 /blob-report/
 playwright/.cache/
+config/database.php
+.env.local
