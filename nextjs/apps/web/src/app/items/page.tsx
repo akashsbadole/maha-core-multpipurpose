@@ -60,7 +60,7 @@ export default function ItemsPage() {
           </div>
           <Link
             href="/items/new"
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Add item
           </Link>
@@ -72,7 +72,7 @@ export default function ItemsPage() {
             placeholder="Search items..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </div>
 
@@ -161,7 +161,7 @@ export default function ItemsPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -170,7 +170,7 @@ export default function ItemsPage() {
                 name="hsnSac"
                 value={hsnSac}
                 onChange={(e) => setHsnSac(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -179,7 +179,7 @@ export default function ItemsPage() {
                 name="unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export default function ItemsPage() {
                 step="0.01"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -203,13 +203,13 @@ export default function ItemsPage() {
                 max="100"
                 value={tax}
                 onChange={(e) => setTax(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <button
               type="submit"
               disabled={isPending || !name}
-              className="col-span-4 sm:col-span-2 rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="col-span-4 sm:col-span-2 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               {isPending ? "Adding..." : "Add item"}
             </button>

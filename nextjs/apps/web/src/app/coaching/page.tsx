@@ -22,7 +22,7 @@ export default async function CoachingPage() {
             <input name="name" placeholder="Name" className="border rounded p-2 w-full" required />
             <input name="phone" placeholder="Phone" className="border rounded p-2 w-full" />
             <input name="email" placeholder="Email" className="border rounded p-2 w-full" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add</button>
           </form>
 
           <form action={createCourse} className="border p-4 rounded space-y-2">
@@ -31,7 +31,7 @@ export default async function CoachingPage() {
             <input name="description" placeholder="Description" className="border rounded p-2 w-full" />
             <input type="number" step="0.01" name="fee" placeholder="Fee" className="border rounded p-2 w-full" />
             <input type="number" name="duration" placeholder="Months" className="border rounded p-2 w-full" defaultValue={1} />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add</button>
           </form>
         </div>
 

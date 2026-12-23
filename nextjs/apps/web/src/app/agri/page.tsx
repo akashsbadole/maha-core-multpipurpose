@@ -19,7 +19,7 @@ export default async function AgriPage() {
           <form action={createFarm}>
             <input name="name" placeholder="Farm Name" className="border rounded p-2" required />
             <input name="location" placeholder="Location" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Farm</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Farm</button>
           </form>
           <form action={createCrop}>
             <select name="farmId" className="border rounded p-2" required>
@@ -28,7 +28,7 @@ export default async function AgriPage() {
             </select>
             <input name="name" placeholder="Crop" className="border rounded p-2" required />
             <input name="area" placeholder="Area" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Crop</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Crop</button>
           </form>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -68,7 +68,7 @@ export default function ClinicPage() {
           </div>
           <Link
             href="/clinic"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 focus:underline"
+            className="text-sm font-medium text-red-600 hover:text-red-700 focus:underline"
           >
             Refresh
           </Link>
@@ -103,7 +103,7 @@ export default function ClinicPage() {
                       <td className="px-4 py-3 font-medium">{a.tokenNumber}</td>
                       <td className="px-4 py-3">{a.patient?.name || "—"}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold ${a.status === "completed" ? "border-green-200 text-green-700" : a.status === "cancelled" ? "border-red-200 text-red-600" : "border-blue-200 text-blue-600"}`}>
+                        <span className={`inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold ${a.status === "completed" ? "border-green-200 text-green-700" : a.status === "cancelled" ? "border-red-200 text-red-600" : "border-red-200 text-red-600"}`}>
                           {a.status}
                         </span>
                       </td>
@@ -146,25 +146,25 @@ export default function ClinicPage() {
             <form action={patientFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Name</label>
-                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Phone</label>
-                <input name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Age</label>
-                <input name="age" type="number" value={age} onChange={(e) => setAge(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="age" type="number" value={age} onChange={(e) => setAge(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Gender</label>
-                <input name="gender" value={gender} onChange={(e) => setGender(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="gender" value={gender} onChange={(e) => setGender(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Address</label>
-                <input name="address" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="address" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
-              <button type="submit" disabled={patientPending || !name} className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="submit" disabled={patientPending || !name} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
                 {patientPending ? "Adding..." : "Add patient"}
               </button>
             </form>
@@ -183,7 +183,7 @@ export default function ClinicPage() {
             <form action={apptFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Patient</label>
-                <select name="patientId" value={patientId} onChange={(e) => setPatientId(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="patientId" value={patientId} onChange={(e) => setPatientId(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
                   <option value="">Select patient</option>
                   {data?.patients.map((p) => (
                     <option key={p.id} value={String(p.id)}>{p.name}</option>
@@ -192,17 +192,17 @@ export default function ClinicPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Date & time</label>
-                <input name="appointmentDate" type="datetime-local" value={appointmentDate} onChange={(e) => setAppointmentDate(e.target.value)} defaultValue={today} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="appointmentDate" type="datetime-local" value={appointmentDate} onChange={(e) => setAppointmentDate(e.target.value)} defaultValue={today} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Status</label>
-                <select name="status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
                   <option value="pending">Pending</option>
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
               </div>
-              <button type="submit" disabled={apptPending || !patientId} className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="submit" disabled={apptPending || !patientId} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
                 {apptPending ? "Booking..." : "Book appointment"}
               </button>
             </form>
@@ -221,7 +221,7 @@ export default function ClinicPage() {
             <form action={visitFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Patient</label>
-                <select name="patientId" value={visitPatientId} onChange={(e) => setVisitPatientId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="patientId" value={visitPatientId} onChange={(e) => setVisitPatientId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
                   <option value="">Select patient</option>
                   {data?.patients.map((p) => (
                     <option key={p.id} value={String(p.id)}>{p.name}</option>
@@ -230,7 +230,7 @@ export default function ClinicPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Appointment (optional)</label>
-                <select name="appointmentId" value={visitAppointmentId} onChange={(e) => setVisitAppointmentId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select name="appointmentId" value={visitAppointmentId} onChange={(e) => setVisitAppointmentId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
                   <option value="">Select appointment</option>
                   {data?.appointments.filter((a) => a.status !== "completed").map((a) => (
                     <option key={a.id} value={String(a.id)}>Token {a.tokenNumber} · {a.patient?.name}</option>
@@ -239,21 +239,21 @@ export default function ClinicPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Diagnosis</label>
-                <input name="diagnosis" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="diagnosis" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Prescription</label>
-                <input name="prescription" value={prescription} onChange={(e) => setPrescription(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="prescription" value={prescription} onChange={(e) => setPrescription(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Notes</label>
-                <textarea name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <textarea name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Fee (₹)</label>
-                <input name="fee" type="number" step="0.01" value={fee} onChange={(e) => setFee(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input name="fee" type="number" step="0.01" value={fee} onChange={(e) => setFee(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
               </div>
-              <button type="submit" disabled={visitPending} className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="submit" disabled={visitPending} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
                 {visitPending ? "Recording..." : "Record visit"}
               </button>
             </form>

@@ -92,7 +92,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
               name="partyId"
               value={partyId}
               onChange={(e) => setPartyId(e.target.value)}
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               <option value="">Select customer</option>
               {parties.map((p) => (
@@ -109,7 +109,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
               type="datetime-local"
               value={issueDate}
               onChange={(e) => setIssueDate(e.target.value)}
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
           <div>
@@ -119,7 +119,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
               type="datetime-local"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
           <div className="flex items-end">
@@ -129,7 +129,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
                 type="checkbox"
                 checked={isTaxInclusive}
                 onChange={(e) => setIsTaxInclusive(e.target.checked)}
-                className="rounded border-zinc-300 bg-background focus:ring-blue-500"
+                className="rounded border-zinc-300 bg-background focus:ring-red-500"
               />
               Prices include tax (MRP style)
             </label>
@@ -141,7 +141,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
         </div>
@@ -156,7 +156,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
                   <input
                     value={line.description}
                     onChange={(e) => updateLine(index, "description", e.target.value)}
-                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </div>
                 <div>
@@ -166,7 +166,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
                     min="1"
                     value={line.quantity}
                     onChange={(e) => updateLine(index, "quantity", Number(e.target.value) || 1)}
-                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </div>
                 <div>
@@ -177,7 +177,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
                     step="0.01"
                     value={line.ratePaise / 100}
                     onChange={(e) => updateLine(index, "ratePaise", Math.round((Number(e.target.value) || 0) * 100))}
-                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </div>
                 <div>
@@ -189,7 +189,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
                     step="0.25"
                     value={line.taxRatePercent}
                     onChange={(e) => updateLine(index, "taxRatePercent", Number(e.target.value) || 0)}
-                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </div>
                 <button
@@ -205,7 +205,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
             <button
               type="button"
               onClick={addLine}
-              className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               Add line
             </button>
@@ -230,7 +230,7 @@ export default function InvoiceForm({ parties }: { parties: Array<{ id: number; 
         <button
           type="submit"
           disabled={isPending || !partyId}
-          className="w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
         >
           {isPending ? "Creating invoice..." : "Create invoice"}
         </button>

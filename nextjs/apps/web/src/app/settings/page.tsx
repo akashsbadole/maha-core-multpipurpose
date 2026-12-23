@@ -114,7 +114,7 @@ export default function SettingsPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -124,7 +124,7 @@ export default function SettingsPage() {
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
                 name="gstin"
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div className="col-span-4">
@@ -152,7 +152,7 @@ export default function SettingsPage() {
                 name="address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div className="col-span-4">
@@ -161,7 +161,7 @@ export default function SettingsPage() {
                 name="bankDetails"
                 value={bankDetails}
                 onChange={(e) => setBankDetails(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -170,7 +170,7 @@ export default function SettingsPage() {
                 name="upiId"
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -180,14 +180,14 @@ export default function SettingsPage() {
                 value={invoicePrefix}
                 onChange={(e) => setInvoicePrefix(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div className="col-span-4 sm:col-span-2 pt-10">
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
               >
                 {isPending ? "Saving..." : "Save settings"}
               </button>
@@ -226,7 +226,7 @@ export default function SettingsPage() {
           <p className="text-sm text-zinc-600 mb-3">Use the sidebar to switch between Dashboard, Invoices, Customers, Items, Payments, Credit Notes, Settings and Audit Log.</p>
           <Link
             href="/audit"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 focus:underline"
+            className="text-sm font-medium text-red-600 hover:text-red-700 focus:underline"
           >
             View audit log →
           </Link>
@@ -253,7 +253,7 @@ export default function SettingsPage() {
               <p className="text-sm text-foreground/70 mb-3">Secure your account with a one-time code from your authenticator app.</p>
               <Link
                 href="/2fa/setup"
-                className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:underline"
+                className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:underline"
               >
                 Enable 2FA
               </Link>

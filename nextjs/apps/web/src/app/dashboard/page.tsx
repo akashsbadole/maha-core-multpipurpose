@@ -33,7 +33,7 @@ export default async function DashboardPage() {
         <form action={logout} className="flex items-end gap-2">
           <button
             type="submit"
-            className="rounded border border-zinc-300 bg-white px-3 py-2 text-sm text-foreground shadow-sm hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded border border-zinc-300 bg-white px-3 py-2 text-sm text-foreground shadow-sm hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Sign out
           </button>
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
         <div className="border-t border-zinc-200 px-4 py-3 text-right">
           <Link
             href="/invoices/new"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus:underline"
+            className="text-sm font-medium text-red-600 hover:text-red-700 focus:outline-none focus:underline"
           >
             Create invoice →
           </Link>

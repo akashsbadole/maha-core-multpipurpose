@@ -57,7 +57,7 @@ export default function FreeInvoiceGeneratorPage() {
           <Link href="/" className="text-lg font-semibold text-foreground">MahaCore</Link>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/login" className="text-zinc-600 hover:text-foreground">Login</Link>
-            <Link href="/register" className="rounded bg-blue-600 px-4 py-2 text-white font-semibold hover:bg-blue-700">Start free trial</Link>
+            <Link href="/register" className="rounded bg-red-600 px-4 py-2 text-white font-semibold hover:bg-red-700">Start free trial</Link>
           </nav>
         </div>
       </header>
@@ -72,19 +72,19 @@ export default function FreeInvoiceGeneratorPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">Your business name</label>
-              <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">Customer name</label>
-              <input value={partyName} onChange={(e) => setPartyName(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input value={partyName} onChange={(e) => setPartyName(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">Customer phone</label>
-              <input value={partyPhone} onChange={(e) => setPartyPhone(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input value={partyPhone} onChange={(e) => setPartyPhone(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">Issue date</label>
-              <input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
             </div>
           </div>
 
@@ -95,26 +95,26 @@ export default function FreeInvoiceGeneratorPage() {
                 <div key={index} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end border border-zinc-200 rounded p-3">
                   <div>
                     <label className="text-xs font-medium text-zinc-500 block mb-1">Description</label>
-                    <input value={line.description} onChange={(e) => updateLine(index, "description", e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input value={line.description} onChange={(e) => updateLine(index, "description", e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-zinc-500 block mb-1">Qty</label>
-                    <input type="number" min="1" value={line.quantity} onChange={(e) => updateLine(index, "quantity", Number(e.target.value) || 1)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input type="number" min="1" value={line.quantity} onChange={(e) => updateLine(index, "quantity", Number(e.target.value) || 1)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-zinc-500 block mb-1">Rate (₹)</label>
-                    <input type="number" min="0" step="0.01" value={line.ratePaise / 100} onChange={(e) => updateLine(index, "ratePaise", Math.round((Number(e.target.value) || 0) * 100))} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input type="number" min="0" step="0.01" value={line.ratePaise / 100} onChange={(e) => updateLine(index, "ratePaise", Math.round((Number(e.target.value) || 0) * 100))} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-zinc-500 block mb-1">Tax %</label>
-                    <input type="number" min="0" max="100" step="0.25" value={line.taxRatePercent} onChange={(e) => updateLine(index, "taxRatePercent", Number(e.target.value) || 0)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input type="number" min="0" max="100" step="0.25" value={line.taxRatePercent} onChange={(e) => updateLine(index, "taxRatePercent", Number(e.target.value) || 0)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
                   </div>
                   <button type="button" onClick={() => removeLine(index)} disabled={lines.length === 1} className="rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm text-zinc-500 disabled:opacity-50 hover:bg-zinc-100 focus:outline-none">
                     Remove
                   </button>
                 </div>
               ))}
-              <button type="button" onClick={addLine} className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <button type="button" onClick={addLine} className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500">
                 Add line
               </button>
             </div>
@@ -128,7 +128,7 @@ export default function FreeInvoiceGeneratorPage() {
 
           <div className="col-span-4">
             <label className="block text-sm font-medium text-foreground mb-1">Notes</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
           </div>
 
           {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{error}</div>}
@@ -138,13 +138,13 @@ export default function FreeInvoiceGeneratorPage() {
               type="button"
               onClick={generatePdf}
               disabled={loading || !businessName || !partyName}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               {loading ? "Generating..." : "Generate PDF"}
             </button>
             {pdfUrl && (
               <>
-                <a href={pdfUrl} download="invoice.pdf" className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <a href={pdfUrl} download="invoice.pdf" className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500">
                   Download PDF
                 </a>
                 <button type="button" onClick={shareWhatsApp} className="rounded border border-green-600 bg-green-50 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500">
@@ -163,7 +163,7 @@ export default function FreeInvoiceGeneratorPage() {
 
         <p className="text-xs text-zinc-500 text-center mt-6">
           Free tool. No data stored. For full features (recurring invoices, reminders, payments, ledger, 16 business modules),{" "}
-          <Link href="/register" className="text-blue-600 hover:underline">create an account</Link>.
+          <Link href="/register" className="text-red-600 hover:underline">create an account</Link>.
         </p>
       </main>
     </div>

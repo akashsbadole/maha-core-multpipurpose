@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-red-50 text-red-700"
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 }`}
               >
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="px-3 py-4 border-t border-zinc-200">
           <form action={logout} className="flex w-full items-center gap-2">
-            <button type="submit" className="flex-1 rounded border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" className="flex-1 rounded border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500">
               Sign out
             </button>
           </form>

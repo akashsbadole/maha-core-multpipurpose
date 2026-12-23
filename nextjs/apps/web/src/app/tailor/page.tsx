@@ -17,7 +17,7 @@ export default async function TailorPage() {
         <form action={createTailorCustomer} className="border p-4 rounded space-y-2 mb-6 max-w-md">
           <input name="name" placeholder="Customer Name" className="border rounded p-2 w-full" required />
           <input name="phone" placeholder="Phone" className="border rounded p-2 w-full" />
-          <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Customer</button>
+          <button className="bg-red-600 text-white px-4 py-2 rounded">Add Customer</button>
         </form>
         <div className="border rounded p-4">
           <h2 className="font-semibold mb-2">Customers ({customers.length})</h2>

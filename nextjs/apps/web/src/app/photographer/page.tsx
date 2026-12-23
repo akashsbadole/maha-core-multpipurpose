@@ -19,7 +19,7 @@ export default async function PhotographerPage() {
           <form action={createPhotoClient}>
             <input name="name" placeholder="Client" className="border rounded p-2" required />
             <input name="phone" placeholder="Phone" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Client</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Client</button>
           </form>
           <form action={createShoot}>
             <select name="clientId" className="border rounded p-2" required>
@@ -27,7 +27,7 @@ export default async function PhotographerPage() {
               {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             <input type="datetime-local" name="eventDate" className="border rounded p-2" required />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Book Shoot</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Book Shoot</button>
           </form>
         </div>
         <div className="border rounded p-4">

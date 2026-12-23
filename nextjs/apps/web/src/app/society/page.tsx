@@ -20,7 +20,7 @@ export default async function SocietyPage() {
             <input name="name" placeholder="Member" className="border rounded p-2" required />
             <input name="flatNo" placeholder="Flat No" className="border rounded p-2" />
             <input name="phone" placeholder="Phone" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Member</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Member</button>
           </form>
           <form action={createSocietyMaintenance}>
             <select name="memberId" className="border rounded p-2" required>
@@ -29,7 +29,7 @@ export default async function SocietyPage() {
             </select>
             <input type="number" step="0.01" name="amount" placeholder="Amount" className="border rounded p-2" required />
             <input name="month" placeholder="Month" className="border rounded p-2" required />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Maintenance</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Maintenance</button>
           </form>
         </div>
         <div className="border rounded p-4">

@@ -28,7 +28,7 @@ export default function AuditPage() {
           </div>
           <Link
             href="/settings"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700 focus:underline"
+            className="text-sm font-medium text-red-600 hover:text-red-700 focus:underline"
           >
             ← Back to settings
           </Link>

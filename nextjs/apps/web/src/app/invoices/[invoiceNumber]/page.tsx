@@ -37,19 +37,19 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
             href={`/invoices/${invoice.invoiceNumber}/pdf`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Download PDF
           </a>
           <a
             href={shareUrl}
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Share link (7 days)
           </a>
           <Link
             href="/invoices"
-            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Back
           </Link>

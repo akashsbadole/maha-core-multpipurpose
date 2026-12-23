@@ -19,12 +19,12 @@ export default async function TransportPage() {
           <form action={createVehicle}>
             <input name="number" placeholder="Vehicle No" className="border rounded p-2" required />
             <input name="type" placeholder="Type" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Vehicle</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Vehicle</button>
           </form>
           <form action={createDriver}>
             <input name="name" placeholder="Driver Name" className="border rounded p-2" required />
             <input name="phone" placeholder="Phone" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Driver</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Driver</button>
           </form>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -61,7 +61,7 @@ export default function MigrationPage() {
       <button
         onClick={handleImport}
         disabled={loading || !csv.trim()}
-        className="bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50"
+        className="bg-red-600 text-white px-4 py-2 rounded disabled:opacity-50"
       >
         {loading ? "Importing..." : "Import CSV"}
       </button>

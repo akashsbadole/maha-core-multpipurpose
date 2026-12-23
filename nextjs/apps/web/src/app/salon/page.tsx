@@ -19,7 +19,7 @@ export default async function SalonPage() {
           <form action={createSalonCustomer}>
             <input name="name" placeholder="Customer" className="border rounded p-2" required />
             <input name="phone" placeholder="Phone" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Customer</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Customer</button>
           </form>
           <form action={createSalonAppointment}>
             <select name="customerId" className="border rounded p-2" required>
@@ -29,7 +29,7 @@ export default async function SalonPage() {
             <input name="service" placeholder="Service" className="border rounded p-2" required />
             <input type="datetime-local" name="startAt" className="border rounded p-2" required />
             <input type="datetime-local" name="endAt" className="border rounded p-2" required />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Book</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Book</button>
           </form>
         </div>
         <div className="border rounded p-4">

@@ -23,7 +23,7 @@ export default async function InvoicesPage() {
           <h1 className="text-2xl font-semibold text-foreground">Invoices</h1>
           <p className="text-sm text-foreground/70">Customers · GST invoices · payments · ledger</p>
         </div>
-        <Link href="/invoices/new" className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <Link href="/invoices/new" className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
           Create invoice
         </Link>
       </div>
@@ -54,7 +54,7 @@ export default async function InvoicesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/invoices/${inv.invoiceNumber}`} className="text-blue-600 text-sm hover:underline">
+                    <Link href={`/invoices/${inv.invoiceNumber}`} className="text-red-600 text-sm hover:underline">
                       View
                     </Link>
                     {" · "}

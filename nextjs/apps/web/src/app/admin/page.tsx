@@ -17,7 +17,7 @@ export default async function AdminPage() {
             <input type="checkbox" name="published" defaultChecked={tenant?.catalogPublished ?? false} />
             <span>Publish catalogue publicly</span>
           </label>
-          <button className="bg-blue-600 text-white px-4 py-2 rounded">Save</button>
+          <button className="bg-red-600 text-white px-4 py-2 rounded">Save</button>
         </form>
         <p className="mt-4 text-sm text-gray-500">
           Status: {tenant?.catalogPublished ? "Published" : "Not published"}

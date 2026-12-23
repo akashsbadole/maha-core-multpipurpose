@@ -20,7 +20,7 @@ export default async function DrivingSchoolPage() {
             <input name="name" placeholder="Student" className="border rounded p-2" required />
             <input name="phone" placeholder="Phone" className="border rounded p-2" />
             <input name="licenseNo" placeholder="License No" className="border rounded p-2" />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Add Student</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Student</button>
           </form>
           <form action={createDrivingLesson}>
             <select name="studentId" className="border rounded p-2" required>
@@ -28,7 +28,7 @@ export default async function DrivingSchoolPage() {
               {students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             <input type="datetime-local" name="scheduledAt" className="border rounded p-2" required />
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">Schedule Lesson</button>
+            <button className="bg-red-600 text-white px-4 py-2 rounded">Schedule Lesson</button>
           </form>
         </div>
         <div className="border rounded p-4">
