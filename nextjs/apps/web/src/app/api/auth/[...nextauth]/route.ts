@@ -36,6 +36,7 @@ export const authOptions: NextAuthOptions = {
           role: user.role,
           isActive: user.isActive as boolean,
           tenantId: user.tenantId ?? null,
+          twoFactorEnabled: user.twoFactorEnabled === true,
           tenant: user.tenant
             ? {
                 id: user.tenant.id,
@@ -64,6 +65,7 @@ export const authOptions: NextAuthOptions = {
         token.phone = user.phone;
         token.tenantId = user.tenantId;
         token.tenant = user.tenant;
+        token.twoFactorEnabled = user.twoFactorEnabled === true;
       }
       return token;
     },
@@ -74,6 +76,7 @@ export const authOptions: NextAuthOptions = {
       session.user.phone = token.phone;
       session.user.tenantId = token.tenantId;
       session.user.tenant = token.tenant;
+      session.user.twoFactorEnabled = token.twoFactorEnabled === true;
       return session;
     },
   },

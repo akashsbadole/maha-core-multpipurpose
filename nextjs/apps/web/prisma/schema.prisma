@@ -83,6 +83,7 @@ model Tenant {
   societyMembers          SocietyMember[]
   societyMaintenance      SocietyMaintenance[]
   societyComplaints       SocietyComplaint[]
+  migrationJobs           MigrationJob[]
 }
 
 model User {
@@ -95,12 +96,29 @@ model User {
   role          String    @default("owner")
   permissions   String?
   isActive      Boolean   @default(true)
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret String?
   lastLoginAt   DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   tenant        Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   sessions      Session[]
+  twoFactorTemp TwoFactorTempToken[]
+}
+
+model TwoFactorTempToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
 }
 
 model Session {
@@ -935,4 +953,37 @@ model SocietyComplaint {
   member      SocietyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, status])
+}
+
+model MigrationJob {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  entityType  String   // parties, items, invoices, payments, etc.
+  status      String   @default("pending") // pending, running, completed, failed
+  totalRows   Int      @default(0)
+  processedRows Int    @default(0)
+  errorRows   Int      @default(0)
+  fileName    String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  logs        MigrationLog[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, entityType])
+}
+
+model MigrationLog {
+  id        Int      @id @default(autoincrement())
+  jobId     Int
+  rowNumber Int?
+  level     String   @default("info") // info, warn, error
+  message   String
+  createdAt DateTime @default(now())
+
+  job       MigrationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
 }

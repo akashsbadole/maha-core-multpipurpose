@@ -4,6 +4,8 @@ import { useActionState, useState, useEffect } from "react";
 import Link from "next/link";
 import { updateTenantSettings } from "./actions";
 import { AppShell } from "@/components/app-shell";
+import { t } from "@/lib/i18n";
+import { useAppStore } from "@/lib/store";
 
 type FormState = {
   ok?: boolean;
@@ -28,6 +30,35 @@ export default function SettingsPage() {
   const [bankDetails, setBankDetails] = useState("");
   const [upiId, setUpiId] = useState("");
   const [invoicePrefix, setInvoicePrefix] = useState("INV");
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [twoFaLoading, setTwoFaLoading] = useState(true);
+  const locale = useAppStore((s) => s.locale);
+
+  const loadTwoFa = async () => {
+    try {
+      const res = await fetch("/api/2fa/status");
+      const data = await res.json();
+      setTwoFactorEnabled(data.enabled ?? false);
+    } catch {
+      // ignored
+    } finally {
+      setTwoFaLoading(false);
+    }
+  };
+
+  const handleDisable2fa = async () => {
+    try {
+      const res = await fetch("/api/2fa/disable", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Failed to disable 2FA");
+      } else {
+        setTwoFactorEnabled(false);
+      }
+    } catch {
+      alert("Failed to disable 2FA");
+    }
+  };
 
   const load = async () => {
     try {
@@ -52,6 +83,8 @@ export default function SettingsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
+    loadTwoFa();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -197,6 +230,35 @@ export default function SettingsPage() {
           >
             View audit log →
           </Link>
+        </div>
+
+        <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8">
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">
+            {t(locale, "twoFactorAuth")}
+          </h2>
+          {twoFaLoading ? (
+            <span className="text-xs text-zinc-500">Loading...</span>
+          ) : twoFactorEnabled ? (
+            <>
+              <p className="text-sm text-foreground/70 mb-3">Two-factor authentication is active.</p>
+              <button
+                onClick={handleDisable2fa}
+                className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+              >
+                Disable 2FA
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-foreground/70 mb-3">Secure your account with a one-time code from your authenticator app.</p>
+              <Link
+                href="/2fa/setup"
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:underline"
+              >
+                Enable 2FA
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </AppShell>

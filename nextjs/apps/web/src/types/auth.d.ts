@@ -22,6 +22,7 @@ declare module "next-auth" {
     isActive: boolean;
     tenantId: number | null;
     tenant: TenantInfo | null;
+    twoFactorEnabled: boolean;
   }
   interface Session {
     user: {
@@ -31,6 +32,7 @@ declare module "next-auth" {
       phone: string;
       tenantId: number | null;
       tenant: TenantInfo | null;
+      twoFactorEnabled: boolean;
     } & DefaultSession["user"];
   }
 }
@@ -43,5 +45,6 @@ declare module "next-auth/jwt" {
     phone: string;
     tenantId: number | null;
     tenant: TenantInfo | null;
+    twoFactorEnabled: boolean;
   }
 }

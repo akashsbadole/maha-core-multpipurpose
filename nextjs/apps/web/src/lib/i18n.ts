@@ -36,6 +36,8 @@ export const translations: Record<Locale, Record<string, string>> = {
     add: "Add",
     cancel: "Cancel",
     loading: "Loading...",
+    switchLanguage: "Switch language",
+    twoFactorAuth: "Two-Factor Authentication",
   },
   hi: {
     dashboard: "डैशबोर्ड",
@@ -72,6 +74,8 @@ export const translations: Record<Locale, Record<string, string>> = {
     add: "जोड़ें",
     cancel: "रद्द",
     loading: "लोड हो रहा है...",
+    switchLanguage: "भाषा बदलें",
+    twoFactorAuth: "दो-कारक प्रमाणीकरण",
   },
 };
 

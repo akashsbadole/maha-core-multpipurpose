@@ -1,44 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { logout } from "@/app/logout/action";
+import { useAppStore } from "@/lib/store";
+import { t } from "@/lib/i18n";
 
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: "grid" },
-  { href: "/invoices", label: "Invoices", icon: "file-text" },
-  { href: "/invoices/new", label: "Create Invoice", icon: "plus" },
-  { href: "/parties", label: "Customers", icon: "users" },
-  { href: "/items", label: "Items & Services", icon: "package" },
-  { href: "/payments", label: "Payments", icon: "credit-card" },
-  { href: "/credit-notes", label: "Credit Notes", icon: "minus-circle" },
-  { href: "/settings", label: "Settings", icon: "settings" },
-  { href: "/audit", label: "Audit Log", icon: "shield-alert" },
-  { href: "/support", label: "Support", icon: "life-buoy" },
-  { href: "/pharmacy", label: "Pharmacy", icon: "pill" },
-  { href: "/clinic", label: "Clinic", icon: "heart" },
-  { href: "/retail", label: "Retail", icon: "shopping-cart" },
-  { href: "/recurring", label: "Recurring", icon: "refresh" },
-  { href: "/reminders", label: "Reminders", icon: "clock" },
-  { href: "/coaching", label: "Coaching", icon: "book" },
-  { href: "/gym", label: "Gym", icon: "dumbbell" },
-  { href: "/society", label: "Society", icon: "home" },
-  { href: "/driving-school", label: "Driving School", icon: "car" },
-  { href: "/broker", label: "Broker", icon: "briefcase" },
-  { href: "/photographer", label: "Photographer", icon: "camera" },
-  { href: "/builder", label: "Builder", icon: "building" },
-  { href: "/transport", label: "Transport", icon: "truck" },
-  { href: "/dairy", label: "Dairy", icon: "droplet" },
-  { href: "/agri", label: "Agri", icon: "leaf" },
-  { href: "/salon", label: "Salon", icon: "scissors" },
-  { href: "/events", label: "Events", icon: "calendar" },
-  { href: "/admin", label: "Admin", icon: "settings" },
+const NAV_KEYS = [
+  { href: "/dashboard", key: "dashboard", icon: "grid" },
+  { href: "/invoices", key: "invoices", icon: "file-text" },
+  { href: "/invoices/new", key: "createInvoice", icon: "plus" },
+  { href: "/parties", key: "customers", icon: "users" },
+  { href: "/items", key: "itemsServices", icon: "package" },
+  { href: "/payments", key: "payments", icon: "credit-card" },
+  { href: "/credit-notes", key: "creditNotes", icon: "minus-circle" },
+  { href: "/settings", key: "settings", icon: "settings" },
+  { href: "/audit", key: "auditLog", icon: "shield-alert" },
+  { href: "/support", key: "support", icon: "life-buoy" },
+  { href: "/pharmacy", key: "pharmacy", icon: "pill" },
+  { href: "/clinic", key: "clinic", icon: "heart" },
+  { href: "/retail", key: "retail", icon: "shopping-cart" },
+  { href: "/recurring", key: "recurring", icon: "refresh" },
+  { href: "/reminders", key: "reminders", icon: "clock" },
+  { href: "/coaching", key: "coaching", icon: "book" },
+  { href: "/gym", key: "gym", icon: "dumbbell" },
+  { href: "/society", key: "society", icon: "home" },
+  { href: "/driving-school", key: "drivingSchool", icon: "car" },
+  { href: "/broker", key: "broker", icon: "briefcase" },
+  { href: "/photographer", key: "photographer", icon: "camera" },
+  { href: "/builder", key: "builder", icon: "building" },
+  { href: "/transport", key: "transport", icon: "truck" },
+  { href: "/dairy", key: "dairy", icon: "droplet" },
+  { href: "/agri", key: "agri", icon: "leaf" },
+  { href: "/salon", key: "salon", icon: "scissors" },
+  { href: "/events", key: "events", icon: "calendar" },
+  { href: "/admin", key: "admin", icon: "settings" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const open = useAppStore((s) => s.sidebarOpen);
+  const setOpen = useAppStore((s) => s.setSidebarOpen);
+  const locale = useAppStore((s) => s.locale);
   const pathname = usePathname();
 
   return (
@@ -63,7 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {NAV.map((item) => {
+          {NAV_KEYS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
@@ -116,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2m7 20l-7.6-7.6-1.4-1.4a5.5 5.5 0 017.794-1.134l-0.153 1.326c-.285-.286-.456-.685-.456-1.101a1.515 1.515 0 011.515-1.515h7.485c.416 0 .815.17 1.101.456l1.326-0.153c.449-.049.878-.127 1.134-.127a5.5 5.5 0 0111 0z" />
                   )}
                 </svg>
-                {item.label}
+                {t(locale, item.key)}
               </Link>
             );
           })}
@@ -133,7 +136,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 overflow-hidden relative">
         <header className="sticky top-0 z-10 bg-white border-b border-zinc-200 px-6 py-4 flex items-center justify-between sm:px-8">
           <button
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen(!open)}
             className="sm:hidden rounded p-1.5 text-zinc-400 hover:text-foreground hover:bg-zinc-100 focus:outline-none"
             aria-label="Open sidebar"
           >
