@@ -1,0 +1,576 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                      Int      @id @default(autoincrement())
+  name                    String
+  slug                    String   @unique
+  businessType            String
+  phone                   String?
+  gstin                   String?
+  address                 String?
+  bankDetails             String?
+  signatoryName           String?
+  upiId                   String?
+  logo                    String?
+  stampImage              String?
+  signatureImage          String?
+  invoicePrefix           String   @default("INV")
+  defaultInvoiceTheme     String?
+  plan                    String   @default("trial")
+  trialEndsAt             DateTime?
+  isActive                Boolean  @default(true)
+  catalogPublished        Boolean  @default(false)
+  invoiceThemeConfig      String?
+  whatsappPhoneNumberId   String?
+  whatsappToken           String?
+  requireCompleteProfile  Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  users                   User[]
+  parties                 Party[]
+  invoices                Invoice[]
+  sessions                Session[]
+  invoiceSequences        InvoiceSequence[]
+  payments                Payment[]
+  items                   Item[]
+  supportTickets          SupportTicket[]
+  medicines               Medicine[]
+  patients                Patient[]
+  clinicAppointments      ClinicAppointment[]
+  clinicVisits            ClinicVisit[]
+  products                Product[]
+  retailSales             RetailSale[]
+  recurringTemplates      RecurringInvoiceTemplate[]
+  reminders               Reminder[]
+  students                Student[]
+  courses                 Course[]
+  enrollments             Enrollment[]
+  gymMembers              GymMember[]
+  gymPlans                GymPlan[]
+  gymSubscriptions        GymSubscription[]
+  tailorCustomers         TailorCustomer[]
+  tailorMeasurements      TailorMeasurement[]
+  tailorOrders            TailorOrder[]
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  tenantId      Int?
+  name          String
+  email         String?
+  phone         String    @unique
+  passwordHash  String
+  role          String    @default("owner")
+  permissions   String?
+  isActive      Boolean   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  tenant        Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  sessions      Session[]
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  tenantId   Int
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Party {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  email       String?
+  address     String?
+  gstin       String?
+  openingBalancePaise Int @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoices    Invoice[]
+  payments    Payment[]
+  retailSales RetailSale[]
+  recurringTemplates RecurringInvoiceTemplate[]
+  reminders   Reminder[]
+
+  @@index([tenantId, name])
+}
+
+model Item {
+  id                   Int      @id @default(autoincrement())
+  tenantId             Int
+  name                 String
+  hsnSac               String?
+  defaultRatePaise     Int      @default(0)
+  defaultTaxRatePercent Int     @default(0)
+  unit                 String   @default("pcs")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, name])
+}
+
+model InvoiceSequence {
+  id              Int      @id @default(autoincrement())
+  tenantId        Int
+  financialYear   String
+  nextNumber      Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, financialYear])
+}
+
+model Invoice {
+  id                  Int      @id @default(autoincrement())
+  tenantId            Int
+  partyId             Int?
+  documentType        String   @default("invoice")
+  invoiceNumber       String
+  financialYear       String
+  sequenceNumber      Int
+  status              String   @default("issued")
+  issueDate           DateTime
+  dueDate             DateTime?
+  currency            String   @default("INR")
+  subtotalPaise       Int      @default(0)
+  taxPaise            Int      @default(0)
+  totalPaise          Int      @default(0)
+  notes               String?
+  isTaxInclusive      Boolean  @default(false)
+  theme               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tenant              Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  party               Party?   @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  items               InvoiceItem[]
+  payments            Payment[]
+  reminders           Reminder[]
+
+  @@unique([tenantId, financialYear, sequenceNumber])
+  @@index([tenantId, issueDate])
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  invoiceId   Int
+  description String
+  quantity    Int      @default(1)
+  ratePaise   Int      @default(0)
+  taxRateBps  Int      @default(0)
+  taxablePaise Int     @default(0)
+  taxPaise    Int      @default(0)
+  totalPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  partyId     Int?
+  invoiceId   Int?
+  amountPaise Int
+  method      String   @default("cash")
+  paidAt      DateTime @default(now())
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  party       Party?   @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int?
+  userId      Int?
+  action      String
+  entityType  String
+  entityId    Int?
+  metadata    String?
+  createdAt   DateTime @default(now())
+}
+
+model SupportTicket {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  subject     String
+  body        String
+  status      String   @default("open")
+  priority    String   @default("normal")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  replies     SupportReply[]
+
+  @@index([tenantId, status])
+}
+
+model SupportReply {
+  id          Int      @id @default(autoincrement())
+  ticketId    Int
+  userId      Int?
+  body        String
+  createdAt   DateTime @default(now())
+
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model Medicine {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  hsnSac      String?
+  unit        String   @default("pcs")
+  minStock    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  batches     MedicineBatch[]
+
+  @@index([tenantId, name])
+}
+
+model MedicineBatch {
+  id          Int      @id @default(autoincrement())
+  medicineId  Int
+  tenantId    Int
+  batchNumber String
+  expiryDate  DateTime
+  quantity    Int      @default(0)
+  ratePaise   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  medicine    Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@index([medicineId, expiryDate])
+}
+
+model Patient {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  age         Int?
+  gender      String?
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  appointments ClinicAppointment[]
+  visits       ClinicVisit[]
+
+  @@index([tenantId, name])
+}
+
+model ClinicAppointment {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  patientId   Int
+  tokenNumber Int
+  status      String   @default("pending")
+  appointmentDate DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visits      ClinicVisit[]
+
+  @@index([tenantId, status])
+}
+
+model ClinicVisit {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  patientId   Int
+  appointmentId Int?
+  diagnosis   String?
+  prescription String?
+  notes       String?
+  feePaise    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointment ClinicAppointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  hsnSac      String?
+  unit        String   @default("pcs")
+  stockQty    Int      @default(0)
+  minStock    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, name])
+}
+
+model RetailSale {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  partyId     Int?
+  invoiceNumber String
+  financialYear   String
+  sequenceNumber   Int
+  status      String   @default("issued")
+  totalPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  party       Party?   @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  items       RetailSaleItem[]
+
+  @@index([tenantId, createdAt])
+}
+
+model RetailSaleItem {
+  id          Int      @id @default(autoincrement())
+  saleId      Int
+  productId   Int?
+  description String
+  quantity    Int      @default(1)
+  ratePaise   Int      @default(0)
+  taxRateBps  Int      @default(0)
+  taxablePaise Int     @default(0)
+  taxPaise    Int      @default(0)
+  totalPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  sale        RetailSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+}
+
+model Student {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  email       String?
+  joiningDate DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+
+  @@index([tenantId, name])
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  description String?
+  feePaise    Int      @default(0)
+  durationMonths Int    @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+
+  @@index([tenantId, name])
+}
+
+model Enrollment {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  studentId   Int
+  courseId    Int
+  status      String   @default("active")
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, studentId])
+}
+
+model GymMember {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  email       String?
+  startDate   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscriptions GymSubscription[]
+
+  @@index([tenantId, name])
+}
+
+model GymPlan {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  pricePaise  Int      @default(0)
+  durationMonths Int   @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscriptions GymSubscription[]
+
+  @@index([tenantId, name])
+}
+
+model GymSubscription {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  memberId    Int
+  planId      Int
+  startDate   DateTime
+  endDate     DateTime
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      GymMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan        GymPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+}
+
+model TailorCustomer {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  name        String
+  phone       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  measurements TailorMeasurement[]
+  orders      TailorOrder[]
+
+  @@index([tenantId, name])
+}
+
+model TailorMeasurement {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  customerId  Int
+  label       String
+  value       String
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer    TailorCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, customerId])
+}
+
+model TailorOrder {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  customerId  Int
+  description String
+  status      String   @default("pending")
+  totalPaise  Int      @default(0)
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer    TailorCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+}
+
+
+
+
+model RecurringInvoiceTemplate {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  partyId     Int
+  documentType String   @default("invoice")
+  frequency   String   @default("monthly")
+  dayOfMonth  Int      @default(1)
+  lastGeneratedAt DateTime?
+  nextDueAt   DateTime?
+  isActive    Boolean  @default(true)
+  lines       RecurringInvoiceLine[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  party       Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, isActive, nextDueAt])
+}
+
+model RecurringInvoiceLine {
+  id          Int      @id @default(autoincrement())
+  templateId  Int
+  description String
+  quantity    Int      @default(1)
+  ratePaise   Int      @default(0)
+  taxRatePercent Int   @default(0)
+  taxablePaise Int     @default(0)
+  taxPaise    Int      @default(0)
+  totalPaise  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  template    RecurringInvoiceTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+}
+
+model Reminder {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  partyId     Int?
+  invoiceId   Int?
+  channel     String   @default("whatsapp")
+  subject     String
+  body        String
+  status      String   @default("pending")
+  sentAt      DateTime?
+  scheduledAt DateTime
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  party       Party?   @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status, scheduledAt])
+}
