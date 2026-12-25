@@ -51,8 +51,10 @@
     </div>
 </form>
 
+@if (auth()->user()?->hasPermission('payments.delete'))
 <form method="post" action="{{ route('payments.destroy', $payment) }}" onsubmit="return confirm(@js(__('messages.payment_delete_confirm')))">
     @csrf @method('DELETE')
     <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)">{{ __('messages.delete') }}</button>
 </form>
+@endif
 @endsection

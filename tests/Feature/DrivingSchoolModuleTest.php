@@ -405,27 +405,32 @@ class DrivingSchoolModuleTest extends TestCase
             60
         );
 
-        $pages = [
+        $readPages = [
             route('driving-school.index'),
-            route('driving-school.courses.index'),
             route('driving-school.students.index'),
             route('driving-school.students.show', $student),
-            route('driving-school.instructors.index'),
-            route('driving-school.vehicles.index'),
             route('driving-school.lessons.index'),
         ];
+        $setupPages = [
+            route('driving-school.courses.index'),
+            route('driving-school.instructors.index'),
+            route('driving-school.vehicles.index'),
+        ];
         foreach ([$owner, $staff, $viewer] as $user) {
-            foreach ($pages as $url) {
+            foreach ($readPages as $url) {
                 $this->actingAs($user)->get($url)->assertOk();
             }
         }
+        foreach ([$staff, $viewer] as $user) {
+            foreach ($setupPages as $url) {
+                $this->actingAs($user)->get($url)->assertForbidden();
+            }
+        }
+        foreach ($setupPages as $url) {
+            $this->actingAs($owner)->get($url)->assertOk();
+        }
 
         // Viewer: read-only — no write forms or action buttons rendered.
-        $this->actingAs($viewer)
-            ->get(route('driving-school.courses.index'))
-            ->assertOk()
-            ->assertDontSee(route('driving-school.courses.create'), false)
-            ->assertDontSee(route('driving-school.courses.toggle', $course), false);
         $this->actingAs($viewer)
             ->get(route('driving-school.lessons.index'))
             ->assertOk()
@@ -437,6 +442,24 @@ class DrivingSchoolModuleTest extends TestCase
             ->assertOk()
             ->assertDontSee(route('driving-school.students.license', ['student' => $student, 'kind' => 'learner']), false)
             ->assertDontSee(route('payments.create', ['party' => $student->party_id, 'invoice_id' => $enrollment->invoice_id]), false);
+        $this->actingAs($viewer)
+            ->get(route('driving-school.index'))
+            ->assertOk()
+            ->assertDontSee(route('driving-school.courses.index'), false)
+            ->assertDontSee(route('driving-school.instructors.index'), false)
+            ->assertDontSee(route('driving-school.vehicles.index'), false)
+            ->assertDontSee(route('driving-school.students.create'), false);
+        $this->actingAs($viewer)
+            ->get(route('driving-school.students.index'))
+            ->assertOk()
+            ->assertDontSee(route('driving-school.students.create'), false);
+        foreach ([
+            route('driving-school.students.create'),
+            route('driving-school.courses.create'),
+            route('driving-school.courses.edit', $course),
+        ] as $url) {
+            $this->actingAs($viewer)->get($url)->assertForbidden();
+        }
 
         // Staff: can operate students/lessons/attendance, but not manage setup.
         $this->actingAs($staff)
@@ -452,11 +475,6 @@ class DrivingSchoolModuleTest extends TestCase
             ->assertOk()
             ->assertSee(route('driving-school.students.license', ['student' => $student, 'kind' => 'learner']), false)
             ->assertSee(route('payments.create', ['party' => $student->party_id, 'invoice_id' => $enrollment->invoice_id]), false);
-        $this->actingAs($staff)
-            ->get(route('driving-school.courses.index'))
-            ->assertOk()
-            ->assertDontSee(route('driving-school.courses.create'), false)
-            ->assertDontSee(route('driving-school.courses.toggle', $course), false);
 
         // Owner: sees management actions.
         $this->actingAs($owner)

@@ -1,8 +1,16 @@
 @extends('layouts.app')
 @section('title', $invoice->number)
 @section('content')
-@php $missingBiz = app(\App\Tenancy\TenantContext::class)->get()?->missingInvoiceProfileFields() ?? []; @endphp
-@if (!empty($missingBiz))
+@php
+    $u = auth()->user();
+    $canCreateInvoice = $u?->hasPermission('invoices.create');
+    $canEditInvoice = $u?->hasPermission('invoices.edit');
+    $canVoidInvoice = $u?->hasPermission('invoices.void');
+    $canSharePdf = $u?->hasPermission('pdf.share');
+    $canManageSettings = $u?->hasPermission('settings.manage');
+    $missingBiz = app(\App\Tenancy\TenantContext::class)->get()?->missingInvoiceProfileFields() ?? [];
+@endphp
+@if (!empty($missingBiz) && $canManageSettings)
     <div class="alert alert-warning no-print" style="margin-bottom:1rem">
         Business profile incomplete ({{ implode(', ', $missingBiz) }}). <a href="{{ route('settings.edit') }}">Update settings</a> before sharing invoices.
     </div>
@@ -13,7 +21,7 @@
     <span class="muted">— this is not a tax invoice.</span>
     @if($invoice->converted_to_id)
         <span>Converted to <a href="{{ route('invoices.show', $invoice->converted_to_id) }}">invoice #{{ $invoice->converted_to_id }}</a>.</span>
-    @else
+    @elseif ($canCreateInvoice)
         <form method="post" action="{{ route('invoices.convert', $invoice) }}" style="display:inline;margin-left:.5rem">
             @csrf
             <button class="btn" type="submit">Convert to Invoice</button>
@@ -24,17 +32,19 @@
 
 <div class="actions no-print">
     <button class="btn" onclick="window.print()">{{ __('messages.print') }}</button>
+    @if ($canSharePdf)
     <a class="btn secondary" href="{{ route('invoices.pdf', $invoice) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a>
     @if ($invoice->party->phone)
         <form method="post" action="{{ route('invoices.share', $invoice) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_bill') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button></form>
     @endif
     <form method="post" action="{{ route('invoices.email', $invoice) }}" style="display:inline">@csrf<button class="btn secondary" type="submit">Email draft</button></form>
     <button class="btn secondary" type="button" onclick="navigator.clipboard?.writeText(@js($signedShareUrl ?? '')).then(()=>this.textContent='Link copied').catch(()=>prompt('Copy link', @js($signedShareUrl ?? '')))" title="Copies 7-day signed invoice link">Copy share link</button>
+    @endif
     <a class="btn secondary" href="{{ route('parties.show', $invoice->party) }}">{{ $invoice->party->name }}</a>
-    @if ($invoice->status !== 'void')
+    @if ($invoice->status !== 'void' && $canEditInvoice)
         <a class="btn secondary" href="{{ route('invoices.edit', $invoice) }}">{{ __('messages.edit_invoice') }}</a>
     @endif
-    @if ($invoice->status !== 'void' && $invoice->paid_paise === 0)
+    @if ($invoice->status !== 'void' && $invoice->paid_paise === 0 && $canVoidInvoice)
         <form method="post" action="{{ route('invoices.void', $invoice) }}" onsubmit="return confirm(@js(__('messages.void_confirm')))">
             @csrf
             <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)">{{ __('messages.void') }}</button>
@@ -42,6 +52,7 @@
     @endif
 </div>
 
+@if ($canSharePdf)
 <div class="card no-print" style="margin-bottom:1rem">
     <h2 style="margin-top:0">Send invoice by email</h2>
     <form method="post" action="{{ route('invoices.send-email', $invoice) }}" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end">
@@ -72,6 +83,7 @@
         </div>
     @endif
 </div>
+@endif
 
 @if (filled($tenant->upi_id ?? null) && $invoice->status !== 'void' && $invoice->duePaise() > 0)
     @php
@@ -113,6 +125,7 @@
 
 <div class="card no-print" style="margin-top:1rem">
     <h2 style="margin-top:0">Attachments</h2>
+    @if ($canEditInvoice)
     <form method="post" action="{{ route('invoices.attachments.store', $invoice) }}" enctype="multipart/form-data" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;margin-bottom:.75rem">
         @csrf
         <div>
@@ -121,6 +134,7 @@
         </div>
         <button class="btn secondary" type="submit">Upload</button>
     </form>
+    @endif
     @if ($invoice->attachments->count())
         <div class="table-scroll">
             <table>
@@ -132,10 +146,12 @@
                         <td>{{ number_format($att->size / 1024, 1) }} KB</td>
                         <td>{{ $att->created_at?->format('d/m/Y H:i') }}</td>
                         <td class="right">
+                            @if ($canEditInvoice)
                             <form method="post" action="{{ route('invoices.attachments.destroy', $att) }}" style="display:inline" onsubmit="return confirm('Delete attachment?')">
                                 @csrf @method('DELETE')
                                 <button class="btn secondary" type="submit" style="color:#b42318">Delete</button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -152,11 +168,14 @@
     <h2>{{ __('messages.credit_notes') }}</h2>
     @forelse ($invoice->creditNotes as $note)
         <p><strong>{{ $note->number }}</strong>A· {{ $note->issue_date->format('d/m/Y') }}A· @inr((int) $note->amount_paise)A· {{ ucfirst($note->status ?? 'issued') }}A· {{ $note->reason }}
-        <a href="{{ route('credit-notes.pdf', $note) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }}</a></p>
+        @if ($canSharePdf)
+        <a href="{{ route('credit-notes.pdf', $note) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.download_pdf') }}</a>
+        @endif
+        </p>
     @empty
         <p class="muted">{{ __('messages.nothing_yet') }}</p>
     @endforelse
-    @if ($invoice->duePaise() > 0)
+    @if ($invoice->duePaise() > 0 && $canEditInvoice)
     <form method="post" action="{{ route('invoices.credit-notes.store', $invoice) }}">
         @csrf
         <div class="row">

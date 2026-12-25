@@ -94,3 +94,65 @@ export async function deletePayment(formData: FormData) {
 
   return { ok: true };
 }
+
+export async function updatePayment(formData: FormData) {
+  const session = await requireSession();
+  const tenantId = session.tenant?.id;
+  if (!tenantId) return { error: "No active tenant" };
+
+  const id = Number(formData.get("id"));
+  if (!id) return { error: "Invalid id" };
+
+  const parsed = paymentSchema.safeParse({
+    partyId: formData.get("partyId"),
+    invoiceId: formData.get("invoiceId") || undefined,
+    amountPaise: formData.get("amountPaise"),
+    method: formData.get("method"),
+    paidAt: formData.get("paidAt"),
+    notes: formData.get("notes"),
+  });
+
+  if (!parsed.success) {
+    return { error: "Validation failed", fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const data = parsed.data;
+  const paidAt = data.paidAt ? new Date(data.paidAt) : new Date();
+
+  const payment = await prisma.payment.findFirst({ where: { id, tenantId } });
+  if (!payment) return { error: "Payment not found" };
+
+  await prisma.payment.update({
+    where: { id },
+    data: {
+      partyId: data.partyId,
+      invoiceId: data.invoiceId ?? null,
+      amountPaise: data.amountPaise,
+      method: data.method,
+      paidAt,
+      notes: data.notes ?? null,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      tenantId,
+      userId: session.user.id,
+      action: "payment.updated",
+      entityType: "Payment",
+      entityId: id,
+      metadata: JSON.stringify({ amountPaise: data.amountPaise }),
+    },
+  });
+
+  return { ok: true };
+}
+
+export async function listPayments(tenantId: number) {
+  return prisma.payment.findMany({
+    where: { tenantId },
+    orderBy: { paidAt: "desc" },
+    take: 200,
+    include: { party: true, invoice: true },
+  });
+}

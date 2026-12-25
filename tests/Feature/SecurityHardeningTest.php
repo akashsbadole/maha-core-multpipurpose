@@ -301,6 +301,98 @@ class SecurityHardeningTest extends TestCase
     }
 
     // ---------------------------------------------------------------------
+    // Viewer read-only UI and route gating
+    // ---------------------------------------------------------------------
+
+    public function test_viewer_cannot_see_admin_controls_or_open_management_pages(): void
+    {
+        $tenant = $this->makeTenant('driving_school');
+        $owner = $this->makeUser($tenant, 'owner');
+        $viewer = $this->makeUser($tenant, 'viewer');
+
+        [$party, $invoice, $payment] = app(TenantContext::class)->run($tenant, function () {
+            $party = $this->makeParty('Viewer Customer', '9822012391');
+            $invoice = $this->makeInvoice($party);
+            $payment = app(PaymentService::class)->record($party, 10000, [
+                'method' => 'cash',
+                'paid_on' => today()->toDateString(),
+            ]);
+
+            return [$party, $invoice, $payment];
+        });
+
+        // Create/edit and admin management pages are blocked for viewer.
+        $forbidden = [
+            route('parties.create'),
+            route('parties.edit', $party),
+            route('invoices.create'),
+            route('invoices.edit', $invoice),
+            route('payments.create', $party),
+            route('payments.edit', $payment),
+            route('reminders.index'),
+            route('driving-school.courses.index'),
+            route('driving-school.courses.create'),
+            route('driving-school.instructors.index'),
+            route('driving-school.vehicles.index'),
+        ];
+        foreach ($forbidden as $url) {
+            $this->actingAs($viewer)->get($url)->assertForbidden();
+        }
+
+        // Dashboard and sidebar expose no admin navigation or action buttons.
+        $this->actingAs($viewer)->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('invoices.create'), false)
+            ->assertDontSee(route('parties.create'), false)
+            ->assertDontSee(route('reminders.index'), false)
+            ->assertDontSee(route('settings.edit'), false)
+            ->assertDontSee(route('staff.index'), false)
+            ->assertDontSee(route('summary.index'), false)
+            ->assertDontSee(route('driving-school.courses.index'), false);
+
+        $this->actingAs($viewer)->get(route('parties.index'))
+            ->assertOk()
+            ->assertDontSee(route('parties.create'), false)
+            ->assertDontSee(route('parties.import-csv'), false);
+
+        $this->actingAs($viewer)->get(route('parties.show', $party))
+            ->assertOk()
+            ->assertDontSee(route('invoices.create'), false)
+            ->assertDontSee(route('payments.create', $party), false)
+            ->assertDontSee(route('parties.edit', $party), false)
+            ->assertDontSee('action="' . route('parties.destroy', $party) . '"', false)
+            ->assertDontSee(route('parties.statement.pdf', $party), false)
+            ->assertDontSee(route('reminders.store', $party), false);
+
+        $this->actingAs($viewer)->get(route('invoices.index'))
+            ->assertOk()
+            ->assertDontSee(route('invoices.create'), false);
+
+        $this->actingAs($viewer)->get(route('invoices.show', $invoice))
+            ->assertOk()
+            ->assertDontSee(route('invoices.edit', $invoice), false)
+            ->assertDontSee(route('invoices.void', $invoice), false)
+            ->assertDontSee(route('invoices.pdf', $invoice), false)
+            ->assertDontSee(route('invoices.share', $invoice), false)
+            ->assertDontSee(route('invoices.attachments.store', $invoice), false)
+            ->assertDontSee(route('invoices.credit-notes.store', $invoice), false);
+
+        $this->actingAs($viewer)->get(route('payments.index', $party))
+            ->assertOk()
+            ->assertDontSee(route('payments.create', $party), false)
+            ->assertDontSee(route('payments.edit', $payment), false)
+            ->assertDontSee(route('payments.destroy', $payment), false)
+            ->assertDontSee(route('payments.receipt.pdf', $payment), false);
+
+        // Owner still sees the admin navigation and action controls.
+        $this->actingAs($owner)->get(route('parties.show', $party))
+            ->assertOk()
+            ->assertSee(route('invoices.create'), false)
+            ->assertSee(route('payments.create', $party), false)
+            ->assertSee(route('parties.edit', $party), false);
+    }
+
+    // ---------------------------------------------------------------------
     // Privilege-field mass assignment
     // ---------------------------------------------------------------------
 

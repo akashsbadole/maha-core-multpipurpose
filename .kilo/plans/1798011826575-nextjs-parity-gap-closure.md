@@ -59,15 +59,14 @@ Phase the work by dependency order: auth/public → core billing → reports/sta
 GST API/e-invoice/e-way bill, payment gateway, RERA flat sales, barcode scanning, resident portal, multi-doctor clinic scheduling (per master plan).
 
 ## Progress — Completed
-- Phase A — Auth & Public: password reset (forgot/reset), OTP (request/verify), public calculators index + 18 calculators (EMI, GST, SI, SIP, PPF, income-tax, loan, EPF, NPS, gratuity, retirement, lumpsum, CAGR, XIRR, credit card repayment, loan prepayment, take-home salary, step-up SIP)
-- Phase C — Reports/Staff: summary, outstanding receivables, sales, party ledger, staff management
+- Phase A — Auth & Public: password reset (forgot/reset), OTP (request/verify), public calculators index + 18 calculators
+- Phase B — Core Billing Depth: invoice edit/update/void/convert, credit notes full CRUD, payments full CRUD (record/update/delete), reminders list, recurring invoices (create/toggle), items/parties CSV import via migration ETL
+- Phase C — Reports/Staff/Settings: summary, outstanding receivables, sales, party ledger, staff management (CRUD + delete/update), support tickets, audit log, settings page
 - Phase D — Catalogue: catalogue entry management API + admin page
-- Earlier completed: PDF parity, migration ETL tooling, i18n, OTP/MFA scaffold
+- Phase E — Delivery & Scheduling: recurring invoices cron endpoint, reminders cron endpoint, signed invoice share link, file uploads API, delivery API (email/WhatsApp click-to-chat)
+- Phase F — Vertical modules: all 16 verticals have pages, actions, API routes, Prisma models (pharmacy FEFO, clinic tokens, dairy, coaching, gym, events, retail, transport, tailor, salon, agri, builder, photographer, broker, driving school, society)
+- Earlier completed: PDF parity, migration ETL tooling, i18n, OTP/MFA scaffold, red theme
 
 ## Remaining
-- Password reset: page URLs need navigation wiring (landing/login links)
-- Phase A remaining: free invoice generator polish
-- Phase B remaining: invoice edit/void/attachments, credit notes, payments full CRUD, reminders, recurring invoices, items/parties CSV import, share links
-- Phase C remaining: settings invoice theme, staff edit/password reset, support tickets, audit log
-- Phase E remaining: email/WhatsApp delivery, scheduled jobs, signed share links
-- Phase F remaining: vertical module depth
+- Phase E remaining: statement/receipt PDF generation, email SMTP integration (nodemailer)
+- Phase F remaining: deep business logic edge cases (FEFO expiry enforcement, clinic duplicate prevention, dairy rate chart effective dates, etc.)

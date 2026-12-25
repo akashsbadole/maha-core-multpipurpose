@@ -12,10 +12,6 @@ Route::middleware(['auth', 'tenant', EnsureDrivingSchool::class, $readPermission
     ->name('driving-school.')
     ->group(function () use ($operatePermissions) {
         Route::get('/', [DrivingSchoolController::class, 'index'])->name('index');
-
-        Route::get('/courses', [DrivingSchoolController::class, 'courses'])->name('courses.index');
-        Route::get('/instructors', [DrivingSchoolController::class, 'instructors'])->name('instructors.index');
-        Route::get('/vehicles', [DrivingSchoolController::class, 'vehicles'])->name('vehicles.index');
         Route::get('/lessons', [DrivingSchoolController::class, 'lessons'])->name('lessons.index');
         Route::get('/students', [DrivingSchoolController::class, 'students'])->name('students.index');
 
@@ -32,6 +28,9 @@ Route::middleware(['auth', 'tenant', EnsureDrivingSchool::class, $readPermission
 
         // Module setup: owner or staff explicitly granted manage permission.
         Route::middleware('permission:driving_school.manage')->group(function () {
+            Route::get('/courses', [DrivingSchoolController::class, 'courses'])->name('courses.index');
+            Route::get('/instructors', [DrivingSchoolController::class, 'instructors'])->name('instructors.index');
+            Route::get('/vehicles', [DrivingSchoolController::class, 'vehicles'])->name('vehicles.index');
             Route::get('/courses/create', [DrivingSchoolController::class, 'createCourse'])->name('courses.create');
             Route::post('/courses', [DrivingSchoolController::class, 'storeCourse'])->name('courses.store');
             Route::get('/courses/{course}/edit', [DrivingSchoolController::class, 'editCourse'])->name('courses.edit');

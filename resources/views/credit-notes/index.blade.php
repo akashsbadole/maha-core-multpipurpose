@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Credit Notes')
 @section('content')
+@php
+    $canSharePdf = auth()->user()?->hasPermission('pdf.share');
+    $canEditInvoice = auth()->user()?->hasPermission('invoices.edit');
+@endphp
 <div class="page-head">
     <div>
         <h1>Credit Notes</h1>
@@ -23,7 +27,10 @@
                     <td>{{ ucfirst($note->status ?? 'issued') }}@if($note->refund_reference) <span class="muted">({{ $note->refund_reference }})</span>@endif</td>
                     <td>{{ $note->reason ?: '—' }}</td>
                     <td style="white-space:nowrap">
+                        @if ($canSharePdf)
                         <a class="btn secondary" href="{{ route('credit-notes.pdf', $note) }}" target="_blank">PDF</a>
+                        @endif
+                        @if ($canEditInvoice)
                         <form method="post" action="{{ route('credit-notes.update', $note) }}" style="display:inline-flex;gap:.25rem;align-items:center">
                             @csrf @method('PATCH')
                             <select name="status" style="width:auto">
@@ -34,6 +41,7 @@
                             <input name="refund_reference" value="{{ $note->refund_reference }}" placeholder="Ref" style="width:90px">
                             <button class="btn secondary" type="submit">Save</button>
                         </form>
+                        @endif
                     </td>
                 </tr>
             @empty

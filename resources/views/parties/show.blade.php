@@ -1,6 +1,16 @@
 @extends('layouts.app')
 @section('title', $party->name)
 @section('content')
+@php
+    $u = auth()->user();
+    $canCreateInvoice = $u?->hasPermission('invoices.create');
+    $canCreatePayment = $u?->hasPermission('payments.create');
+    $canRemind = $u?->hasPermission('reminders.manage');
+    $canSharePdf = $u?->hasPermission('pdf.share');
+    $canEditParty = $u?->hasPermission('parties.edit');
+    $canDeleteParty = $u?->hasPermission('parties.delete');
+    $canViewPayments = $u?->hasPermission('payments.view');
+@endphp
 <div class="card">
     <div class="inv-head">
         <div>
@@ -15,24 +25,36 @@
         </div>
     </div>
     <div class="actions no-print">
+        @if ($canCreateInvoice)
         <a class="btn" href="{{ route('invoices.create', ['party_id' => $party->id]) }}">+ {{ __('messages.new_invoice') }}</a>
+        @endif
+        @if ($canCreatePayment)
         <a class="btn secondary" href="{{ route('payments.create', $party) }}">{{ __('messages.receive_payment') }}</a>
-        @if ($party->phone && $balance > 0)
+        @endif
+        @if ($canRemind && $party->phone && $balance > 0)
             <form method="post" action="{{ route('reminders.store', $party) }}" target="_blank" style="display:inline">
                 @csrf
                 <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
             </form>
         @endif
+        @if ($canSharePdf)
         <a class="btn secondary" href="{{ route('parties.statement.pdf', $party) }}" target="_blank" rel="noopener noreferrer">{{ __('messages.statement_pdf') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></a>
         @if ($party->phone)
             <form method="post" action="{{ route('parties.statement.share', $party) }}" target="_blank" style="display:inline">@csrf<button class="btn wa">{{ __('messages.share_statement') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button></form>
         @endif
+        @endif
+        @if ($canEditParty)
         <a class="btn secondary" href="{{ route('parties.edit', $party) }}">{{ __('messages.edit_customer') }}</a>
+        @endif
+        @if ($canViewPayments)
         <a class="btn secondary" href="{{ route('payments.index', $party) }}">{{ __('messages.payments_title') }}</a>
+        @endif
+        @if ($canDeleteParty)
         <form method="post" action="{{ route('parties.destroy', $party) }}" style="display:inline" onsubmit="return confirm(@js(__('messages.party_delete_confirm')))">
             @csrf @method('DELETE')
             <button class="btn secondary" style="color:var(--bad);border-color:var(--bad)">{{ __('messages.delete') }}</button>
         </form>
+        @endif
     </div>
 </div>
 

@@ -168,8 +168,7 @@ export function invoiceHtml(data: InvoicePdfData): string {
 </html>`;
 }
 
-export async function generateInvoicePdf(data: InvoicePdfData): Promise<Uint8Array> {
-  const html = invoiceHtml(data);
+export async function htmlToPdf(html: string): Promise<Uint8Array> {
   const browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] });
   try {
     const page = await browser.newPage();
@@ -179,4 +178,100 @@ export async function generateInvoicePdf(data: InvoicePdfData): Promise<Uint8Arr
   } finally {
     await browser.close();
   }
+}
+
+export interface StatementPdfData {
+  tenant: { name: string; address: string | null; gstin: string | null; phone: string | null };
+  party: { name: string; phone: string | null; address: string | null; gstin: string | null };
+  invoices: Array<{ invoiceNumber: string; issueDate: Date; totalPaise: number; paidPaise: number; balancePaise: number }>;
+  totalPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+}
+
+export function statementHtml(data: StatementPdfData): string {
+  const rows = data.invoices
+    .map(
+      (inv) => `
+    <tr>
+      <td>${inv.invoiceNumber}</td>
+      <td>${new Date(inv.issueDate).toLocaleDateString("en-IN")}</td>
+      <td class="text-right">${money(inv.totalPaise)}</td>
+      <td class="text-right">${money(inv.paidPaise)}</td>
+      <td class="text-right">${money(inv.balancePaise)}</td>
+    </tr>
+    `,
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; font-size: 9pt; color: #111; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .brand { font-size: 17pt; font-weight: 700; color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; font-size: 8.5pt; }
+  th { background: #f8fafc; color: #475569; font-weight: 700; }
+  td.text-right, th.text-right { text-align: right; }
+  .totals { font-weight: 700; background: #eef2f7; }
+</style></head><body>
+  <div class="header">
+    <div><div class="brand">${data.tenant.name}</div><div style="font-size:8pt;color:#475569">${data.tenant.address || ""}</div></div>
+    <div style="text-align:right"><div style="font-weight:700;font-size:10pt">ACCOUNT STATEMENT</div><div style="font-size:8.5pt">Party: ${data.party.name}</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Invoice</th><th>Date</th><th class="text-right">Total</th><th class="text-right">Paid</th><th class="text-right">Balance</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr class="totals"><td colspan="2">Total</td><td class="text-right">${money(data.totalPaise)}</td><td class="text-right">${money(data.paidPaise)}</td><td class="text-right">${money(data.balancePaise)}</td></tr></tfoot>
+  </table>
+</body></html>`;
+}
+
+export async function generateStatementPdf(data: StatementPdfData): Promise<Uint8Array> {
+  return htmlToPdf(statementHtml(data));
+}
+
+export interface ReceiptPdfData {
+  tenant: { name: string; address: string | null; gstin: string | null; phone: string | null };
+  party: { name: string; phone: string | null } | null;
+  payment: { id: number; amountPaise: number; method: string; paidAt: Date; notes: string | null };
+  invoiceNumber: string | null;
+}
+
+export function receiptHtml(data: ReceiptPdfData): string {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; font-size: 9pt; color: #111; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+  .brand { font-size: 17pt; font-weight: 700; color: #0f172a; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+  .label { color: #475569; }
+  .value { font-weight: 600; }
+  .grand { font-size: 14pt; font-weight: 700; color: #0f172a; margin-top: 12px; }
+</style></head><body>
+  <div class="header">
+    <div><div class="brand">${data.tenant.name}</div><div style="font-size:8pt;color:#475569">${data.tenant.address || ""}</div></div>
+    <div style="text-align:right"><div style="font-weight:700;font-size:10pt">PAYMENT RECEIPT</div><div style="font-size:8.5pt">Receipt #${data.payment.id}</div></div>
+  </div>
+  <div class="row"><span class="label">Received from</span><span class="value">${data.party?.name || "—"}</span></div>
+  <div class="row"><span class="label">Phone</span><span class="value">${data.party?.phone || "—"}</span></div>
+  <div class="row"><span class="label">Amount</span><span class="value">${money(data.payment.amountPaise)}</span></div>
+  <div class="row"><span class="label">Method</span><span class="value">${data.payment.method}</span></div>
+  <div class="row"><span class="label">Date</span><span class="value">${new Date(data.payment.paidAt).toLocaleDateString("en-IN")}</span></div>
+  ${data.invoiceNumber ? `<div class="row"><span class="label">Invoice</span><span class="value">${data.invoiceNumber}</span></div>` : ""}
+  ${data.payment.notes ? `<div class="row"><span class="label">Notes</span><span class="value">${data.payment.notes}</span></div>` : ""}
+  <div class="grand">Total: ${money(data.payment.amountPaise)}</div>
+</body></html>`;
+}
+
+export async function generateReceiptPdf(data: ReceiptPdfData): Promise<Uint8Array> {
+  return htmlToPdf(receiptHtml(data));
+}
+
+export async function generateInvoicePdf(data: InvoicePdfData): Promise<Uint8Array> {
+  return htmlToPdf(invoiceHtml(data));
 }

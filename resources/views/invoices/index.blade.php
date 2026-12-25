@@ -10,7 +10,9 @@
 </form>
 
 <div class="actions no-print">
+    @if (auth()->user()?->hasPermission('invoices.create'))
     <a class="btn" href="{{ route('invoices.create') }}">+ {{ __('messages.new_invoice') }}</a>
+    @endif
     <a class="btn secondary" href="{{ route('invoices.index', array_filter(['q' => $q ?? null, 'type' => $type ?? null])) }}" @if (empty($status)) aria-current="page" @endif>{{ __('messages.all') }}</a>
     @foreach (['unpaid', 'partial', 'paid', 'void'] as $s)
         <a class="btn secondary" href="{{ route('invoices.index', array_filter(['status' => $s, 'q' => $q ?? null, 'type' => $type ?? null])) }}" @if (($status ?? null) === $s) aria-current="page" @endif>{{ __('messages.status_' . $s) }}</a>

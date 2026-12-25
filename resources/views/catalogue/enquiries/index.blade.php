@@ -3,7 +3,9 @@
 @section('content')
 <h1>{{ __('catalogue.enquiries_title') }}</h1>
 <div class="actions no-print">
+    @if (auth()->user()?->hasPermission('catalogue.manage'))
     <a class="btn" href="{{ route('catalogue.enquiries.create') }}">+ {{ __('catalogue.log_communication') }}</a>
+    @endif
     <a class="btn secondary" href="{{ route('catalogue.enquiries.index', ['due' => 1]) }}">{{ __('catalogue.due_today') }} ({{ $dueCount }})</a>
     <a class="btn secondary" href="{{ route('catalogue.entries.index') }}">{{ __('catalogue.entries_title') }}</a>
 </div>

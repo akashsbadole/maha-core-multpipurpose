@@ -43,36 +43,39 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    Route::resource('parties', PartyController::class)->except(['store', 'update', 'destroy']);
+    Route::get('/parties', [PartyController::class, 'index'])->name('parties.index')->middleware('permission:parties.view');
+    Route::get('/parties/create', [PartyController::class, 'create'])->name('parties.create')->middleware('permission:parties.create');
     Route::post('/parties', [PartyController::class, 'store'])->name('parties.store')->middleware('permission:parties.create');
     Route::post('/parties/import-csv', [PartyController::class, 'importCsv'])->name('parties.import-csv')->middleware('permission:parties.create');
+    Route::get('/parties/{party}', [PartyController::class, 'show'])->name('parties.show')->middleware('permission:parties.view');
+    Route::get('/parties/{party}/edit', [PartyController::class, 'edit'])->name('parties.edit')->middleware('permission:parties.edit');
     Route::match(['put', 'patch'], '/parties/{party}', [PartyController::class, 'update'])->name('parties.update')->middleware('permission:parties.edit');
     Route::delete('/parties/{party}', [PartyController::class, 'destroy'])->name('parties.destroy')->middleware('permission:parties.delete');
 
-    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index')->middleware('permission:invoices.view');
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create')->middleware('permission:invoices.create');
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store')->middleware('permission:invoices.create');
-    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit')->middleware('permission:invoices.edit');
     Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('permission:invoices.edit');
-    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show')->middleware('permission:invoices.view');
     Route::post('/invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void')->middleware('permission:invoices.void');
     Route::post('/invoices/{invoice}/convert-to-invoice', [InvoiceController::class, 'convertToInvoice'])->name('invoices.convert')->middleware('permission:invoices.create');
     Route::post('/invoices/{invoice}/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'store'])->name('invoices.credit-notes.store')->middleware('permission:invoices.edit');
     Route::post('/invoices/{invoice}/attachments', [\App\Http\Controllers\InvoiceAttachmentController::class, 'store'])->name('invoices.attachments.store')->middleware('permission:invoices.edit');
-    Route::get('/invoice-attachments/{attachment}/download', [\App\Http\Controllers\InvoiceAttachmentController::class, 'download'])->name('invoices.attachments.download');
+    Route::get('/invoice-attachments/{attachment}/download', [\App\Http\Controllers\InvoiceAttachmentController::class, 'download'])->name('invoices.attachments.download')->middleware('permission:invoices.view');
     Route::delete('/invoice-attachments/{attachment}', [\App\Http\Controllers\InvoiceAttachmentController::class, 'destroy'])->name('invoices.attachments.destroy')->middleware('permission:invoices.edit');
-    Route::get('/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'index'])->name('credit-notes.index');
-    Route::get('/credit-notes/{creditNote}/pdf', [\App\Http\Controllers\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf');
+    Route::get('/credit-notes', [\App\Http\Controllers\CreditNoteController::class, 'index'])->name('credit-notes.index')->middleware('permission:invoices.view');
+    Route::get('/credit-notes/{creditNote}/pdf', [\App\Http\Controllers\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf')->middleware('permission:pdf.share');
     Route::patch('/credit-notes/{creditNote}', [\App\Http\Controllers\CreditNoteController::class, 'update'])->name('credit-notes.update')->middleware('permission:invoices.edit');
 
-    Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create');
+    Route::get('/parties/{party}/payments', [PaymentController::class, 'index'])->name('payments.index')->middleware('permission:payments.view');
+    Route::get('/parties/{party}/payments/create', [PaymentController::class, 'create'])->name('payments.create')->middleware('permission:payments.create');
     Route::post('/parties/{party}/payments', [PaymentController::class, 'store'])->name('payments.store')->middleware('permission:payments.create');
-    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
+    Route::get('/payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit')->middleware('permission:payments.edit');
     Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update')->middleware('permission:payments.edit');
     Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy')->middleware('permission:payments.delete');
 
-    Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index')->middleware('permission:reminders.manage');
     Route::post('/parties/{party}/remind', [ReminderController::class, 'store'])->name('reminders.store')->middleware('permission:reminders.manage');
 });
 

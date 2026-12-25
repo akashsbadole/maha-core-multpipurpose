@@ -4,9 +4,11 @@
 <h1>{{ __('driving_school.dashboard') }}</h1>
 <div class="row">
     <div class="card"><strong>{{ __('driving_school.students_count') }}</strong><p>{{ $studentCount }}</p><a href="{{ route('driving-school.students.index') }}">{{ __('driving_school.students') }} →</a></div>
+    @if (auth()->user()?->hasPermission('driving_school.manage'))
     <div class="card"><strong>{{ __('driving_school.courses_count') }}</strong><p>{{ $activeCourseCount }}</p><a href="{{ route('driving-school.courses.index') }}">{{ __('driving_school.courses') }} →</a></div>
     <div class="card"><strong>{{ __('driving_school.instructors_count') }}</strong><p>{{ $activeInstructorCount }}</p><a href="{{ route('driving-school.instructors.index') }}">{{ __('driving_school.instructors') }} →</a></div>
     <div class="card"><strong>{{ __('driving_school.vehicles_count') }}</strong><p>{{ $activeVehicleCount }}</p><a href="{{ route('driving-school.vehicles.index') }}">{{ __('driving_school.vehicles') }} →</a></div>
+    @endif
 </div>
 @if (auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage'))
     <div class="actions">
