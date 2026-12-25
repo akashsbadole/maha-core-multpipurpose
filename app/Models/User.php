@@ -111,6 +111,17 @@ class User extends Authenticatable
         return in_array($permission, Permissions::forRole($this->role), true);
     }
 
+    public function hasAnyPermission(string ...$permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @return array<int, string>
      */

@@ -8,10 +8,12 @@
     <div class="card"><strong>{{ __('driving_school.instructors_count') }}</strong><p>{{ $activeInstructorCount }}</p><a href="{{ route('driving-school.instructors.index') }}">{{ __('driving_school.instructors') }} →</a></div>
     <div class="card"><strong>{{ __('driving_school.vehicles_count') }}</strong><p>{{ $activeVehicleCount }}</p><a href="{{ route('driving-school.vehicles.index') }}">{{ __('driving_school.vehicles') }} →</a></div>
 </div>
-<div class="actions">
-    <a class="btn" href="{{ route('driving-school.students.create') }}">{{ __('driving_school.new_student') }}</a>
-    <a class="btn secondary" href="{{ route('driving-school.lessons.index') }}">{{ __('driving_school.schedule_lesson') }}</a>
-</div>
+@if (auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage'))
+    <div class="actions">
+        <a class="btn" href="{{ route('driving-school.students.create') }}">{{ __('driving_school.new_student') }}</a>
+        <a class="btn secondary" href="{{ route('driving-school.lessons.index') }}">{{ __('driving_school.schedule_lesson') }}</a>
+    </div>
+@endif
 <section class="card">
     <h2>{{ __('driving_school.upcoming_lessons') }}</h2>
     @if ($upcomingLessons->isEmpty())

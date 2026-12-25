@@ -100,7 +100,7 @@
                 <a class="app-side-link" href="{{ route('gym.checkin.page') }}" @if (request()->routeIs('gym.checkin.*')) aria-current="page" @endif>{{ __('gym.checkin_title') }}</a>
                 <a class="app-side-link" href="{{ route('gym.memberships.lists') }}" @if (request()->routeIs('gym.memberships.lists')) aria-current="page" @endif>{{ __('gym.expiring_title') }}</a>
             @endif
-            @if (($tenant->business_type ?? null) === 'driving_school')
+            @if (($tenant->business_type ?? null) === 'driving_school' && auth()->user()?->hasAnyPermission('driving_school.view', 'driving_school.operate', 'driving_school.manage'))
                 <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
                 <a class="app-side-link" href="{{ route('driving-school.index') }}" @if (request()->routeIs('driving-school.index')) aria-current="page" @endif><strong>{{ __('driving_school.dashboard') }}</strong></a>
                 <a class="app-side-link" href="{{ route('driving-school.students.index') }}" @if (request()->routeIs('driving-school.students.*')) aria-current="page" @endif>{{ __('driving_school.students') }}</a>

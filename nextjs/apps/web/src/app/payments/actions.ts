@@ -69,11 +69,28 @@ export async function recordPayment(formData: FormData) {
   });
 }
 
-export async function listPayments(tenantId: number) {
-  return prisma.payment.findMany({
-    where: { tenantId },
-    orderBy: { paidAt: "desc" },
-    take: 200,
-    include: { party: true, invoice: true },
+export async function deletePayment(formData: FormData) {
+  const session = await requireSession();
+  const tenantId = session.tenant?.id;
+  if (!tenantId) return { error: "No active tenant" };
+
+  const id = Number(formData.get("id"));
+  if (!id) return { error: "Invalid id" };
+
+  const payment = await prisma.payment.findFirst({ where: { id, tenantId } });
+  if (!payment) return { error: "Payment not found" };
+
+  await prisma.payment.delete({ where: { id } });
+  await prisma.auditLog.create({
+    data: {
+      tenantId,
+      userId: session.user.id,
+      action: "payment.deleted",
+      entityType: "Payment",
+      entityId: id,
+      metadata: JSON.stringify({ amountPaise: payment.amountPaise }),
+    },
   });
+
+  return { ok: true };
 }

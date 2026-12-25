@@ -176,10 +176,45 @@ class DrivingSchoolService
         });
     }
 
+    public function canOperateLesson(User $user, Lesson $lesson): bool
+    {
+        if (! $user->hasAnyPermission('driving_school.operate', 'driving_school.manage')) {
+            return false;
+        }
+
+        if ($user->hasPermission('driving_school.manage')) {
+            return true;
+        }
+
+        $instructor = Instructor::where('user_id', $user->id)->first();
+
+        return $instructor === null || (int) $lesson->instructor_id === (int) $instructor->id;
+    }
+
+    public function canScheduleForInstructor(User $user, int $instructorId): bool
+    {
+        if (! $user->hasAnyPermission('driving_school.operate', 'driving_school.manage')) {
+            return false;
+        }
+
+        if ($user->hasPermission('driving_school.manage')) {
+            return true;
+        }
+
+        $instructor = Instructor::where('user_id', $user->id)->first();
+
+        return $instructor === null || (int) $instructor->id === $instructorId;
+    }
+
+    public function canRecordAttendance(User $user, Lesson $lesson): bool
+    {
+        return $lesson->status !== Lesson::STATUS_CANCELLED
+            && $this->canOperateLesson($user, $lesson);
+    }
+
     public function recordAttendance(Lesson $lesson, string $status, User $user): LessonAttendance
     {
-        if (! in_array($user->role, [User::ROLE_OWNER, User::ROLE_STAFF], true)
-            || ! $user->hasPermission('driving_school.manage')) {
+        if (! $user->hasAnyPermission('driving_school.operate', 'driving_school.manage')) {
             throw new AuthorizationException();
         }
         if (! in_array($status, LessonAttendance::STATUSES, true)) {
@@ -191,9 +226,7 @@ class DrivingSchoolService
             if ($locked->status === Lesson::STATUS_CANCELLED) {
                 throw new InvalidArgumentException(__('driving_school.cancelled_lesson_attendance'));
             }
-
-            $instructor = Instructor::where('user_id', $user->id)->first();
-            if ($user->role === User::ROLE_STAFF && $instructor !== null && $locked->instructor_id !== $instructor->id) {
+            if (! $this->canRecordAttendance($user, $locked)) {
                 throw new AuthorizationException();
             }
 
@@ -207,8 +240,12 @@ class DrivingSchoolService
         });
     }
 
-    public function cancelLesson(Lesson $lesson): Lesson
+    public function cancelLesson(Lesson $lesson, User $user): Lesson
     {
+        if (! $this->canOperateLesson($user, $lesson)) {
+            throw new AuthorizationException();
+        }
+
         return DB::transaction(function () use ($lesson) {
             $locked = Lesson::whereKey($lesson->getKey())->lockForUpdate()->firstOrFail();
             if ($locked->status !== Lesson::STATUS_SCHEDULED || $locked->attendance()->exists()) {

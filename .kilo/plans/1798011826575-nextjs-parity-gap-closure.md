@@ -58,6 +58,16 @@ Phase the work by dependency order: auth/public → core billing → reports/sta
 ## Out of Scope
 GST API/e-invoice/e-way bill, payment gateway, RERA flat sales, barcode scanning, resident portal, multi-doctor clinic scheduling (per master plan).
 
-## Open Questions
-- Should vertical depth be prioritized by tenant usage data or build order?
-- Which integrations (WhatsApp/SMTP) are available in the target environment?
+## Progress — Completed
+- Phase A — Auth & Public: password reset (forgot/reset), OTP (request/verify), public calculators index + 18 calculators (EMI, GST, SI, SIP, PPF, income-tax, loan, EPF, NPS, gratuity, retirement, lumpsum, CAGR, XIRR, credit card repayment, loan prepayment, take-home salary, step-up SIP)
+- Phase C — Reports/Staff: summary, outstanding receivables, sales, party ledger, staff management
+- Phase D — Catalogue: catalogue entry management API + admin page
+- Earlier completed: PDF parity, migration ETL tooling, i18n, OTP/MFA scaffold
+
+## Remaining
+- Password reset: page URLs need navigation wiring (landing/login links)
+- Phase A remaining: free invoice generator polish
+- Phase B remaining: invoice edit/void/attachments, credit notes, payments full CRUD, reminders, recurring invoices, items/parties CSV import, share links
+- Phase C remaining: settings invoice theme, staff edit/password reset, support tickets, audit log
+- Phase E remaining: email/WhatsApp delivery, scheduled jobs, signed share links
+- Phase F remaining: vertical module depth

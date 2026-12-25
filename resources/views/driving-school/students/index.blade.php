@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('driving_school.students'))
 @section('content')
-<div class="actions" style="justify-content:space-between"><h1>{{ __('driving_school.students') }}</h1><a class="btn" href="{{ route('driving-school.students.create') }}">{{ __('driving_school.new_student') }}</a></div>
+<div class="actions" style="justify-content:space-between"><h1>{{ __('driving_school.students') }}</h1>@if (auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage'))<a class="btn" href="{{ route('driving-school.students.create') }}">{{ __('driving_school.new_student') }}</a>@endif</div>
 <div class="table-scroll"><table>
     <thead><tr><th>{{ __('driving_school.student_name') }}</th><th>{{ __('messages.phone') }}</th><th>{{ __('driving_school.course') }}</th><th>{{ __('driving_school.enrolled_on') }}</th><th>{{ __('driving_school.invoice_summary') }}</th></tr></thead>
     <tbody>

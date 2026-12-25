@@ -1,7 +1,9 @@
 @extends('layouts.app')
 @section('title', __('driving_school.lessons'))
 @section('content')
+@php($canOperate = $canOperate ?? auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage'))
 <h1>{{ __('driving_school.lessons') }}</h1>
+@if ($canOperate)
 <form class="card" method="post" action="{{ route('driving-school.lessons.store') }}">
     @csrf
     <h2>{{ __('driving_school.schedule_lesson') }}</h2>
@@ -17,9 +19,11 @@
     </div>
     <button class="btn">{{ __('driving_school.schedule_lesson') }}</button>
 </form>
+@endif
 @error('error')<p class="bad" role="alert">{{ $message }}</p>@enderror
-<div class="table-scroll"><table><thead><tr><th>{{ __('driving_school.starts_at') }}</th><th>{{ __('driving_school.student_name') }}</th><th>{{ __('driving_school.select_instructor') }}</th><th>{{ __('driving_school.select_vehicle') }}</th><th>{{ __('driving_school.lesson_status') }}</th><th>{{ __('driving_school.attendance') }}</th><th>{{ __('messages.actions') }}</th></tr></thead><tbody>
+<div class="table-scroll"><table><thead><tr><th>{{ __('driving_school.starts_at') }}</th><th>{{ __('driving_school.student_name') }}</th><th>{{ __('driving_school.select_instructor') }}</th><th>{{ __('driving_school.select_vehicle') }}</th><th>{{ __('driving_school.lesson_status') }}</th><th>{{ __('driving_school.attendance') }}</th>@if ($canOperate)<th>{{ __('messages.actions') }}</th>@endif</tr></thead><tbody>
 @forelse ($lessons as $lesson)
+    @php($lessonCanMark = ($canMarkAttendance[$lesson->id] ?? false))
     <tr>
         <td>{{ $lesson->starts_at->format('d/m/Y H:i') }}</td>
         <td><a href="{{ route('driving-school.students.show', $lesson->enrollment->student) }}">{{ $lesson->enrollment->student->party->name }}</a></td>
@@ -27,21 +31,30 @@
         <td>{{ __('driving_school.' . $lesson->status) }}</td>
         <td>
             @if ($lesson->attendance)
-                {{ __('driving_school.' . $lesson->attendance->status) }} · {{ $lesson->attendance->markedBy->name }}
-            @elseif ($lesson->status === \App\DrivingSchool\Models\Lesson::STATUS_SCHEDULED)
+                {{ __('driving_school.' . $lesson->attendance->status) }} · {{ $lesson->attendance->markedBy?->name ?? '—' }}
+            @endif
+            @if ($lessonCanMark)
                 <form method="post" action="{{ route('driving-school.lessons.attendance', $lesson) }}">
                     @csrf
-                    <select aria-label="{{ __('driving_school.attendance') }}" name="status">@foreach ($attendanceStatuses as $status)<option value="{{ $status }}">{{ __('driving_school.' . $status) }}</option>@endforeach</select>
+                    <select aria-label="{{ __('driving_school.attendance') }}" name="status">@foreach ($attendanceStatuses as $status)<option value="{{ $status }}" @selected($lesson->attendance?->status === $status)>{{ __('driving_school.' . $status) }}</option>@endforeach</select>
                     <button class="btn secondary">{{ __('driving_school.mark_attendance') }}</button>
                 </form>
-            @else
+            @elseif (! $lesson->attendance)
                 —
             @endif
         </td>
-        <td>@if ($lesson->status === \App\DrivingSchool\Models\Lesson::STATUS_SCHEDULED)<form method="post" action="{{ route('driving-school.lessons.cancel', $lesson) }}">@csrf<button class="btn secondary">{{ __('driving_school.cancel_lesson') }}</button></form>@endif</td>
+        @if ($canOperate)
+            <td>
+                @if ($canCancelLesson[$lesson->id] ?? false)
+                    <form method="post" action="{{ route('driving-school.lessons.cancel', $lesson) }}">@csrf<button class="btn secondary">{{ __('driving_school.cancel_lesson') }}</button></form>
+                @else
+                    —
+                @endif
+            </td>
+        @endif
     </tr>
 @empty
-    <tr><td colspan="7">{{ __('driving_school.no_lessons') }}</td></tr>
+    <tr><td colspan="{{ $canOperate ? 7 : 6 }}">{{ __('driving_school.no_lessons') }}</td></tr>
 @endforelse
 </tbody></table></div>
 @endsection

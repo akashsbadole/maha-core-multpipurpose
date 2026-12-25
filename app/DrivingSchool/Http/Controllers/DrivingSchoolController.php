@@ -17,6 +17,7 @@ use App\Support\IndianStates;
 use App\Support\InvoiceCalculator;
 use App\Support\Phone;
 use App\Tenancy\TenantContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -188,7 +189,7 @@ class DrivingSchoolController extends Controller
             ->whereIn('role', [User::ROLE_OWNER, User::ROLE_STAFF])
             ->orderBy('name')
             ->get()
-            ->filter(fn (User $user) => $user->hasPermission('driving_school.manage'));
+            ->filter(fn (User $user) => $user->hasAnyPermission('driving_school.operate', 'driving_school.manage'));
 
         return view('driving-school.instructors.index', [
             'instructors' => Instructor::with('user')->orderBy('name')->get(),
@@ -219,7 +220,7 @@ class DrivingSchoolController extends Controller
         if (! empty($data['user_id'])) {
             $user = User::findOrFail($data['user_id']);
             if (! in_array($user->role, [User::ROLE_OWNER, User::ROLE_STAFF], true)
-                || ! $user->hasPermission('driving_school.manage')) {
+                || ! $user->hasAnyPermission('driving_school.operate', 'driving_school.manage')) {
                 throw ValidationException::withMessages(['user_id' => __('driving_school.instructor_user_invalid')]);
             }
         }
@@ -262,7 +263,7 @@ class DrivingSchoolController extends Controller
         return back()->with('status', __('driving_school.vehicle_saved'));
     }
 
-    public function lessons(): View
+    public function lessons(Request $request, DrivingSchoolService $service): View
     {
         $enrollments = Enrollment::with(['student.party', 'course'])
             ->where('status', 'active')
@@ -270,15 +271,38 @@ class DrivingSchoolController extends Controller
             ->get()
             ->filter(fn (Enrollment $enrollment) => $enrollment->remainingLessons() > 0);
 
+        $lessons = Lesson::with(['enrollment.student.party', 'instructor', 'vehicle', 'attendance.markedBy'])
+            ->orderByDesc('starts_at')
+            ->limit(50)
+            ->get();
+
+        $user = $request->user();
+        $instructors = Instructor::active()->orderBy('name')->get();
+
+        if (! $user->hasPermission('driving_school.manage')) {
+            $linked = Instructor::where('user_id', $user->id)->first();
+            if ($linked !== null) {
+                $instructors = $instructors->where('id', $linked->id)->values();
+            }
+        }
+
         return view('driving-school.lessons.index', [
             'enrollments' => $enrollments,
-            'instructors' => Instructor::active()->orderBy('name')->get(),
+            'instructors' => $instructors,
             'vehicles' => Vehicle::active()->orderBy('registration_number')->get(),
-            'lessons' => Lesson::with(['enrollment.student.party', 'instructor', 'vehicle', 'attendance.markedBy'])
-                ->orderByDesc('starts_at')
-                ->limit(50)
-                ->get(),
+            'lessons' => $lessons,
             'attendanceStatuses' => LessonAttendance::STATUSES,
+            'canOperate' => $user->hasAnyPermission('driving_school.operate', 'driving_school.manage'),
+            'canMarkAttendance' => $lessons->mapWithKeys(
+                fn (Lesson $lesson) => [$lesson->id => $service->canRecordAttendance($user, $lesson)]
+            ),
+            'canCancelLesson' => $lessons->mapWithKeys(
+                fn (Lesson $lesson) => [
+                    $lesson->id => $lesson->status === Lesson::STATUS_SCHEDULED
+                        && ! $lesson->attendance
+                        && $service->canOperateLesson($user, $lesson),
+                ]
+            ),
         ]);
     }
 
@@ -292,6 +316,10 @@ class DrivingSchoolController extends Controller
             'duration_minutes' => ['required', 'integer', 'between:15,240'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if (! $service->canScheduleForInstructor($request->user(), (int) $data['instructor_id'])) {
+            throw new AuthorizationException();
+        }
 
         try {
             $service->scheduleLesson(
@@ -321,10 +349,10 @@ class DrivingSchoolController extends Controller
         return back()->with('status', __('driving_school.attendance_saved'));
     }
 
-    public function cancelLesson(Lesson $lesson, DrivingSchoolService $service): RedirectResponse
+    public function cancelLesson(Request $request, Lesson $lesson, DrivingSchoolService $service): RedirectResponse
     {
         try {
-            $service->cancelLesson($lesson);
+            $service->cancelLesson($lesson, $request->user());
         } catch (InvalidArgumentException $exception) {
             return back()->with('error', $exception->getMessage());
         }

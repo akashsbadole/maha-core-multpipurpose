@@ -84,6 +84,8 @@ model Tenant {
   societyMaintenance      SocietyMaintenance[]
   societyComplaints       SocietyComplaint[]
   migrationJobs           MigrationJob[]
+  catalogueEntries        CatalogueEntry[]
+  catalogueEnquiries      CatalogueEnquiry[]
 }
 
 model OtpCode {
@@ -96,6 +98,41 @@ model OtpCode {
   createdAt DateTime @default(now())
 
   @@index([phone])
+}
+
+model CatalogueEntry {
+  id            Int      @id @default(autoincrement())
+  tenantId      Int
+  name          String
+  category      String?
+  pricePaise    Int      @default(0)
+  hsnSac        String?
+  isActive      Boolean  @default(true)
+  isPublished   Boolean  @default(false)
+  description   String?
+  imageUrl      String?
+  createdAt     DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  enquiries   CatalogueEnquiry[]
+
+  @@index([tenantId, isActive])
+}
+
+model CatalogueEnquiry {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  entryId     Int?
+  name        String
+  phone       String?
+  message     String?
+  status      String   @default("new")
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  entry       CatalogueEntry? @relation(fields: [entryId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
 }
 
 model PasswordResetToken {

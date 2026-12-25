@@ -133,3 +133,52 @@ export async function createInvoice(formData: FormData) {
 
   redirect(`/invoices/${invoiceNumber}`);
 }
+
+export async function voidInvoice(formData: FormData) {
+  const session = await requireSession();
+  const tenantId = session.tenant?.id;
+  if (!tenantId) return;
+
+  const invoiceNumber = String(formData.get("invoiceNumber") ?? "");
+  const invoice = await prisma.invoice.findFirst({ where: { invoiceNumber, tenantId } });
+  if (!invoice) return;
+  if (invoice.status === "cancelled") return;
+
+  await prisma.invoice.update({ where: { id: invoice.id }, data: { status: "cancelled" } });
+  await prisma.auditLog.create({
+    data: {
+      tenantId,
+      userId: session.user.id,
+      action: "invoice.voided",
+      entityType: "Invoice",
+      entityId: invoice.id,
+      metadata: JSON.stringify({ invoiceNumber }),
+    },
+  });
+
+  redirect(`/invoices/${invoiceNumber}`);
+}
+
+export async function convertToInvoice(formData: FormData) {
+  const session = await requireSession();
+  const tenantId = session.tenant?.id;
+  if (!tenantId) return;
+
+  const invoiceNumber = String(formData.get("invoiceNumber") ?? "");
+  const invoice = await prisma.invoice.findFirst({ where: { invoiceNumber, tenantId } });
+  if (!invoice) return;
+
+  await prisma.invoice.update({ where: { id: invoice.id }, data: { documentType: "invoice", status: "issued" } });
+  await prisma.auditLog.create({
+    data: {
+      tenantId,
+      userId: session.user.id,
+      action: "invoice.converted",
+      entityType: "Invoice",
+      entityId: invoice.id,
+      metadata: JSON.stringify({ invoiceNumber }),
+    },
+  });
+
+  redirect(`/invoices/${invoiceNumber}`);
+}

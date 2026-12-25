@@ -1,6 +1,12 @@
 @extends('layouts.app')
 @section('title', $student->party->name)
 @section('content')
+@php
+    $canOperate = auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage');
+    $canViewInvoices = auth()->user()?->hasPermission('invoices.view');
+    $canRecordPayment = auth()->user()?->hasPermission('payments.create');
+    $canSendReminder = auth()->user()?->hasPermission('reminders.manage');
+@endphp
 <div class="actions" style="justify-content:space-between"><h1>{{ $student->party->name }}</h1><a class="btn secondary" href="{{ route('driving-school.students.index') }}">{{ __('driving_school.students') }}</a></div>
 <div class="card">
     <p>{{ __('messages.phone') }}: {{ $student->party->phone ? '+' . $student->party->phone : '—' }}</p>
@@ -19,10 +25,14 @@
         <h4>{{ __('driving_school.invoice_summary') }}</h4>
         <p>{{ __('driving_school.invoice_total') }}: @inr($enrollment->invoice->total_paise) · {{ __('driving_school.paid_amount') }}: @inr($enrollment->invoice->paid_paise) · <strong>{{ __('driving_school.remaining_due') }}: @inr($enrollment->invoice->duePaise())</strong></p>
         <div class="actions">
-            <a class="btn secondary" href="{{ route('invoices.show', $enrollment->invoice) }}">{{ __('messages.invoice_no') }} {{ $enrollment->invoice->number }}</a>
+            @if ($canViewInvoices)
+                <a class="btn secondary" href="{{ route('invoices.show', $enrollment->invoice) }}">{{ __('messages.invoice_no') }} {{ $enrollment->invoice->number }}</a>
+            @endif
             @if ($enrollment->invoice->duePaise() > 0)
-                <a class="btn" href="{{ route('payments.create', ['party' => $student->party_id, 'invoice_id' => $enrollment->invoice_id]) }}">{{ __('driving_school.pay_now') }}</a>
-                @if ($student->party->phone)
+                @if ($canRecordPayment)
+                    <a class="btn" href="{{ route('payments.create', ['party' => $student->party_id, 'invoice_id' => $enrollment->invoice_id]) }}">{{ __('driving_school.pay_now') }}</a>
+                @endif
+                @if ($canSendReminder && $student->party->phone)
                     <form method="post" action="{{ route('reminders.store', $student->party) }}" target="_blank" style="display:inline">
                         @csrf
                         <button class="btn wa">{{ __('messages.send_reminder') }} <span class="visually-hidden">{{ __('messages.opens_in_new_window') }}</span></button>
@@ -40,23 +50,34 @@
 <div class="row">
     @foreach (['learner' => __('driving_school.learner_license'), 'permanent' => __('driving_school.permanent_license')] as $kind => $label)
         @php($milestone = $student->licenseMilestones->firstWhere('kind', $kind))
-        <form class="card" method="post" action="{{ route('driving-school.students.license', ['student' => $student, 'kind' => $kind]) }}">
-            @csrf
-            <h3>{{ $label }}</h3>
-            <label for="{{ $kind }}-status">{{ __('driving_school.license_status') }}</label>
-            <select id="{{ $kind }}-status" name="status" required>
-                @foreach (['not_started', 'in_progress', 'completed'] as $status)
-                    <option value="{{ $status }}" @selected(old($kind . '.status', $milestone?->status ?? 'not_started') === $status)>{{ __('driving_school.' . $status) }}</option>
-                @endforeach
-            </select>
-            <div class="row">
-                <div><label for="{{ $kind }}-target">{{ __('driving_school.target_date') }}</label><input id="{{ $kind }}-target" type="date" name="target_on" value="{{ old($kind . '.target_on', $milestone?->target_on?->toDateString()) }}"></div>
-                <div><label for="{{ $kind }}-completed">{{ __('driving_school.completed_on') }}</label><input id="{{ $kind }}-completed" type="date" name="completed_on" value="{{ old($kind . '.completed_on', $milestone?->completed_on?->toDateString()) }}"></div>
-            </div>
-            <label for="{{ $kind }}-reference">{{ __('driving_school.application_reference') }}</label><input id="{{ $kind }}-reference" name="reference" maxlength="100" value="{{ old($kind . '.reference', $milestone?->reference) }}">
-            <label for="{{ $kind }}-notes">{{ __('driving_school.license_notes') }}</label><textarea id="{{ $kind }}-notes" name="notes" rows="2" maxlength="1000">{{ old($kind . '.notes', $milestone?->notes) }}</textarea>
-            <button class="btn">{{ __('messages.save') }}</button>
-        </form>
+        @if ($canOperate)
+            <form class="card" method="post" action="{{ route('driving-school.students.license', ['student' => $student, 'kind' => $kind]) }}">
+                @csrf
+                <h3>{{ $label }}</h3>
+                <label for="{{ $kind }}-status">{{ __('driving_school.license_status') }}</label>
+                <select id="{{ $kind }}-status" name="status" required>
+                    @foreach (['not_started', 'in_progress', 'completed'] as $status)
+                        <option value="{{ $status }}" @selected(old($kind . '.status', $milestone?->status ?? 'not_started') === $status)>{{ __('driving_school.' . $status) }}</option>
+                    @endforeach
+                </select>
+                <div class="row">
+                    <div><label for="{{ $kind }}-target">{{ __('driving_school.target_date') }}</label><input id="{{ $kind }}-target" type="date" name="target_on" value="{{ old($kind . '.target_on', $milestone?->target_on?->toDateString()) }}"></div>
+                    <div><label for="{{ $kind }}-completed">{{ __('driving_school.completed_on') }}</label><input id="{{ $kind }}-completed" type="date" name="completed_on" value="{{ old($kind . '.completed_on', $milestone?->completed_on?->toDateString()) }}"></div>
+                </div>
+                <label for="{{ $kind }}-reference">{{ __('driving_school.application_reference') }}</label><input id="{{ $kind }}-reference" name="reference" maxlength="100" value="{{ old($kind . '.reference', $milestone?->reference) }}">
+                <label for="{{ $kind }}-notes">{{ __('driving_school.license_notes') }}</label><textarea id="{{ $kind }}-notes" name="notes" rows="2" maxlength="1000">{{ old($kind . '.notes', $milestone?->notes) }}</textarea>
+                <button class="btn">{{ __('messages.save') }}</button>
+            </form>
+        @else
+            <section class="card">
+                <h3>{{ $label }}</h3>
+                <p>{{ __('driving_school.license_status') }}: {{ __('driving_school.' . ($milestone?->status ?? 'not_started')) }}</p>
+                @if ($milestone?->target_on)<p>{{ __('driving_school.target_date') }}: {{ $milestone->target_on->format('d/m/Y') }}</p>@endif
+                @if ($milestone?->completed_on)<p>{{ __('driving_school.completed_on') }}: {{ $milestone->completed_on->format('d/m/Y') }}</p>@endif
+                @if ($milestone?->reference)<p>{{ __('driving_school.application_reference') }}: {{ $milestone->reference }}</p>@endif
+                @if ($milestone?->notes)<p>{{ __('driving_school.license_notes') }}: {{ $milestone->notes }}</p>@endif
+            </section>
+        @endif
     @endforeach
 </div>
 

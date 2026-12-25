@@ -47,7 +47,9 @@ final class Permissions
                 'builder.manage' => 'Manage builder module',
                 'photographer.manage' => 'Manage photographer module',
                 'broker.manage' => 'Manage broker module',
-                'driving_school.manage' => 'Manage driving school module',
+                'driving_school.view' => 'View driving school pages',
+                'driving_school.operate' => 'Run driving school students, lessons and attendance',
+                'driving_school.manage' => 'Manage driving school courses, instructors and vehicles',
             ],
             'Platform' => [
                 'platform.dashboard' => 'Platform dashboard',
@@ -81,7 +83,7 @@ final class Permissions
             'owner' => self::tenantModuleKeys(),
             'staff' => array_values(array_diff(
                 self::tenantModuleKeys(),
-                ['settings.manage', 'staff.manage', 'reports.summary']
+                ['settings.manage', 'staff.manage', 'reports.summary', 'driving_school.manage']
             )),
             'accountant' => [
                 'parties.view', 'parties.create', 'parties.edit',
@@ -89,7 +91,7 @@ final class Permissions
                 'payments.view', 'payments.create', 'payments.edit',
                 'reminders.manage', 'pdf.share', 'reports.summary', 'support.use',
             ],
-            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'support.use'],
+            'viewer' => ['parties.view', 'invoices.view', 'payments.view', 'support.use', 'driving_school.view'],
             default => [],
         };
     }

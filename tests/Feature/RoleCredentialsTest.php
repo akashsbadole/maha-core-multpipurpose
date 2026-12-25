@@ -147,6 +147,33 @@ class RoleCredentialsTest extends TestCase
             ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($owner);
         $this->get(route('driving-school.index'))->assertOk();
+        $this->get(route('driving-school.courses.create'))->assertOk();
+    }
+
+    public function test_driving_school_staff_and_viewer_credentials_have_scoped_access(): void
+    {
+        $staff = $this->userByPhone('919000001802');
+
+        $this->postLogin('9000001802', 'DrivingStaff@123')
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($staff);
+        $this->get(route('driving-school.index'))->assertOk();
+        $this->get(route('driving-school.lessons.index'))->assertOk();
+        $this->get(route('driving-school.courses.create'))->assertForbidden();
+        $this->post(route('driving-school.vehicles.store'), ['registration_number' => 'MH01ZZ9999'])
+            ->assertForbidden();
+        $this->assertDatabaseMissing('driving_vehicles', ['registration_number' => 'MH01ZZ9999']);
+
+        $viewer = $this->userByPhone('919000001803');
+
+        $this->postLogin('9000001803', 'DrivingViewer@123')
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($viewer);
+        $this->get(route('driving-school.index'))->assertOk();
+        $this->get(route('driving-school.students.index'))->assertOk();
+        $this->get(route('driving-school.lessons.index'))->assertOk();
+        $this->get(route('driving-school.students.create'))->assertForbidden();
+        $this->post(route('driving-school.students.store'), [])->assertForbidden();
     }
 
     public function test_viewer_cannot_create_a_party(): void

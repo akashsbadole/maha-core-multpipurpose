@@ -102,7 +102,7 @@ class DrivingSchoolSeeder extends Seeder
             ['enrollment' => 1, 'instructor' => 0, 'vehicle' => 1, 'offset' => -12, 'hour' => 14, 'status' => 'completed'],
             ['enrollment' => 2, 'instructor' => 1, 'vehicle' => 0, 'offset' => -9, 'hour' => 11, 'status' => 'completed'],
             ['enrollment' => 3, 'instructor' => 1, 'vehicle' => 1, 'offset' => -6, 'hour' => 16, 'status' => 'completed'],
-            ['enrollment' => 4, 'instructor' => 0, 'vehicle' => 0, 'offset' => -3, 'hour' => 9, 'status' => 'attended'],
+            ['enrollment' => 4, 'instructor' => 0, 'vehicle' => 0, 'offset' => -3, 'hour' => 9, 'status' => 'completed'],
             ['enrollment' => 5, 'instructor' => 1, 'vehicle' => 1, 'offset' => 2, 'hour' => 13, 'status' => 'scheduled'],
         ];
 
@@ -111,7 +111,7 @@ class DrivingSchoolSeeder extends Seeder
             $starts = today()->addDays($def['offset'])->setTime($def['hour'], 0, 0);
             $ends = $starts->copy()->addHour();
 
-            $lessonIds[] = $support->row('driving_lessons', [
+            $lessonId = $support->row('driving_lessons', [
                 'tenant_id' => $tenant->id,
                 'enrollment_id' => $enrollmentIds[$def['enrollment']],
                 'instructor_id' => $instructors[$def['instructor']],
@@ -121,14 +121,17 @@ class DrivingSchoolSeeder extends Seeder
                 'status' => $def['status'],
                 'notes' => 'Demo driving lesson',
             ], 'driving_lesson', "driving-lesson-{$i}");
+            $lessonIds[] = $lessonId;
 
-            $support->row('driving_lesson_attendances', [
-                'tenant_id' => $tenant->id,
-                'lesson_id' => $lessonIds[$i],
-                'status' => $i === 3 ? 'absent' : ($def['status'] === 'completed' ? 'attended' : $def['status']),
-                'marked_by_user_id' => $support->staffUser($tenant)->id,
-                'marked_at' => $starts->toDateTimeString(),
-            ], 'driving_attendance', "driving-attendance-{$i}");
+            if ($def['status'] === 'completed') {
+                $support->row('driving_lesson_attendances', [
+                    'tenant_id' => $tenant->id,
+                    'lesson_id' => $lessonId,
+                    'status' => $i === 3 ? 'absent' : 'attended',
+                    'marked_by_user_id' => $support->staffUser($tenant)->id,
+                    'marked_at' => $starts->toDateTimeString(),
+                ], 'driving_attendance', "driving-attendance-{$i}");
+            }
         }
 
         foreach ([0, 1, 2] as $i) {

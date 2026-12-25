@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession, signShareToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRupees } from "@/lib/money";
+import { voidInvoice, convertToInvoice } from "@/app/invoices/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,22 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
           >
             Back
           </Link>
+          {invoice.status !== "cancelled" && (
+            <form action={voidInvoice} className="inline">
+              <input type="hidden" name="invoiceNumber" value={invoice.invoiceNumber} />
+              <button type="submit" className="rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 shadow-sm hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500">
+                Void
+              </button>
+            </form>
+          )}
+          {invoice.documentType !== "invoice" && (
+            <form action={convertToInvoice} className="inline">
+              <input type="hidden" name="invoiceNumber" value={invoice.invoiceNumber} />
+              <button type="submit" className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                Convert to invoice
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
