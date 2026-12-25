@@ -16,7 +16,7 @@ const lineSchema = z.object({
 const creditNoteSchema = z.object({
   partyId: z.coerce.number().int().positive(),
   originalInvoiceNumber: z.string().min(1, "Reference original invoice"),
-  issueDate: z.string().datetime({ offset: true }).optional(),
+  issueDate: z.string().optional(),
   notes: z.string().optional(),
   lines: z.array(lineSchema).min(1),
 });

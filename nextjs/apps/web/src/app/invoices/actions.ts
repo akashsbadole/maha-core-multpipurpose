@@ -17,8 +17,8 @@ const lineSchema = z.object({
 const createInvoiceSchema = z.object({
   partyId: z.coerce.number().int().positive("Select a customer"),
   documentType: z.enum(["invoice", "quote", "proforma", "credit-note"]).default("invoice"),
-  issueDate: z.string().datetime({ offset: true }).optional(),
-  dueDate: z.string().datetime({ offset: true }).optional(),
+  issueDate: z.string().optional(),
+  dueDate: z.string().optional(),
   notes: z.string().optional(),
   isTaxInclusive: z.boolean().default(false),
   lines: z.array(lineSchema).min(1, "Add at least one line item"),

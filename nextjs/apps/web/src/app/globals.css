@@ -23,7 +23,7 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --background: #0a0a0a;
-        --foreground: #ad5858;
+        --foreground: #1534fd;
         --primary: #ef4444;
         --primary-dark: #dc2626;
         --primary-light: #450a0a;
