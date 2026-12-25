@@ -93,4 +93,5 @@ return [
     'manual_only_note' => 'This records progress only; no application is submitted to an RTO or government system.',
     'gst_compliance_note' => 'Invoice fields and tax presentation are core features. Confirm GST rates, SAC, and treatment with your CA; practitioner review is required before claiming GST compliance.',
     'invoice_not_found' => 'Package invoice not found.',
+    'recent_attendance' => 'Recent attendance',
 ];

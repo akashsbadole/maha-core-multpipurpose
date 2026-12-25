@@ -73,6 +73,39 @@ export async function addBatch(formData: FormData) {
   return { ok: true };
 }
 
+export async function dispenseMedicine(formData: FormData) {
+  const session = await requireSession();
+  const tenantId = session.tenant?.id;
+  if (!tenantId) return { error: "No active tenant" };
+
+  const medicineId = Number(formData.get("medicineId"));
+  const quantity = Number(formData.get("quantity") || 0);
+  if (!medicineId || quantity <= 0) return { error: "Medicine and quantity required" };
+
+  // FEFO: order batches by expiry date ascending, only non-expired with stock
+  const batches = await prisma.medicineBatch.findMany({
+    where: { medicineId, tenantId, quantity: { gt: 0 }, expiryDate: { gte: new Date() } },
+    orderBy: { expiryDate: "asc" },
+  });
+
+  let remaining = quantity;
+  for (const batch of batches) {
+    if (remaining <= 0) break;
+    const deduct = Math.min(batch.quantity, remaining);
+    await prisma.medicineBatch.update({
+      where: { id: batch.id },
+      data: { quantity: batch.quantity - deduct },
+    });
+    remaining -= deduct;
+  }
+
+  if (remaining > 0) {
+    return { error: `Insufficient stock. Short by ${remaining} units.` };
+  }
+
+  return { ok: true };
+}
+
 export async function listMedicines(tenantId: number) {
   return prisma.medicine.findMany({
     where: { tenantId },

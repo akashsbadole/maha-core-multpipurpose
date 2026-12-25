@@ -108,7 +108,7 @@ class User extends Authenticatable
             return in_array($permission, $this->permissions, true);
         }
 
-        return in_array($permission, Permissions::forRole($this->role), true);
+        return in_array($permission, $this->effectivePermissions(), true);
     }
 
     public function hasAnyPermission(string ...$permissions): bool
@@ -133,6 +133,11 @@ class User extends Authenticatable
 
         if (is_array($this->permissions)) {
             return array_values($this->permissions);
+        }
+
+        // Driving-school viewers get a minimal portal: attendance/lessons and support only.
+        if ($this->role === self::ROLE_VIEWER && $this->tenant?->business_type === 'driving_school') {
+            return ['driving_school.view', 'support.use'];
         }
 
         return Permissions::forRole($this->role);

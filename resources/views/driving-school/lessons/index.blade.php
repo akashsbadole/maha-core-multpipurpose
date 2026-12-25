@@ -26,7 +26,7 @@
     @php($lessonCanMark = ($canMarkAttendance[$lesson->id] ?? false))
     <tr>
         <td>{{ $lesson->starts_at->format('d/m/Y H:i') }}</td>
-        <td><a href="{{ route('driving-school.students.show', $lesson->enrollment->student) }}">{{ $lesson->enrollment->student->party->name }}</a></td>
+        <td>@if ($canOperate)<a href="{{ route('driving-school.students.show', $lesson->enrollment->student) }}">{{ $lesson->enrollment->student->party->name }}</a>@else{{ $lesson->enrollment->student->party->name }}@endif</td>
         <td>{{ $lesson->instructor->name }}</td><td>{{ $lesson->vehicle->registration_number }}</td>
         <td>{{ __('driving_school.' . $lesson->status) }}</td>
         <td>

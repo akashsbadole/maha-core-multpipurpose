@@ -157,6 +157,7 @@ class RoleCredentialsTest extends TestCase
         $this->postLogin('9000001802', 'DrivingStaff@123')
             ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($staff);
+        $this->get(route('dashboard'))->assertRedirect(route('driving-school.index'));
         $this->get(route('driving-school.index'))->assertOk();
         $this->get(route('driving-school.lessons.index'))->assertOk();
         $this->get(route('driving-school.courses.create'))->assertForbidden();
@@ -169,10 +170,20 @@ class RoleCredentialsTest extends TestCase
         $this->postLogin('9000001803', 'DrivingViewer@123')
             ->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($viewer);
-        $this->get(route('driving-school.index'))->assertOk();
-        $this->get(route('driving-school.students.index'))->assertOk();
+        $this->get(route('dashboard'))->assertRedirect(route('driving-school.index'));
+        $this->get(route('driving-school.index'))
+            ->assertOk()
+            ->assertSee(__('driving_school.upcoming_lessons'))
+            ->assertSee(route('support.index'), false)
+            ->assertDontSee(route('parties.index'), false)
+            ->assertDontSee(route('invoices.index'), false)
+            ->assertDontSee(route('driving-school.students.index'), false);
         $this->get(route('driving-school.lessons.index'))->assertOk();
+        $this->get(route('driving-school.students.index'))->assertForbidden();
         $this->get(route('driving-school.students.create'))->assertForbidden();
+        $this->get(route('parties.index'))->assertForbidden();
+        $this->get(route('invoices.index'))->assertForbidden();
+        $this->get(route('support.index'))->assertOk();
         $this->post(route('driving-school.students.store'), [])->assertForbidden();
     }
 

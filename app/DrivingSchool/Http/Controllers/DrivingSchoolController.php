@@ -27,19 +27,28 @@ use InvalidArgumentException;
 
 class DrivingSchoolController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $upcomingLessons = Lesson::with(['enrollment.student.party', 'instructor', 'vehicle', 'attendance'])
+            ->where('status', Lesson::STATUS_SCHEDULED)
+            ->where('starts_at', '>=', now())
+            ->orderBy('starts_at')
+            ->limit(12)
+            ->get();
+
+        $recentAttendance = Lesson::with(['enrollment.student.party', 'instructor', 'attendance.markedBy'])
+            ->whereHas('attendance')
+            ->orderByDesc('starts_at')
+            ->limit(10)
+            ->get();
+
         return view('driving-school.dashboard', [
             'studentCount' => Student::count(),
             'activeCourseCount' => Course::active()->count(),
             'activeInstructorCount' => Instructor::active()->count(),
             'activeVehicleCount' => Vehicle::active()->count(),
-            'upcomingLessons' => Lesson::with(['enrollment.student.party', 'instructor', 'vehicle', 'attendance'])
-                ->where('status', Lesson::STATUS_SCHEDULED)
-                ->where('starts_at', '>=', now())
-                ->orderBy('starts_at')
-                ->limit(12)
-                ->get(),
+            'upcomingLessons' => $upcomingLessons,
+            'recentAttendance' => $recentAttendance,
         ]);
     }
 

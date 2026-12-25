@@ -80,6 +80,25 @@ export async function createAppointment(formData: FormData) {
   const patient = await prisma.patient.findFirst({ where: { id: data.patientId, tenantId } });
   if (!patient) return { error: "Patient not found" };
 
+  // Duplicate prevention: check if patient already has a pending appointment today
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const existing = await prisma.clinicAppointment.findFirst({
+    where: {
+      tenantId,
+      patientId: data.patientId,
+      status: "pending",
+      appointmentDate: { gte: today, lt: tomorrow },
+    },
+  });
+
+  if (existing) {
+    return { error: "Patient already has a pending appointment today", tokenNumber: existing.tokenNumber };
+  }
+
   const lastToken = await prisma.clinicAppointment.findFirst({
     where: { tenantId },
     orderBy: { tokenNumber: "desc" },

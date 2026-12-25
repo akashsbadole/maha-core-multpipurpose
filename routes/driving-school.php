@@ -13,13 +13,16 @@ Route::middleware(['auth', 'tenant', EnsureDrivingSchool::class, $readPermission
     ->group(function () use ($operatePermissions) {
         Route::get('/', [DrivingSchoolController::class, 'index'])->name('index');
         Route::get('/lessons', [DrivingSchoolController::class, 'lessons'])->name('lessons.index');
-        Route::get('/students', [DrivingSchoolController::class, 'students'])->name('students.index');
 
         // Day-to-day operations: owner or staff with operate permission.
+        // Student records stay out of the read-only viewer portal.
         Route::middleware($operatePermissions)->group(function () {
+            Route::get('/students', [DrivingSchoolController::class, 'students'])->name('students.index');
             Route::get('/students/create', [DrivingSchoolController::class, 'createStudent'])->name('students.create');
             Route::post('/students', [DrivingSchoolController::class, 'storeStudent'])->name('students.store');
             Route::post('/students/{student}/license/{kind}', [DrivingSchoolController::class, 'saveLicense'])->name('students.license');
+            // Registered after /students/create so "create" is not bound as a student id.
+            Route::get('/students/{student}', [DrivingSchoolController::class, 'showStudent'])->name('students.show');
 
             Route::post('/lessons', [DrivingSchoolController::class, 'storeLesson'])->name('lessons.store');
             Route::post('/lessons/{lesson}/attendance', [DrivingSchoolController::class, 'markAttendance'])->name('lessons.attendance');
@@ -43,7 +46,4 @@ Route::middleware(['auth', 'tenant', EnsureDrivingSchool::class, $readPermission
             Route::post('/vehicles', [DrivingSchoolController::class, 'storeVehicle'])->name('vehicles.store');
             Route::post('/vehicles/{vehicle}/toggle-active', [DrivingSchoolController::class, 'toggleVehicle'])->name('vehicles.toggle');
         });
-
-        // Registered after /students/create so "create" is not bound as a student id.
-        Route::get('/students/{student}', [DrivingSchoolController::class, 'showStudent'])->name('students.show');
     });

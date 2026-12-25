@@ -304,7 +304,7 @@ class SecurityHardeningTest extends TestCase
     // Viewer read-only UI and route gating
     // ---------------------------------------------------------------------
 
-    public function test_viewer_cannot_see_admin_controls_or_open_management_pages(): void
+    public function test_driving_school_viewer_only_sees_lessons_attendance_and_support(): void
     {
         $tenant = $this->makeTenant('driving_school');
         $owner = $this->makeUser($tenant, 'owner');
@@ -321,7 +321,93 @@ class SecurityHardeningTest extends TestCase
             return [$party, $invoice, $payment];
         });
 
-        // Create/edit and admin management pages are blocked for viewer.
+        // Driving-school viewer portal has only module view + support permissions.
+        $this->assertSame(['driving_school.view', 'support.use'], $viewer->effectivePermissions());
+        $this->assertFalse($viewer->hasPermission('parties.view'));
+        $this->assertFalse($viewer->hasPermission('invoices.view'));
+        $this->assertFalse($viewer->hasPermission('payments.view'));
+
+        // Billing, customer, student and admin pages are all blocked for viewer.
+        $forbidden = [
+            route('parties.index'),
+            route('parties.show', $party),
+            route('parties.create'),
+            route('parties.edit', $party),
+            route('invoices.index'),
+            route('invoices.show', $invoice),
+            route('invoices.create'),
+            route('invoices.edit', $invoice),
+            route('payments.index', $party),
+            route('payments.create', $party),
+            route('payments.edit', $payment),
+            route('reminders.index'),
+            route('driving-school.students.index'),
+            route('driving-school.students.create'),
+            route('driving-school.courses.index'),
+            route('driving-school.courses.create'),
+            route('driving-school.instructors.index'),
+            route('driving-school.vehicles.index'),
+        ];
+        foreach ($forbidden as $url) {
+            $this->actingAs($viewer)->get($url)->assertForbidden();
+        }
+
+        // /dashboard sends driving-school viewers to their module portal.
+        $this->actingAs($viewer)->get(route('dashboard'))
+            ->assertRedirect(route('driving-school.index'));
+
+        $this->actingAs($viewer)->get(route('driving-school.index'))
+            ->assertOk()
+            ->assertSee(__('driving_school.upcoming_lessons'))
+            ->assertSee(__('driving_school.attendance'))
+            ->assertSee(route('support.index'), false)
+            ->assertDontSee(route('dashboard'), false)
+            ->assertDontSee(route('parties.index'), false)
+            ->assertDontSee(route('invoices.index'), false)
+            ->assertDontSee(route('invoices.create'), false)
+            ->assertDontSee(route('parties.create'), false)
+            ->assertDontSee(route('payments.index', $party), false)
+            ->assertDontSee(route('reminders.index'), false)
+            ->assertDontSee(route('settings.edit'), false)
+            ->assertDontSee(route('staff.index'), false)
+            ->assertDontSee(route('summary.index'), false)
+            ->assertDontSee(route('driving-school.students.index'), false)
+            ->assertDontSee(route('driving-school.courses.index'), false);
+
+        $this->actingAs($viewer)->get(route('driving-school.lessons.index'))
+            ->assertOk()
+            ->assertSee(__('driving_school.attendance'))
+            ->assertDontSee(route('driving-school.students.index'), false)
+            ->assertDontSee('action="' . route('driving-school.lessons.store') . '"', false)
+            ->assertDontSee(route('driving-school.students.create'), false);
+
+        $this->actingAs($viewer)->get(route('support.index'))->assertOk();
+
+        // Owner still sees the admin navigation and action controls.
+        $this->actingAs($owner)->get(route('parties.show', $party))
+            ->assertOk()
+            ->assertSee(route('invoices.create'), false)
+            ->assertSee(route('payments.create', $party), false)
+            ->assertSee(route('parties.edit', $party), false);
+    }
+
+    public function test_retail_viewer_sees_read_only_billing_pages_without_admin_controls(): void
+    {
+        $tenant = $this->makeTenant('retail');
+        $owner = $this->makeUser($tenant, 'owner');
+        $viewer = $this->makeUser($tenant, 'viewer');
+
+        [$party, $invoice, $payment] = app(TenantContext::class)->run($tenant, function () {
+            $party = $this->makeParty('Retail Customer', '9822012392');
+            $invoice = $this->makeInvoice($party);
+            $payment = app(PaymentService::class)->record($party, 10000, [
+                'method' => 'cash',
+                'paid_on' => today()->toDateString(),
+            ]);
+
+            return [$party, $invoice, $payment];
+        });
+
         $forbidden = [
             route('parties.create'),
             route('parties.edit', $party),
@@ -330,10 +416,6 @@ class SecurityHardeningTest extends TestCase
             route('payments.create', $party),
             route('payments.edit', $payment),
             route('reminders.index'),
-            route('driving-school.courses.index'),
-            route('driving-school.courses.create'),
-            route('driving-school.instructors.index'),
-            route('driving-school.vehicles.index'),
         ];
         foreach ($forbidden as $url) {
             $this->actingAs($viewer)->get($url)->assertForbidden();
@@ -347,8 +429,7 @@ class SecurityHardeningTest extends TestCase
             ->assertDontSee(route('reminders.index'), false)
             ->assertDontSee(route('settings.edit'), false)
             ->assertDontSee(route('staff.index'), false)
-            ->assertDontSee(route('summary.index'), false)
-            ->assertDontSee(route('driving-school.courses.index'), false);
+            ->assertDontSee(route('summary.index'), false);
 
         $this->actingAs($viewer)->get(route('parties.index'))
             ->assertOk()

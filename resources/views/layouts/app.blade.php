@@ -19,10 +19,15 @@
     $brandName = $tenant->name ?? config('app.name');
     $locale = app()->getLocale();
     $nextLocale = ['en' => 'mr', 'mr' => 'hi', 'hi' => 'en'][$locale] ?? 'mr';
+    $currentUser = auth()->user();
+    $homeIsDrivingSchool = $currentUser !== null
+        && ($tenant->business_type ?? null) === 'driving_school'
+        && in_array($currentUser->role, [\App\Models\User::ROLE_STAFF, \App\Models\User::ROLE_VIEWER], true);
+    $homeUrl = $homeIsDrivingSchool ? route('driving-school.index') : route('dashboard');
 @endphp
 <div class="app-shell" x-data="{ side: false }">
     <aside class="app-sidebar" :class="side && 'is-open'">
-      <a href="/dashboard">
+      <a href="{{ $homeUrl }}">
         <span class="brand-block">
             <span class="brand-mark" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $brandName), 0, 1)) }}</span>
             <span class="brand-stack">
@@ -34,7 +39,7 @@
         </span>
     </a>
         <nav class="app-side-nav" aria-label="{{ __('messages.primary_nav') }}">
-            <a class="app-side-link" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+            <a class="app-side-link" href="{{ $homeUrl }}" @if (($homeIsDrivingSchool && request()->routeIs('driving-school.index')) || (! $homeIsDrivingSchool && request()->routeIs('dashboard'))) aria-current="page" @endif>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                 <span>{{ __('messages.nav_dashboard') }}</span>
             </a>
@@ -109,7 +114,9 @@
             @if (($tenant->business_type ?? null) === 'driving_school' && auth()->user()?->hasAnyPermission('driving_school.view', 'driving_school.operate', 'driving_school.manage'))
                 <p class="app-side-label">{{ __('messages.type_' . $tenant->business_type) }}</p>
                 <a class="app-side-link" href="{{ route('driving-school.index') }}" @if (request()->routeIs('driving-school.index')) aria-current="page" @endif><strong>{{ __('driving_school.dashboard') }}</strong></a>
+                @if (auth()->user()?->hasAnyPermission('driving_school.operate', 'driving_school.manage'))
                 <a class="app-side-link" href="{{ route('driving-school.students.index') }}" @if (request()->routeIs('driving-school.students.*')) aria-current="page" @endif>{{ __('driving_school.students') }}</a>
+                @endif
                 @if (auth()->user()?->hasPermission('driving_school.manage'))
                 <a class="app-side-link" href="{{ route('driving-school.courses.index') }}" @if (request()->routeIs('driving-school.courses.*')) aria-current="page" @endif>{{ __('driving_school.courses') }}</a>
                 @endif

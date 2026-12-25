@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import nodemailer from "nodemailer";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -20,7 +21,36 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, channel: "whatsapp", clickToChatUrl: url });
   }
 
-  // email channel - log for now (SMTP integration requires nodemailer)
-  console.log(`[EMAIL] to=${to} subject=${subject} body=${messageBody}`);
-  return NextResponse.json({ ok: true, channel: "email", queued: true, note: "Email queued (SMTP not configured)" });
+  // email channel
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = Number(process.env.SMTP_PORT || 587);
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const smtpFrom = process.env.SMTP_FROM || smtpUser;
+
+  if (!smtpHost || !smtpUser || !smtpPass) {
+    console.log(`[EMAIL] to=${to} subject=${subject} body=${messageBody}`);
+    return NextResponse.json({ ok: true, channel: "email", queued: true, note: "SMTP not configured; logged" });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+
+    await transporter.sendMail({
+      from: smtpFrom,
+      to,
+      subject: subject || "Notification",
+      text: messageBody || "",
+    });
+
+    return NextResponse.json({ ok: true, channel: "email", sent: true });
+  } catch (err) {
+    console.error("Email send failed:", err);
+    return NextResponse.json({ ok: false, channel: "email", error: (err as Error).message }, { status: 500 });
+  }
 }
