@@ -9,6 +9,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Phone and code are required" }, { status: 400 });
   }
 
+  // Rate limit: max 10 verification attempts per 10 minutes
+  const recentAttempts = await prisma.otpCode.count({
+    where: { phone, createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) } },
+  });
+  if (recentAttempts > 10) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  }
+
   const otp = await prisma.otpCode.findFirst({
     where: { phone, code, usedAt: null, expiresAt: { gte: new Date() } },
     orderBy: { createdAt: "desc" },

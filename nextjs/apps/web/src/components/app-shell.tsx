@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-3 py-4 border-t border-zinc-200">
           <form action={logout} className="flex w-full items-center gap-2">
             <button type="submit" className="flex-1 rounded border border-zinc-300 bg-background px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500">
-              Sign out
+              {t(locale, "signOut")}
             </button>
           </form>
         </div>

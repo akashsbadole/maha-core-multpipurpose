@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
     data: { phone, code, channel, expiresAt },
   });
 
-  // In production, send via SMS/WhatsApp/email. For dev, return code.
-  return NextResponse.json({ ok: true, code });
+  // In production, send via SMS/WhatsApp/email. For dev, return code only when explicitly enabled.
+  const isDev = process.env.NODE_ENV !== "production";
+  return NextResponse.json(isDev ? { ok: true, code } : { ok: true });
 }

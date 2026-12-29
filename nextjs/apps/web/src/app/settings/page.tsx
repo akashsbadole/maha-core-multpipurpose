@@ -91,8 +91,8 @@ export default function SettingsPage() {
     <AppShell>
       <div className="max-w-2xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-foreground">Settings</h1>
-          <p className="text-sm text-foreground/70">Tenant profile, GST, banking and invoice theme</p>
+          <h1 className="text-2xl font-semibold text-foreground">{t(locale, "settings")}</h1>
+          <p className="text-sm text-foreground/70">{t(locale, "tenantProfileDesc")}</p>
         </div>
 
         {state?.error && (
@@ -100,15 +100,15 @@ export default function SettingsPage() {
         )}
         {state?.ok && (
           <div className="rounded-md bg-green-50 p-3 text-sm text-green-700 border border-green-100 mb-4">
-            Settings saved.
+            {t(locale, "settingsSaved")}
           </div>
         )}
 
         <div className="rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Tenant profile</h2>
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">{t(locale, "tenantProfile")}</h2>
           <form action={formAction} className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Business name</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "businessName")}</label>
               <input
                 name="name"
                 value={name}
@@ -118,7 +118,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Business type</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "businessType")}</label>
               <input
                 name="businessType"
                 value={businessType}
@@ -128,7 +128,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Phone</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "phone")}</label>
               <input
                 name="phone"
                 type="tel"
@@ -138,7 +138,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">GSTIN</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "gstin")}</label>
               <input
                 name="gstin"
                 value={gstin}
@@ -147,7 +147,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="col-span-4">
-              <label className="block text-sm font-medium text-foreground mb-1">Address</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "address")}</label>
               <input
                 name="address"
                 value={address}
@@ -156,7 +156,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="col-span-4">
-              <label className="block text-sm font-medium text-foreground mb-1">Bank details</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "bankDetails")}</label>
               <input
                 name="bankDetails"
                 value={bankDetails}
@@ -165,7 +165,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">UPI ID</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "upiId")}</label>
               <input
                 name="upiId"
                 value={upiId}
@@ -174,7 +174,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Invoice prefix</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(locale, "invoicePrefix")}</label>
               <input
                 name="invoicePrefix"
                 value={invoicePrefix}
@@ -189,30 +189,30 @@ export default function SettingsPage() {
                 disabled={isPending}
                 className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
               >
-                {isPending ? "Saving..." : "Save settings"}
+                {isPending ? t(locale, "saving") : t(locale, "saveSettings")}
               </button>
             </div>
           </form>
         </div>
 
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Plan & status</h2>
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">{t(locale, "plan")} &amp; {t(locale, "status")}</h2>
           {loading ? (
-            <span className="text-xs text-zinc-500">Loading...</span>
+            <span className="text-xs text-zinc-500">{t(locale, "loading")}</span>
           ) : settings ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
               <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Plan</p>
+                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">{t(locale, "plan")}</p>
                 <p className="font-medium">{String(settings.plan ?? "—")}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Status</p>
+                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">{t(locale, "status")}</p>
                 <p className={`font-medium ${settings.isActive ? "text-green-600" : "text-red-600"}`}>
-                  {settings.isActive ? "Active" : "Inactive"}
+                  {settings.isActive ? t(locale, "active") : t(locale, "inactive")}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Trial ends</p>
+                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">{t(locale, "trialEnds")}</p>
                 <p className="font-medium">{settings.trialEndsAt ? new Date(settings.trialEndsAt as string | number | Date).toLocaleDateString("en-IN") : "—"}</p>
               </div>
             </div>
@@ -222,13 +222,13 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Navigation</h2>
-          <p className="text-sm text-zinc-600 mb-3">Use the sidebar to switch between Dashboard, Invoices, Customers, Items, Payments, Credit Notes, Settings and Audit Log.</p>
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">{t(locale, "navigation")}</h2>
+          <p className="text-sm text-zinc-600 mb-3">{t(locale, "planDesc")}</p>
           <Link
             href="/audit"
             className="text-sm font-medium text-red-600 hover:text-red-700 focus:underline"
           >
-            View audit log →
+            {t(locale, "viewAuditLog")} →
           </Link>
         </div>
 
@@ -237,25 +237,25 @@ export default function SettingsPage() {
             {t(locale, "twoFactorAuth")}
           </h2>
           {twoFaLoading ? (
-            <span className="text-xs text-zinc-500">Loading...</span>
+            <span className="text-xs text-zinc-500">{t(locale, "loading")}</span>
           ) : twoFactorEnabled ? (
             <>
-              <p className="text-sm text-foreground/70 mb-3">Two-factor authentication is active.</p>
+              <p className="text-sm text-foreground/70 mb-3">{t(locale, "twoFactorActive")}</p>
               <button
                 onClick={handleDisable2fa}
                 className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
               >
-                Disable 2FA
+                {t(locale, "disable2fa")}
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm text-foreground/70 mb-3">Secure your account with a one-time code from your authenticator app.</p>
+              <p className="text-sm text-foreground/70 mb-3">{t(locale, "twoFactorSecure")}</p>
               <Link
                 href="/2fa/setup"
                 className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:underline"
               >
-                Enable 2FA
+                {t(locale, "enable2fa")}
               </Link>
             </>
           )}
