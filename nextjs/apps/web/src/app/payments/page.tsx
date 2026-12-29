@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useEffect } from "react";
 import Link from "next/link";
-import { recordPayment } from "./actions";
+import { recordPayment, deletePayment, updatePayment } from "./actions";
 import { AppShell } from "@/components/app-shell";
 import { formatRupees } from "@/lib/money";
 
@@ -19,7 +19,8 @@ export default function PaymentsPage() {
     (recordPayment as unknown as (prev: FormState | null, formData: FormData) => Promise<FormState>),
     initialState,
   );
-  const [payments, setPayments] = useState<Array<{ id: number; party: { name: string } | null; invoice: { invoiceNumber: string } | null; amountPaise: number; method: string; paidAt: string; notes: string | null }>>([]);
+  const s = state as FormState | null;
+  const [payments, setPayments] = useState<Array<{ id: number; party: { name: string; id: number } | null; invoice: { invoiceNumber: string; id: number } | null; amountPaise: number; method: string; paidAt: string; notes: string | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [partyId, setPartyId] = useState("");
   const [invoiceId, setInvoiceId] = useState("");
@@ -27,6 +28,18 @@ export default function PaymentsPage() {
   const [method, setMethod] = useState("cash");
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editAmount, setEditAmount] = useState("");
+  const [editMethod, setEditMethod] = useState("cash");
+  const [editNotes, setEditNotes] = useState("");
+
+  const deletePaymentAction = async (formData: FormData): Promise<void> => {
+    await deletePayment(formData);
+  };
+
+  const updatePaymentAction = async (formData: FormData): Promise<void> => {
+    await updatePayment(formData);
+  };
 
   const load = async () => {
     try {
@@ -79,12 +92,13 @@ export default function PaymentsPage() {
                   <th className="px-4 py-3 text-left">Invoice</th>
                   <th className="px-4 py-3 text-right">Amount</th>
                   <th className="px-4 py-3 text-left">Method</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {loading || payments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
+                    <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
                       {loading ? "Loading..." : "No payments yet."}
                     </td>
                   </tr>
@@ -100,6 +114,80 @@ export default function PaymentsPage() {
                           {p.method}
                         </span>
                       </td>
+                      <td className="px-4 py-3 text-right space-x-1">
+                        {editingId === p.id ? (
+                          <form action={updatePaymentAction} className="flex items-center gap-1">
+                            <input type="hidden" name="id" value={String(p.id)} />
+                            <input
+                              name="partyId"
+                              type="hidden"
+                              value={String(p.party?.id ?? "")}
+                            />
+                            <input
+                              name="invoiceId"
+                              type="hidden"
+                              value={p.invoice?.id ? String(p.invoice.id) : ""}
+                            />
+                            <input
+                              name="amountPaise"
+                              type="number"
+                              step="0.01"
+                              value={editAmount}
+                              onChange={(e) => setEditAmount(e.target.value)}
+                              className="w-24 rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                            />
+                            <select
+                              name="method"
+                              value={editMethod}
+                              onChange={(e) => setEditMethod(e.target.value)}
+                              className="rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                            >
+                              <option value="cash">Cash</option>
+                              <option value="upi">UPI</option>
+                              <option value="bank">Bank</option>
+                              <option value="card">Card</option>
+                              <option value="other">Other</option>
+                            </select>
+                            <button
+                              type="submit"
+                              disabled={isPending}
+                              className="rounded bg-red-600 px-2 py-1 text-xs text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="rounded border border-zinc-300 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 focus:outline-none"
+                            >
+                              Cancel
+                            </button>
+                          </form>
+                        ) : (
+                          <>
+                            <form action={deletePaymentAction} onSubmit={(e) => e.preventDefault()} className="inline">
+                              <input type="hidden" name="id" value={String(p.id)} />
+                              <button
+                                formAction={deletePaymentAction}
+                                className="rounded border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100 focus:outline-none"
+                              >
+                                Delete
+                              </button>
+                            </form>
+                            <button
+                              onClick={() => {
+                                setEditingId(p.id);
+                                setEditAmount(String(p.amountPaise / 100));
+                                setEditMethod(p.method);
+                                setEditNotes(p.notes ?? "");
+                              }}
+                              className="rounded border border-zinc-300 bg-background px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 focus:outline-none"
+                            >
+                              Edit
+                            </button>
+                          </>
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -110,12 +198,12 @@ export default function PaymentsPage() {
 
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Record payment</h2>
-          {state?.error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{state.error}</div>
+          {s?.error && (
+            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{s.error}</div>
           )}
-          {state?.fieldErrors && (
+          {s?.fieldErrors && (
             <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
-              {Object.entries(state.fieldErrors).map(([field, messages]) => (
+              {Object.entries(s.fieldErrors).map(([field, messages]) => (
                 <li key={field}>
                   {field}: {Array.isArray(messages) ? messages.join(", ") : messages}
                 </li>

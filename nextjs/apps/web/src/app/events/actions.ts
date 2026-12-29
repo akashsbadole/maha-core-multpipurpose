@@ -5,11 +5,29 @@ import { redirect } from "next/navigation";
 export async function createEvent(formData: FormData) {
   const session = await requireSession();
   if (!session.tenant?.id) redirect("/login");
+  const tenantId = session.tenant.id;
+
+  const date = new Date(String(formData.get("date") || new Date().toISOString()));
+  const slot = String(formData.get("slot") || "").trim() || null;
+  const capacity = Number(formData.get("capacity") || 0);
+
+  // Slot conflict prevention: same date + same slot already exists
+  if (slot) {
+    const existing = await prisma.event.findFirst({
+      where: { tenantId, date, slot },
+    });
+    if (existing) {
+      throw new Error("Slot already booked for this date and time");
+    }
+  }
+
   await prisma.event.create({
     data: {
-      tenantId: session.tenant.id,
+      tenantId,
       title: String(formData.get("title") || ""),
-      date: new Date(String(formData.get("date") || new Date().toISOString())),
+      date,
+      slot,
+      capacity,
       location: String(formData.get("location") || "") || null,
     },
   });

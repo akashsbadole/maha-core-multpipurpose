@@ -70,6 +70,7 @@ model Tenant {
   milkRecords             MilkRecord[]
   vehicles                Vehicle[]
   trips                   Trip[]
+  rateCharts              RateChart[]
   drivers                 Driver[]
   projects                Project[]
   materials               Material[]
@@ -514,6 +515,7 @@ model Enrollment {
   tenantId    Int
   studentId   Int
   courseId    Int
+  feePaidPaise Int    @default(0)
   status      String   @default("active")
   startDate   DateTime?
   endDate     DateTime?
@@ -565,6 +567,8 @@ model GymSubscription {
   startDate   DateTime
   endDate     DateTime
   status      String   @default("active")
+  freezeStart DateTime?
+  freezeEnd   DateTime?
   createdAt   DateTime @default(now())
 
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -608,6 +612,8 @@ model TailorOrder {
   tenantId    Int
   customerId  Int
   description String
+  quantity    Int      @default(1)
+  pieceRatePaise Int   @default(0)
   status      String   @default("pending")
   totalPaise  Int      @default(0)
   dueDate     DateTime?
@@ -683,6 +689,8 @@ model Event {
   tenantId    Int
   title       String
   date        DateTime
+  slot        String?    // e.g. "10:00-11:00"
+  capacity    Int        @default(0)
   location    String?
   createdAt   DateTime @default(now())
 
@@ -796,6 +804,7 @@ model MilkRecord {
   tenantId    Int
   cattleId    Int
   quantityMl      Int      @default(0)
+  ratePaise   Int      @default(0)
   recordedAt  DateTime
   createdAt   DateTime @default(now())
 
@@ -834,6 +843,7 @@ model Driver {
 model Trip {
   id          Int      @id @default(autoincrement())
   tenantId    Int
+  lrNumber    String?
   vehicleId   Int
   driverId    Int?
   startAt     DateTime?
@@ -846,6 +856,21 @@ model Trip {
   driver      Driver?  @relation(fields: [driverId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status])
+}
+
+model RateChart {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  ratePerLiterPaise Int
+  fatPercent    Decimal?
+  snfPercent    Decimal?
+  createdAt   DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, effectiveFrom])
 }
 
 model Project {

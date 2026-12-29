@@ -15,3 +15,26 @@ export async function createTailorCustomer(formData: FormData) {
   });
   redirect("/tailor");
 }
+
+export async function createTailorOrder(formData: FormData) {
+  const session = await requireSession();
+  if (!session.tenant?.id) redirect("/login");
+  const tenantId = session.tenant.id;
+
+  const quantity = Number(formData.get("quantity") || 1);
+  const pieceRatePaise = Math.round(Number(formData.get("pieceRate") || 0) * 100);
+  const totalPaise = quantity * pieceRatePaise;
+
+  await prisma.tailorOrder.create({
+    data: {
+      tenantId,
+      customerId: Number(formData.get("customerId")),
+      description: String(formData.get("description") || ""),
+      quantity,
+      pieceRatePaise,
+      totalPaise,
+      dueDate: formData.get("dueDate") ? new Date(String(formData.get("dueDate"))) : null,
+    },
+  });
+  redirect("/tailor");
+}

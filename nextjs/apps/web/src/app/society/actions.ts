@@ -19,3 +19,31 @@ export async function createSocietyMaintenance(formData: FormData) {
   });
   redirect("/society");
 }
+
+export async function generateMonthlyCharges(formData: FormData) {
+  const session = await requireSession();
+  if (!session.tenant?.id) redirect("/login");
+  const tenantId = session.tenant.id;
+
+  const month = String(formData.get("month") || "");
+  const defaultAmount = Math.round(Number(formData.get("defaultAmount") || 0) * 100);
+
+  if (!month || !defaultAmount) {
+    return { error: "Month and default amount are required" };
+  }
+
+  const members = await prisma.societyMember.findMany({ where: { tenantId } });
+
+  for (const member of members) {
+    const existing = await prisma.societyMaintenance.findFirst({
+      where: { tenantId, memberId: member.id, month },
+    });
+    if (!existing) {
+      await prisma.societyMaintenance.create({
+        data: { tenantId, memberId: member.id, amountPaise: defaultAmount, month },
+      });
+    }
+  }
+
+  redirect("/society");
+}

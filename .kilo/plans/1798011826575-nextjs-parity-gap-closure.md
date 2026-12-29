@@ -63,10 +63,11 @@ GST API/e-invoice/e-way bill, payment gateway, RERA flat sales, barcode scanning
 - Phase B — Core Billing Depth: invoice edit/update/void/convert, credit notes full CRUD, payments full CRUD (record/update/delete), reminders list, recurring invoices (create/toggle), items/parties CSV import via migration ETL
 - Phase C — Reports/Staff/Settings: summary, outstanding receivables, sales, party ledger, staff management (CRUD + delete/update), support tickets, audit log, settings page
 - Phase D — Catalogue: catalogue entry management API + admin page
-- Phase E — Delivery & Scheduling: recurring invoices cron endpoint, reminders cron endpoint, signed invoice share link, statement/receipt share routes with PDF generation, file uploads API, delivery API (email/WhatsApp click-to-chat)
-- Phase F — Vertical modules: all 16 verticals have pages, actions, API routes, Prisma models (pharmacy FEFO, clinic tokens, dairy, coaching, gym, events, retail, transport, tailor, salon, agri, builder, photographer, broker, driving school, society)
+- Phase E — Delivery & Scheduling: recurring invoices cron endpoint, reminders cron endpoint, signed invoice share link, statement/receipt share routes with PDF generation, file uploads API, delivery API (email/WhatsApp click-to-chat) with nodemailer SMTP
+- Phase F — Vertical modules: all 16 verticals with pages, actions, API routes, Prisma models
+- Vertical edge cases implemented: pharmacy FEFO dispense, clinic duplicate prevention, dairy rate chart effective dates + milk rate lookup, coaching pro-rata fee, gym freeze/unfreeze, events slot conflict prevention, transport gap-free LR numbering, society monthly bulk charges, tailor piece-rate orders
 - Earlier completed: PDF parity, migration ETL tooling, i18n, OTP/MFA scaffold, red theme
 
 ## Remaining
-- Email SMTP integration (nodemailer) for actual email delivery
-- Deep vertical business logic edge cases (FEFO expiry enforcement, clinic duplicate prevention, dairy rate chart effective dates, etc.)
+- E2E tests for each completed flow
+- Financial reconciliation (totals, balances, sequences) for migrated data

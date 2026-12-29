@@ -19,3 +19,35 @@ export async function createDriver(formData: FormData) {
   });
   redirect("/transport");
 }
+
+export async function createTrip(formData: FormData) {
+  const session = await requireSession();
+  if (!session.tenant?.id) redirect("/login");
+  const tenantId = session.tenant.id;
+
+  // Gap-free LR numbering: find max existing lrNumber and increment
+  const lastTrip = await prisma.trip.findFirst({
+    where: { tenantId, lrNumber: { not: null } },
+    orderBy: { id: "desc" },
+    select: { lrNumber: true },
+  });
+
+  let nextNum = 1;
+  if (lastTrip?.lrNumber) {
+    const match = lastTrip.lrNumber.match(/(\d+)$/);
+    if (match) nextNum = Number(match[1]) + 1;
+  }
+  const lrNumber = `LR-${String(nextNum).padStart(4, "0")}`;
+
+  await prisma.trip.create({
+    data: {
+      tenantId,
+      lrNumber,
+      vehicleId: Number(formData.get("vehicleId")),
+      driverId: formData.get("driverId") ? Number(formData.get("driverId")) : null,
+      startAt: formData.get("startAt") ? new Date(String(formData.get("startAt"))) : null,
+      status: "planned",
+    },
+  });
+  redirect("/transport");
+}

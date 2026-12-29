@@ -31,3 +31,41 @@ export async function createGymPlan(formData: FormData) {
   });
   redirect("/gym");
 }
+
+export async function freezeSubscription(formData: FormData) {
+  const session = await requireSession();
+  if (!session.tenant?.id) redirect("/login");
+
+  const subscriptionId = Number(formData.get("subscriptionId"));
+  const freezeStart = String(formData.get("freezeStart"));
+  const freezeEnd = String(formData.get("freezeEnd"));
+
+  if (!subscriptionId || !freezeStart || !freezeEnd) {
+    return { error: "Subscription ID, freeze start and end dates are required" };
+  }
+
+  await prisma.gymSubscription.update({
+    where: { id: subscriptionId },
+    data: {
+      freezeStart: new Date(freezeStart),
+      freezeEnd: new Date(freezeEnd),
+    },
+  });
+  redirect("/gym");
+}
+
+export async function unfreezeSubscription(formData: FormData) {
+  const session = await requireSession();
+  if (!session.tenant?.id) redirect("/login");
+
+  const subscriptionId = Number(formData.get("subscriptionId"));
+
+  await prisma.gymSubscription.update({
+    where: { id: subscriptionId },
+    data: {
+      freezeStart: null,
+      freezeEnd: null,
+    },
+  });
+  redirect("/gym");
+}
