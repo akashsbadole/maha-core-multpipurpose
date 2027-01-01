@@ -60,7 +60,7 @@ export default function ItemsPage() {
           </div>
           <Link
             href="/items/new"
-            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Add item
           </Link>
@@ -72,7 +72,7 @@ export default function ItemsPage() {
             placeholder="Search items..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -142,10 +142,10 @@ export default function ItemsPage() {
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Add item</h2>
           {state?.error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{state.error}</div>
+            <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{state.error}</div>
           )}
           {state?.fieldErrors && (
-            <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
+            <ul className="text-sm text-indigo-600 list-disc list-inside space-y-1">
               {Object.entries(state.fieldErrors).map(([field, messages]) => (
                 <li key={field}>
                   {field}: {Array.isArray(messages) ? messages.join(", ") : messages}
@@ -161,7 +161,7 @@ export default function ItemsPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -170,7 +170,7 @@ export default function ItemsPage() {
                 name="hsnSac"
                 value={hsnSac}
                 onChange={(e) => setHsnSac(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -179,7 +179,7 @@ export default function ItemsPage() {
                 name="unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export default function ItemsPage() {
                 step="0.01"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -203,13 +203,13 @@ export default function ItemsPage() {
                 max="100"
                 value={tax}
                 onChange={(e) => setTax(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <button
               type="submit"
               disabled={isPending || !name}
-              className="col-span-4 sm:col-span-2 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="col-span-4 sm:col-span-2 rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {isPending ? "Adding..." : "Add item"}
             </button>

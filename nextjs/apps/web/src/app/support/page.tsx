@@ -102,10 +102,10 @@ export default function SupportPage() {
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Open a ticket</h2>
           {state?.error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{state.error}</div>
+            <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{state.error}</div>
           )}
           {state?.fieldErrors && (
-            <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
+            <ul className="text-sm text-indigo-600 list-disc list-inside space-y-1">
               {Object.entries(state.fieldErrors).map(([field, messages]) => (
                 <li key={field}>
                   {field}: {Array.isArray(messages) ? messages.join(", ") : messages}
@@ -121,7 +121,7 @@ export default function SupportPage() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -130,7 +130,7 @@ export default function SupportPage() {
                 name="priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="low">Low</option>
                 <option value="normal">Normal</option>
@@ -146,13 +146,13 @@ export default function SupportPage() {
                 onChange={(e) => setBody(e.target.value)}
                 rows={3}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <button
               type="submit"
               disabled={isPending || !subject || !body}
-              className="col-span-4 sm:col-span-2 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="col-span-4 sm:col-span-2 rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {isPending ? "Submitting..." : "Submit ticket"}
             </button>

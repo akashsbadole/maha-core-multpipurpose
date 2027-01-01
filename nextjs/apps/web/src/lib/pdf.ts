@@ -29,7 +29,7 @@ function statusBadge(status: string): string {
     issued: "background:#dcfce7;color:#166534;border:1px solid #86efac",
     paid: "background:#bfdbfe;color:#1d4ed8;border:1px solid #93c5fd",
     draft: "background:#fef3c7;color:#92400e;border:1px solid #fcd34d",
-    cancelled: "background:#fee2e2;color:#991b1b;border:1px solid #fca5a5",
+    cancelled: "background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe",
   };
   return `<span style="font-size:7pt;padding:2px 6px;border-radius:8px;${styles[status] || styles.issued}">${status}</span>`;
 }

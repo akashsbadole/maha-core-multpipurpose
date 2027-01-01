@@ -68,7 +68,7 @@ export default function PaymentsPage() {
           </div>
           <Link
             href="/payments/new"
-            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Record payment
           </Link>
@@ -134,13 +134,13 @@ export default function PaymentsPage() {
                               step="0.01"
                               value={editAmount}
                               onChange={(e) => setEditAmount(e.target.value)}
-                              className="w-24 rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                              className="w-24 rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                             <select
                               name="method"
                               value={editMethod}
                               onChange={(e) => setEditMethod(e.target.value)}
-                              className="rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                              className="rounded border border-zinc-300 bg-background px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                               <option value="cash">Cash</option>
                               <option value="upi">UPI</option>
@@ -151,7 +151,7 @@ export default function PaymentsPage() {
                             <button
                               type="submit"
                               disabled={isPending}
-                              className="rounded bg-red-600 px-2 py-1 text-xs text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none"
+                              className="rounded bg-indigo-600 px-2 py-1 text-xs text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none"
                             >
                               Save
                             </button>
@@ -169,7 +169,7 @@ export default function PaymentsPage() {
                               <input type="hidden" name="id" value={String(p.id)} />
                               <button
                                 formAction={deletePaymentAction}
-                                className="rounded border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100 focus:outline-none"
+                                className="rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs text-indigo-700 hover:bg-indigo-100 focus:outline-none"
                               >
                                 Delete
                               </button>
@@ -199,10 +199,10 @@ export default function PaymentsPage() {
         <div className="mt-6 rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Record payment</h2>
           {s?.error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{s.error}</div>
+            <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{s.error}</div>
           )}
           {s?.fieldErrors && (
-            <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
+            <ul className="text-sm text-indigo-600 list-disc list-inside space-y-1">
               {Object.entries(s.fieldErrors).map(([field, messages]) => (
                 <li key={field}>
                   {field}: {Array.isArray(messages) ? messages.join(", ") : messages}
@@ -218,7 +218,7 @@ export default function PaymentsPage() {
                 value={partyId}
                 onChange={(e) => setPartyId(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="Customer ID"
               />
             </div>
@@ -228,7 +228,7 @@ export default function PaymentsPage() {
                 name="invoiceId"
                 value={invoiceId}
                 onChange={(e) => setInvoiceId(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="Invoice ID"
               />
             </div>
@@ -241,7 +241,7 @@ export default function PaymentsPage() {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 required
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -250,7 +250,7 @@ export default function PaymentsPage() {
                 name="method"
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="cash">Cash</option>
                 <option value="upi">UPI</option>
@@ -266,7 +266,7 @@ export default function PaymentsPage() {
                 type="datetime-local"
                 value={paidAt}
                 onChange={(e) => setPaidAt(e.target.value)}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div className="col-span-4 sm:col-span-4">
@@ -276,13 +276,13 @@ export default function PaymentsPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
-                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <button
               type="submit"
               disabled={isPending || !partyId || !amount}
-              className="col-span-4 sm:col-span-2 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="col-span-4 sm:col-span-2 rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {isPending ? "Recording..." : "Record payment"}
             </button>

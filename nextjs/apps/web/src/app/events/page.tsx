@@ -18,7 +18,7 @@ export default async function EventsPage() {
           <input name="title" placeholder="Event Title" className="border rounded p-2" required />
           <input type="datetime-local" name="date" className="border rounded p-2" required />
           <input name="location" placeholder="Location" className="border rounded p-2" />
-          <button className="bg-red-600 text-white px-4 py-2 rounded">Add Event</button>
+          <button className="bg-indigo-600 text-white px-4 py-2 rounded">Add Event</button>
         </form>
         <div className="border rounded p-4">
           <h2 className="font-semibold mb-2">Events ({events.length})</h2>

@@ -48,7 +48,7 @@ export default async function PartyLedgerPage() {
         </div>
         <div className="rounded border border-zinc-200 bg-white p-4 shadow-sm">
           <div className="text-sm text-zinc-500">Outstanding</div>
-          <div className="text-2xl font-semibold text-red-700">{formatRupees(grandBalance)}</div>
+          <div className="text-2xl font-semibold text-indigo-700">{formatRupees(grandBalance)}</div>
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export default async function PartyLedgerPage() {
                     <td className="px-4 py-3">{r.phone || "—"}</td>
                     <td className="px-4 py-3 text-right">{formatRupees(r.totalPaise)}</td>
                     <td className="px-4 py-3 text-right">{formatRupees(r.paidPaise)}</td>
-                    <td className="px-4 py-3 text-right font-medium text-red-600">{formatRupees(r.balancePaise)}</td>
+                    <td className="px-4 py-3 text-right font-medium text-indigo-600">{formatRupees(r.balancePaise)}</td>
                   </tr>
                 ))
               )}

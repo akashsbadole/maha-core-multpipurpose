@@ -65,7 +65,7 @@ export default function TwoFactorSetupPage() {
           <p className="text-sm text-foreground/70 mb-6">Two-factor authentication is now active.</p>
           <button
             onClick={() => router.push("/dashboard")}
-            className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Go to Dashboard
           </button>
@@ -83,7 +83,7 @@ export default function TwoFactorSetupPage() {
         </p>
 
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">
+          <div className="mb-4 rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">
             {error}
           </div>
         )}
@@ -120,13 +120,13 @@ export default function TwoFactorSetupPage() {
                   autoComplete="one-time-code"
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
-                  className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <button
                 type="submit"
                 disabled={pending}
-                className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {pending ? "Verifying..." : "Verify & Enable"}
               </button>

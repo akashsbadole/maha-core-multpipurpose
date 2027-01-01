@@ -32,7 +32,7 @@ export default function OtpRequestPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md bg-white rounded-lg shadow p-6">
-        <h1 className="text-2xl font-bold text-red-700 mb-4">Request OTP</h1>
+        <h1 className="text-2xl font-bold text-indigo-700 mb-4">Request OTP</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">Phone / Email</label>
@@ -41,7 +41,7 @@ export default function OtpRequestPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -49,7 +49,7 @@ export default function OtpRequestPage() {
             <select
               value={channel}
               onChange={(e) => setChannel(e.target.value)}
-              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="email">Email (free)</option>
               <option value="sms">SMS (paid)</option>
@@ -59,14 +59,14 @@ export default function OtpRequestPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700"
+            className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700"
           >
             {loading ? "Sending..." : "Send OTP"}
           </button>
         </form>
         {message && <p className="mt-4 text-sm text-zinc-600">{message}</p>}
         <p className="mt-4 text-sm">
-          <Link href="/otp/verify" className="text-red-600 hover:underline">Verify OTP</Link>
+          <Link href="/otp/verify" className="text-indigo-600 hover:underline">Verify OTP</Link>
         </p>
       </div>
     </div>

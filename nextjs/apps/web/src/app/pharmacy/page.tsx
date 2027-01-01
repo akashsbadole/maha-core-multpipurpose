@@ -104,7 +104,7 @@ export default function PharmacyPage() {
                               const expired = new Date(b.expiryDate) < today;
                               const nearExpiry = !expired && new Date(b.expiryDate) < new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
                               return (
-                                <div key={b.id} className={`text-xs rounded px-2 py-1 ${expired ? "bg-red-50 text-red-700" : nearExpiry ? "bg-amber-50 text-amber-700" : "bg-zinc-50 text-zinc-700"}`}>
+                                <div key={b.id} className={`text-xs rounded px-2 py-1 ${expired ? "bg-indigo-50 text-indigo-700" : nearExpiry ? "bg-amber-50 text-amber-700" : "bg-zinc-50 text-zinc-700"}`}>
                                   {b.batchNumber} · exp {new Date(b.expiryDate).toLocaleDateString("en-IN")} · qty {b.quantity} · {formatRupees(b.ratePaise)}
                                 </div>
                               );
@@ -124,10 +124,10 @@ export default function PharmacyPage() {
           <div className="rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
             <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Add medicine</h2>
             {medState?.error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{medState.error}</div>
+              <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{medState.error}</div>
             )}
             {medState?.fieldErrors && (
-              <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
+              <ul className="text-sm text-indigo-600 list-disc list-inside space-y-1">
                 {Object.entries(medState.fieldErrors).map(([field, messages]) => (
                   <li key={field}>{field}: {Array.isArray(messages) ? messages.join(", ") : messages}</li>
                 ))}
@@ -136,21 +136,21 @@ export default function PharmacyPage() {
             <form action={medFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Name</label>
-                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">HSN / SAC</label>
-                <input name="hsnSac" value={hsnSac} onChange={(e) => setHsnSac(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="hsnSac" value={hsnSac} onChange={(e) => setHsnSac(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Unit</label>
-                <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Min stock</label>
-                <input name="minStock" type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="minStock" type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <button type="submit" disabled={medPending || !name} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" disabled={medPending || !name} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 {medPending ? "Adding..." : "Add medicine"}
               </button>
             </form>
@@ -159,12 +159,12 @@ export default function PharmacyPage() {
           <div className="rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
             <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Add batch</h2>
             {batchState?.error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{batchState.error}</div>
+              <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{batchState.error}</div>
             )}
             <form action={batchFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Medicine</label>
-                <select name="medicineId" value={batchMedicineId} onChange={(e) => setBatchMedicineId(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                <select name="medicineId" value={batchMedicineId} onChange={(e) => setBatchMedicineId(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="">Select medicine</option>
                   {medicines.map((m) => (
                     <option key={m.id} value={String(m.id)}>{m.name}</option>
@@ -173,21 +173,21 @@ export default function PharmacyPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Batch number</label>
-                <input name="batchNumber" value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="batchNumber" value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Expiry date</label>
-                <input name="expiryDate" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="expiryDate" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Quantity</label>
-                <input name="quantity" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="quantity" type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Rate (₹)</label>
-                <input name="rate" type="number" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="rate" type="number" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <button type="submit" disabled={batchPending || !batchMedicineId || !batchNumber || !expiryDate || !quantity} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" disabled={batchPending || !batchMedicineId || !batchNumber || !expiryDate || !quantity} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 {batchPending ? "Adding..." : "Add batch"}
               </button>
             </form>

@@ -76,7 +76,7 @@ export default function RetailPage() {
           </div>
           <Link
             href="/retail"
-            className="text-sm font-medium text-red-600 hover:text-red-700 focus:underline"
+            className="text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:underline"
           >
             Refresh
           </Link>
@@ -125,10 +125,10 @@ export default function RetailPage() {
           <div className="rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
             <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Add product</h2>
             {productState?.error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{productState.error}</div>
+              <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{productState.error}</div>
             )}
             {productState?.fieldErrors && (
-              <ul className="text-sm text-red-600 list-disc list-inside space-y-1">
+              <ul className="text-sm text-indigo-600 list-disc list-inside space-y-1">
                 {Object.entries(productState.fieldErrors).map(([field, messages]) => (
                   <li key={field}>{field}: {Array.isArray(messages) ? messages.join(", ") : messages}</li>
                 ))}
@@ -137,25 +137,25 @@ export default function RetailPage() {
             <form action={productFormAction} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Name</label>
-                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">HSN / SAC</label>
-                <input name="hsnSac" value={hsnSac} onChange={(e) => setHsnSac(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="hsnSac" value={hsnSac} onChange={(e) => setHsnSac(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Unit</label>
-                <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Stock qty</label>
-                <input name="stockQty" type="number" value={stockQty} onChange={(e) => setStockQty(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="stockQty" type="number" value={stockQty} onChange={(e) => setStockQty(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Min stock</label>
-                <input name="minStock" type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                <input name="minStock" type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <button type="submit" disabled={productPending || !name} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" disabled={productPending || !name} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 {productPending ? "Adding..." : "Add product"}
               </button>
             </form>
@@ -164,7 +164,7 @@ export default function RetailPage() {
           <div className="rounded border border-zinc-200 bg-white shadow-sm p-6 sm:p-8 space-y-5">
             <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Fast billing</h2>
             {saleState?.error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">{saleState.error}</div>
+              <div className="rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">{saleState.error}</div>
             )}
             {saleState?.ok && saleState.invoiceNumber && (
               <div className="rounded-md bg-green-50 p-3 text-sm text-green-700 border border-green-100">
@@ -175,14 +175,14 @@ export default function RetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1">Customer (optional)</label>
-                  <select name="partyId" value={partyId} onChange={(e) => setPartyId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <select name="partyId" value={partyId} onChange={(e) => setPartyId(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">Walk-in</option>
                     {data?.sales.map((s) => s.party?.id ? <option key={s.party.id} value={String(s.party.id)}>{s.party.name}</option> : null)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1">Payment mode</label>
-                  <select name="paymentMode" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <select name="paymentMode" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="cash">Cash</option>
                     <option value="upi">UPI</option>
                     <option value="bank">Bank</option>
@@ -199,19 +199,19 @@ export default function RetailPage() {
                     <div key={index} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end border border-zinc-200 rounded p-3">
                       <div>
                         <label className="text-xs font-medium text-zinc-500 block mb-1">Description</label>
-                        <input value={line.description} onChange={(e) => updateLine(index, "description", e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                        <input value={line.description} onChange={(e) => updateLine(index, "description", e.target.value)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                       </div>
                       <div>
                         <label className="text-xs font-medium text-zinc-500 block mb-1">Qty</label>
-                        <input type="number" min="1" value={line.quantity} onChange={(e) => updateLine(index, "quantity", Number(e.target.value) || 1)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                        <input type="number" min="1" value={line.quantity} onChange={(e) => updateLine(index, "quantity", Number(e.target.value) || 1)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                       </div>
                       <div>
                         <label className="text-xs font-medium text-zinc-500 block mb-1">Rate (₹)</label>
-                        <input type="number" min="0" step="0.01" value={line.ratePaise / 100} onChange={(e) => updateLine(index, "ratePaise", Math.round((Number(e.target.value) || 0) * 100))} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                        <input type="number" min="0" step="0.01" value={line.ratePaise / 100} onChange={(e) => updateLine(index, "ratePaise", Math.round((Number(e.target.value) || 0) * 100))} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                       </div>
                       <div>
                         <label className="text-xs font-medium text-zinc-500 block mb-1">Tax %</label>
-                        <input type="number" min="0" max="100" step="0.25" value={line.taxRatePercent} onChange={(e) => updateLine(index, "taxRatePercent", Number(e.target.value) || 0)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+                        <input type="number" min="0" max="100" step="0.25" value={line.taxRatePercent} onChange={(e) => updateLine(index, "taxRatePercent", Number(e.target.value) || 0)} className="w-full rounded border border-zinc-300 bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                       </div>
                       <button
                         type="button"
@@ -223,7 +223,7 @@ export default function RetailPage() {
                       </button>
                     </div>
                   ))}
-                  <button type="button" onClick={addLine} className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <button type="button" onClick={addLine} className="rounded border border-zinc-300 bg-background px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     Add line
                   </button>
                 </div>
@@ -231,7 +231,7 @@ export default function RetailPage() {
               <div className="flex justify-end pt-2 border-t">
                 <p className="font-semibold">{formatRupees(totals)}</p>
               </div>
-              <button type="submit" disabled={salePending || !partyId} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" disabled={salePending || !partyId} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 {salePending ? "Billing..." : "Complete sale"}
               </button>
             </form>

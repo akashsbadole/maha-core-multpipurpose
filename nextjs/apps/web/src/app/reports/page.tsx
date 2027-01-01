@@ -46,9 +46,9 @@ export default async function SummaryPage() {
 
       <div className="rounded border border-zinc-200 bg-white shadow-sm p-4">
         <div className="flex flex-wrap gap-4 text-sm">
-          <a href="/reports/outstanding" className="text-red-600 hover:underline">Outstanding</a>
-          <a href="/reports/sales" className="text-red-600 hover:underline">Sales</a>
-          <a href="/reports/party-ledger" className="text-red-600 hover:underline">Party Ledger</a>
+          <a href="/reports/outstanding" className="text-indigo-600 hover:underline">Outstanding</a>
+          <a href="/reports/sales" className="text-indigo-600 hover:underline">Sales</a>
+          <a href="/reports/party-ledger" className="text-indigo-600 hover:underline">Party Ledger</a>
         </div>
       </div>
     </div>

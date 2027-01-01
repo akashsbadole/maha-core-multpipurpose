@@ -45,7 +45,7 @@ export default function VerifyTwoFactorPage() {
           Enter the verification code from your authenticator app.
         </p>
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">
+          <div className="mb-4 rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">
             {error}
           </div>
         )}
@@ -58,13 +58,13 @@ export default function VerifyTwoFactorPage() {
               required
               maxLength={6}
               autoComplete="one-time-code"
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             {pending ? "Verifying..." : "Verify"}
           </button>

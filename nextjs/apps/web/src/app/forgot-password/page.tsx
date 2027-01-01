@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md bg-white rounded-lg shadow p-6">
-        <h1 className="text-2xl font-bold text-red-700 mb-4">Forgot Password</h1>
+        <h1 className="text-2xl font-bold text-indigo-700 mb-4">Forgot Password</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">Email</label>
@@ -41,20 +41,20 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700"
+            className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700"
           >
             {loading ? "Sending..." : "Send reset link"}
           </button>
         </form>
         {message && <p className="mt-4 text-sm text-zinc-600">{message}</p>}
         <p className="mt-4 text-sm">
-          <Link href="/login" className="text-red-600 hover:underline">Back to login</Link>
+          <Link href="/login" className="text-indigo-600 hover:underline">Back to login</Link>
         </p>
       </div>
     </div>

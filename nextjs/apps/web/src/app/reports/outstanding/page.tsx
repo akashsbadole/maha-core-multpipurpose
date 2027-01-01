@@ -56,7 +56,7 @@ export default async function OutstandingPage() {
           <p className="text-sm text-foreground/70">Invoices with unpaid balance</p>
         </div>
         <div className="text-sm text-foreground/70">
-          Total outstanding: <span className="font-semibold text-red-700">{formatRupees(total)}</span>
+          Total outstanding: <span className="font-semibold text-indigo-700">{formatRupees(total)}</span>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export default async function OutstandingPage() {
                     <td className="px-4 py-3">{r.partyName}</td>
                     <td className="px-4 py-3 text-right">{formatRupees(r.totalPaise)}</td>
                     <td className="px-4 py-3 text-right">{formatRupees(r.paidPaise)}</td>
-                    <td className="px-4 py-3 text-right font-medium text-red-600">{formatRupees(r.balancePaise)}</td>
+                    <td className="px-4 py-3 text-right font-medium text-indigo-600">{formatRupees(r.balancePaise)}</td>
                     <td className="px-4 py-3">{r.dueDate ? new Date(r.dueDate).toLocaleDateString("en-IN") : "—"}</td>
                   </tr>
                 ))
@@ -93,7 +93,7 @@ export default async function OutstandingPage() {
         </div>
       </div>
 
-      <Link href="/dashboard" className="text-red-600 hover:underline text-sm">Back to dashboard</Link>
+      <Link href="/dashboard" className="text-indigo-600 hover:underline text-sm">Back to dashboard</Link>
     </div>
   );
 }

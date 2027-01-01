@@ -15,7 +15,7 @@ export default async function Home() {
           <span className="text-lg font-semibold text-foreground">MahaCore</span>
           <nav className="flex items-center gap-4 text-sm">
             <Link href="/login" className="text-zinc-600 hover:text-foreground">Login</Link>
-            <Link href="/register" className="rounded bg-red-600 px-4 py-2 text-white font-semibold hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <Link href="/register" className="rounded bg-indigo-600 px-4 py-2 text-white font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               Start free trial
             </Link>
           </nav>
@@ -29,16 +29,16 @@ export default async function Home() {
           </span>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
             Billing, inventory and operations for{" "}
-            <span className="text-red-600">your business</span>
+            <span className="text-indigo-600">your business</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-zinc-600">
             Invoices, payments, reminders, party ledger and 16+ business modules — retail, society, pharmacy, clinic, coaching, gym, events, tailor, salon, agri, dairy, transport, builder, photographer, broker and driving school.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/register" className="rounded bg-red-600 px-6 py-3 text-base font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <Link href="/register" className="rounded bg-indigo-600 px-6 py-3 text-base font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               Start free trial
             </Link>
-            <Link href="/free-invoice-generator" className="rounded border border-zinc-300 bg-white px-6 py-3 text-base font-semibold text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500">
+            <Link href="/free-invoice-generator" className="rounded border border-zinc-300 bg-white px-6 py-3 text-base font-semibold text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               Free invoice generator
             </Link>
             <Link href="/login" className="text-base font-medium text-zinc-600 hover:text-foreground">
@@ -67,7 +67,7 @@ export default async function Home() {
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {["/calculators/emi", "/calculators/gst", "/calculators/sip", "/calculators/ppf", "/calculators/fd", "/calculators/retirement"].map((href) => (
-              <Link key={href} href={href} className="text-sm text-red-600 hover:underline">
+              <Link key={href} href={href} className="text-sm text-indigo-600 hover:underline">
                 {href.split("/").pop()?.toUpperCase()}
               </Link>
             ))}

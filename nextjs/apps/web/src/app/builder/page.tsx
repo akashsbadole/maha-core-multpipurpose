@@ -17,7 +17,7 @@ export default async function BuilderPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 border p-4 rounded max-w-md">
           <form action={createProject}>
             <input name="name" placeholder="Project Name" className="border rounded p-2" required />
-            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Project</button>
+            <button className="bg-indigo-600 text-white px-4 py-2 rounded">Add Project</button>
           </form>
           <form action={createMaterial}>
             <select name="projectId" className="border rounded p-2" required>
@@ -26,7 +26,7 @@ export default async function BuilderPage() {
             </select>
             <input name="name" placeholder="Material" className="border rounded p-2" required />
             <input type="number" step="0.01" name="rate" placeholder="Rate" className="border rounded p-2" />
-            <button className="bg-red-600 text-white px-4 py-2 rounded">Add Material</button>
+            <button className="bg-indigo-600 text-white px-4 py-2 rounded">Add Material</button>
           </form>
         </div>
         <div className="border rounded p-4">

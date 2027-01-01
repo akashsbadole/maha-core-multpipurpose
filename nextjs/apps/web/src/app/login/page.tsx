@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md bg-white rounded-xl shadow-sm p-6 sm:p-8 border border-zinc-200">
         <h2 className="text-xl font-semibold text-foreground mb-6">Sign in</h2>
         {error && (
-          <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-100">
+          <div className="mb-4 rounded-md bg-indigo-50 p-3 text-sm text-indigo-700 border border-indigo-100">
             {error}
           </div>
         )}
@@ -57,7 +58,7 @@ export default function LoginPage() {
               type="tel"
               required
               autoComplete="tel"
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -67,19 +68,25 @@ export default function LoginPage() {
               type="password"
               required
               autoComplete="current-password"
-              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded border border-zinc-300 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-70 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             {pending ? "Signing in..." : "Sign in"}
           </button>
-          <p className="text-xs text-zinc-500 text-center mt-4">
-            Demo: phone 919000000101 · password RetailOwner@123
-          </p>
+            <p className="text-xs text-zinc-500 text-center mt-4">
+              Demo: phone 919000000101 · password RetailOwner@123
+            </p>
+            <p className="text-sm text-center text-zinc-600 mt-2">
+              No account?{" "}
+              <Link href="/register" className="text-indigo-600 hover:text-indigo-700 focus:underline">
+                Create one
+              </Link>
+            </p>
         </form>
       </div>
     </div>

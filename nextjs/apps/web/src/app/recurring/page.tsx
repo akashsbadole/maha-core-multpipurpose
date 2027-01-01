@@ -32,7 +32,7 @@ export default async function RecurringPage() {
         <input name="description" placeholder="Description" className="border rounded p-2" required />
         <input type="number" step="0.01" name="rate" placeholder="Rate" className="border rounded p-2" required />
         <input type="number" step="0.01" name="taxPercent" placeholder="GST %" className="border rounded p-2" defaultValue={0} />
-        <button className="bg-red-600 text-white px-4 py-2 rounded col-span-full">Create Template</button>
+        <button className="bg-indigo-600 text-white px-4 py-2 rounded col-span-full">Create Template</button>
       </form>
 
       <table className="w-full text-sm border">
@@ -56,7 +56,7 @@ export default async function RecurringPage() {
               <td className="p-2">{t.isActive ? "Active" : "Paused"}</td>
               <td className="p-2">
                 <form action={() => toggleRecurringTemplate(t.id, !t.isActive)}>
-                  <button className="text-red-600">{t.isActive ? "Pause" : "Resume"}</button>
+                  <button className="text-indigo-600">{t.isActive ? "Pause" : "Resume"}</button>
                 </form>
               </td>
             </tr>

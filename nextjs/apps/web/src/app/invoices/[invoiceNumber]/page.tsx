@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession, signShareToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRupees } from "@/lib/money";
+import { AppShell } from "@/components/app-shell";
 import { voidInvoice, convertToInvoice } from "@/app/invoices/actions";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
   const shareUrl = `${process.env.APP_URL || "http://localhost:3000"}/share/invoice/${invoice.id}?token=${encodeURIComponent(shareToken)}`;
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
+    <AppShell>
+      <div className="p-6 sm:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-foreground">{invoice.invoiceNumber}</h1>
@@ -38,26 +40,26 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
             href={`/invoices/${invoice.invoiceNumber}/pdf`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Download PDF
           </a>
           <a
             href={shareUrl}
-            className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Share link (7 days)
           </a>
           <Link
             href="/invoices"
-            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="rounded border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-600 shadow-sm hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Back
           </Link>
           {invoice.status !== "cancelled" && (
             <form action={voidInvoice} className="inline">
               <input type="hidden" name="invoiceNumber" value={invoice.invoiceNumber} />
-              <button type="submit" className="rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700 shadow-sm hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" className="rounded border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm text-indigo-700 shadow-sm hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 Void
               </button>
             </form>
@@ -65,7 +67,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
           {invoice.documentType !== "invoice" && (
             <form action={convertToInvoice} className="inline">
               <input type="hidden" name="invoiceNumber" value={invoice.invoiceNumber} />
-              <button type="submit" className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+              <button type="submit" className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 Convert to invoice
               </button>
             </form>
@@ -129,5 +131,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ invoic
         </div>
       )}
     </div>
+    </AppShell>
   );
 }
+
+

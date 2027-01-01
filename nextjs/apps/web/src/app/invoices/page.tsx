@@ -1,3 +1,4 @@
+import { AppShell } from "@/components/app-shell";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -17,13 +18,14 @@ export default async function InvoicesPage() {
   });
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
+    <AppShell>
+      <div className="p-6 sm:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Invoices</h1>
           <p className="text-sm text-foreground/70">Customers · GST invoices · payments · ledger</p>
         </div>
-        <Link href="/invoices/new" className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+        <Link href="/invoices/new" className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           Create invoice
         </Link>
       </div>
@@ -54,7 +56,7 @@ export default async function InvoicesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/invoices/${inv.invoiceNumber}`} className="text-red-600 text-sm hover:underline">
+                    <Link href={`/invoices/${inv.invoiceNumber}`} className="text-indigo-600 text-sm hover:underline">
                       View
                     </Link>
                     {" · "}
@@ -73,6 +75,7 @@ export default async function InvoicesPage() {
           </table>
         </div>
       </div>
-    </div>
+      </div>
+    </AppShell>
   );
 }

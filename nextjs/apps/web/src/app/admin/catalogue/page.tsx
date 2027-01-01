@@ -67,13 +67,13 @@ export default function CatalogueAdminPage() {
         <form onSubmit={handleCreate} className="rounded border border-zinc-200 bg-white shadow-sm p-6 grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="col-span-4 sm:col-span-2">
             <label className="block text-sm font-medium mb-1">Name</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <input value={name} onChange={(e) => setName(e.target.value)} required className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Price (₹)</label>
-            <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+          <button type="submit" className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             Add entry
           </button>
         </form>
@@ -104,7 +104,7 @@ export default function CatalogueAdminPage() {
                       <td className="px-4 py-3">{e.isActive ? "Yes" : "No"}</td>
                       <td className="px-4 py-3">{e.isPublished ? "Yes" : "No"}</td>
                       <td className="px-4 py-3">
-                        <button onClick={() => toggle(e.id)} className="text-red-600 hover:underline text-sm">Toggle</button>
+                        <button onClick={() => toggle(e.id)} className="text-indigo-600 hover:underline text-sm">Toggle</button>
                       </td>
                     </tr>
                   ))

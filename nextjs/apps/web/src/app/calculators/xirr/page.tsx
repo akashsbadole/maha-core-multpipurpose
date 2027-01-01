@@ -17,13 +17,13 @@ export default function XirrPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-md mx-auto bg-white rounded-lg shadow p-6">
-        <h1 className="text-2xl font-bold text-red-700 mb-4">XIRR Calculator</h1>
+        <h1 className="text-2xl font-bold text-indigo-700 mb-4">XIRR Calculator</h1>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">Cash flows (amount\|date, comma separated)</label>
-            <textarea value={cf} onChange={(e) => setCf(e.target.value)} rows={4} className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <textarea value={cf} onChange={(e) => setCf(e.target.value)} rows={4} className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button onClick={run} className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+          <button onClick={run} className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
             Calculate
           </button>
         </div>
@@ -35,7 +35,7 @@ export default function XirrPage() {
             </div>
           )}
         </div>
-        <Link href="/calculators" className="mt-6 block text-center text-red-600 hover:underline text-sm">
+        <Link href="/calculators" className="mt-6 block text-center text-indigo-600 hover:underline text-sm">
           All calculators
         </Link>
       </div>
